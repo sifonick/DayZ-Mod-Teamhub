@@ -7,3 +7,4 @@ kicthen_desk_a
 kicthen_desk_c
 lab_cylinder_beaker
 lightningconductormiddle
+toilet_b_02_scaled
