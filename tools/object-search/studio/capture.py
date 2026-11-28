@@ -30,6 +30,24 @@ try:
 except Exception:
     user32.SetProcessDPIAware()
 
+# Keep the screen and PC awake for as long as this is running: a batch can take hours with
+# nobody touching the mouse or keyboard, and Windows' own idle timeout doesn't know a game
+# window quietly waiting for the next object still counts as "in use". Changing the DayZ
+# window's size or resolution wouldn't stop that - this tells Windows directly, the same way
+# a video player does, and it's undone automatically the moment this process ends or calls
+# allow_sleep(), so it never lingers or touches the PC's actual power settings.
+ES_CONTINUOUS = 0x80000000
+ES_SYSTEM_REQUIRED = 0x00000001
+ES_DISPLAY_REQUIRED = 0x00000002
+
+
+def stay_awake():
+    ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED)
+
+
+def allow_sleep():
+    ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS)
+
 
 def profile_dir():
     return os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "DayZ")
@@ -215,6 +233,14 @@ def main():
     ap.add_argument("--wait-window", type=float, default=0, help="give up if the game window hasn't appeared after this many seconds (0 = wait forever)")
     args = ap.parse_args()
 
+    stay_awake()
+    try:
+        _capture(args)
+    finally:
+        allow_sleep()
+
+
+def _capture(args):
     plan = json.load(open(os.path.join(HERE, "capture_plan.json"), encoding="utf-8"))
     ready_path = os.path.join(args.profile, "pa_studio_ready.txt")
     print("Waiting for Patch Atlas Studio... (start it now if you haven't)")
