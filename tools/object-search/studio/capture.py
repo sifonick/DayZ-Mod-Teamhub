@@ -196,6 +196,14 @@ def say_done(profile, seq):
     os.replace(tmp, os.path.join(profile, "pa_studio_done.txt"))
 
 
+# How many *in a row* have to come out identical to the last picture actually saved before we
+# give up and ask run_batch.py to restart the studio. One or two in a row can genuinely happen
+# (a couple of real objects do look pixel-identical from this camera), so this only fires on a
+# run long enough that it's clearly the game stuck showing the previous object instead of the
+# new one - see the comment above STUCK_RUN_LIMIT's use below for why that happens.
+STUCK_RUN_LIMIT = 5
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default=profile_dir())
@@ -227,6 +235,8 @@ def main():
     except OSError:
         stale_before = 0
     last_key, n_ok, n_fail, start = None, 0, 0, time.time()
+    last_saved_img = None   # the last picture we actually wrote to disk, for the stuck-frame check below
+    stuck_run = 0
     with open(LOG, "a", encoding="utf-8") as log:
         while True:
             msg = read_ready(ready_path)
@@ -258,12 +268,30 @@ def main():
                 log.flush()
                 say_done(args.profile, msg["seq"])
                 continue
+            # wait_stable only checks that the picture has stopped changing, which also happens
+            # to be true if the game is stuck showing the PREVIOUS object (e.g. it didn't despawn
+            # before the new one was due): nothing is loading, so the frame looks "settled"
+            # straight away, and we'd otherwise save that stale picture under the new object's
+            # name. Guard against that by comparing to the last picture we actually saved.
+            if last_saved_img is not None and difference(img, last_saved_img) < 1.0:
+                stuck_run += 1
+                n_fail += 1
+                print(f"\n  {entry['spawn']} looks identical to the last picture - the game may be stuck (keeping its old picture)")
+                log.write(json.dumps({"spawn": entry["spawn"], "stuck": True, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
+                log.flush()
+                say_done(args.profile, msg["seq"])
+                if stuck_run >= STUCK_RUN_LIMIT:
+                    print(f"\n{stuck_run} pictures in a row look identical - the studio seems stuck. Restarting it.")
+                    sys.exit(5)
+                continue
+            stuck_run = 0
             out_file = view_file(entry["file"], msg["view"])
             os.makedirs(os.path.dirname(out_file), exist_ok=True)
             img.save(out_file, "JPEG", quality=92)
             log.write(json.dumps({"spawn": entry["spawn"], "file": out_file, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
             log.flush()
             say_done(args.profile, msg["seq"])
+            last_saved_img = img
             n_ok += 1
             done = n_ok + n_fail
             rate = (time.time() - start) / done
