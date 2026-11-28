@@ -276,7 +276,11 @@ def _capture(args):
                 break
             last_key = msg["key"]
             entry = plan.get(msg["id"])
-            if msg["status"] != "ok" or not entry:
+            if not entry or entry["spawn"].lower() != msg["spawn"].lower():
+                sys.exit("The game and capture plan disagree on the object. Restart the studio.")
+            if msg["status"] != "ok":
+                log.write(json.dumps({"spawn": entry["spawn"], "spawn_failed": True}) + "\n")
+                log.flush()
                 n_fail += 1
                 print(f"\n  couldn't spawn {msg['spawn']}")
                 say_done(args.profile, msg["seq"])

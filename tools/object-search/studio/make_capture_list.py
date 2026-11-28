@@ -33,6 +33,30 @@ def out_name(spawn, category):
     return f"{OUT_DIR}/{category.lower().replace(' & ', '_')}/{base}.jpg"
 
 
+def capture_history():
+    empty = set()
+    failures = {}
+    path = os.path.join(HERE, "studio_captures.jsonl")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as log:
+            for line in log:
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                key = record.get("spawn", "").lower()
+                if record.get("spawn_failed"):
+                    failures[key] = failures.get(key, 0) + 1
+                    continue
+                if record.get("file") or record.get("empty"):
+                    failures.pop(key, None)
+                if record.get("empty"):
+                    empty.add(key)
+                else:
+                    empty.discard(key)
+    return empty, failures
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default=DEFAULT_CATS, help=f"categories (default {DEFAULT_CATS}; add Water if wanted)")
@@ -40,6 +64,7 @@ def main():
     ap.add_argument("--shuffle", action="store_true", help="random order (good for a test)")
     ap.add_argument("--redo", action="store_true", help="include objects that already have a studio picture")
     ap.add_argument("--profile", default=profile_dir(), help="DayZ profile folder (default %%LOCALAPPDATA%%\\DayZ)")
+    ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
     args = ap.parse_args()
 
     items = json.load(open(os.path.join(SEARCH, "catalogue.json"), encoding="utf-8"))["items"]
@@ -70,20 +95,15 @@ def main():
     entries = list(plan.values())
     if not args.redo:
         # skip objects already photographed, and ones that showed nothing last time
-        empty = set()
-        log = os.path.join(HERE, "studio_captures.jsonl")
-        if os.path.exists(log):
-            for line in open(log, encoding="utf-8"):
-                try:
-                    r = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                key = r.get("spawn", "").lower()
-                if r.get("empty"):
-                    empty.add(key)
-                else:
-                    empty.discard(key)
+        empty, failures = capture_history()
         entries = [e for e in entries if not os.path.exists(e["file"]) and e["spawn"].lower() not in empty]
+        if not args.retry_failed:
+            before = len(entries)
+            entries = [e for e in entries if failures.get(e["spawn"].lower(), 0) < 2]
+            if before != len(entries):
+                print(f"Skipped {before - len(entries)} objects after two failed spawn attempts.")
+        # Give fresh objects a turn before retrying failures.
+        entries.sort(key=lambda e: failures.get(e["spawn"].lower(), 0))
     # objects that crashed the game before (the studio notes them in pa_studio_crashed.txt)
     crashed_path = os.path.join(args.profile, "pa_studio_crashed.txt")
     if os.path.exists(crashed_path):
