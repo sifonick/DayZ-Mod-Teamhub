@@ -1,0 +1,599 @@
+// =====================================================================================
+//  Patch Atlas Studio - offline mission for the blank "pa_studio" world.
+//
+//  On its own: drops you on a flat, plain, empty floor with fixed daylight and no weather,
+//  for screenshots or testing builds.
+//
+//  Capture mode: if %LOCALAPPDATA%\DayZ\pa_studio_list.txt exists (made by the Patch Atlas
+//  capture tool), it shows every object in that list one at a time, framed by a camera,
+//  and waits for the capture tool to take each picture before moving on.
+//
+//  Files it uses in the profile folder ($profile: = %LOCALAPPDATA%\DayZ):
+//    pa_studio_list.txt   in:  one object per line:  id|class name or p3d path
+//    pa_studio_ready.txt  out: seq|id|spawn|status|camera distance   (object is on screen)
+//    pa_studio_done.txt   in:  seq                                   (picture taken)
+//    pa_studio_log.txt    out: progress and problems
+// =====================================================================================
+
+// ---- settings you can change ----
+const int   PAS_HOUR       = 13;      // time of day for lighting
+const float PAS_OVERCAST   = 0.2;     // 0 = clear sky, 1 = fully overcast (softer shadows, more haze)
+const float PAS_YAW        = 215.0;   // camera angle around the object, degrees (215 = front-left; 35 = back-right)
+const int   PAS_VIEWS      = 2;       // pictures per object, spread evenly around it (2 = front-left and back-right)
+const float PAS_PITCH      = 22.0;    // camera height angle, degrees above the object
+const float PAS_FLAT_PITCH = 26.0;    // angle for flat pieces (roads, decals, wires); steeper and the camera sees the black bottom of the sky
+const float PAS_FOV        = 0.60;    // camera field of view, radians
+const float PAS_MARGIN     = 1.10;    // space around the object (1 = touching the edges)
+const float PAS_SETTLE     = 1.2;     // seconds to let the object load before signalling
+const float PAS_TIMEOUT    = 90.0;    // seconds to wait for the capture tool before moving on
+const float PAS_CENTRE     = 2560.0;  // middle of the 5120 m world
+const string PAS_FLOOR_P3D = "dz\\water_sakhal\\ice_sea\\ice_sea_square_box_50m.p3d";  // StaticObj_Ice_Sea_Square_Box_50m, tiled as the floor
+const float PAS_FLOOR_SCALE  = 1.0;    // 50 x 50 m blocks
+const float PAS_FLOOR_RADIUS = 160.0;  // free mode: metres of floor around the player
+const float PAS_BOX_SCALE    = 4.0;    // capture floor: ice blocks x4 (200 m each), about 2 km across
+const float PAS_BOX_LIFT     = 60.0;   // capture floor this far above the terrain
+const bool  PAS_USE_FLOOR    = false;  // false: objects float in plain grey sky, no floor at all
+
+class CustomMission: MissionGameplay
+{
+	protected Camera m_PasCamera;
+	protected Object m_PasObject;
+	protected ref array<string> m_PasIds;
+	protected ref array<string> m_PasSpawns;
+	protected int m_PasIndex;
+	protected int m_PasSeq;
+	protected int m_PasState;          // 0 idle, 1 next object, 2 settling, 3 waiting for picture, 4 finished
+	protected float m_PasTimer;
+	protected bool m_PasStarted;
+	protected float m_PasLastDistance;
+	protected float m_PasAliveTimer;
+	protected float m_PasStartDelay;
+	protected int m_PasView;             // which picture of the current object
+	protected vector m_PasMin;           // current object's box and centre, for framing each view
+	protected vector m_PasMax;
+	protected vector m_PasTarget;
+	protected float m_PasGroundY;
+	protected vector m_PasBoxCentre;     // objects are photographed floating at this point
+	protected float m_PasBoxFloor;       // height of the box floor
+
+	void CustomMission()
+	{
+		m_PasIds = new array<string>;
+		m_PasSpawns = new array<string>;
+		m_PasState = 0;
+	}
+
+	override void OnUpdate(float timeslice)
+	{
+		super.OnUpdate(timeslice);
+		if (!m_PasStarted)
+		{
+			// Give the game a few seconds to finish loading before taking over the camera:
+			// switching to the studio camera in the very first frames crashes DayZ.
+			m_PasStartDelay += timeslice;
+			if (m_PasStartDelay < 4.0)
+				return;
+			m_PasStarted = true;
+			PasSetupLook();
+			PasBuildBox();
+			PasKeepPlayerAlive();
+			PasLoadList();
+			return;
+		}
+		m_PasAliveTimer += timeslice;
+		if (m_PasAliveTimer > 20)
+		{
+			m_PasAliveTimer = 0;
+			PasKeepPlayerAlive();
+		}
+		// While capturing, hide everything on screen, crosshair included.
+		if (m_PasState >= 1 && m_PasState <= 3 && m_HudRootWidget)
+			m_HudRootWidget.Show(false);
+		PasTick(timeslice);
+	}
+
+	// ---- environment ----
+	void PasSetupLook()
+	{
+		World world = GetGame().GetWorld();
+		world.SetDate(2026, 6, 15, PAS_HOUR, 0);
+		world.SetViewDistance(4000);
+		world.SetObjectViewDistance(4000);
+		world.SetPreferredViewDistance(4000);
+
+		PasClearWeather();
+	}
+
+	void PasClearWeather()
+	{
+		Weather weather = GetGame().GetWeather();
+		weather.MissionWeather(true);
+		weather.GetOvercast().Set(PAS_OVERCAST, 0, 0);
+		weather.GetRain().Set(0, 0, 0);
+		weather.GetFog().Set(0, 0, 0);
+		weather.GetSnowfall().Set(0, 0, 0);
+		weather.SetDynVolFogDistanceDensity(0, 0);
+		weather.SetDynVolFogHeightDensity(0, 0);
+		weather.SetWindMaximumSpeed(0);
+		weather.SetStorm(0, 1, 1);
+	}
+
+	void PasHideHud()
+	{
+		Hud hud = GetHud();
+		if (!hud)
+			return;
+		hud.Show(false);
+		hud.ShowQuickBar(false);
+		hud.ShowQuickbarPlayer(false);
+		hud.ShowQuickbarUI(false);
+		hud.ShowHudUI(false);
+		hud.ShowHud(false);
+		hud.ShowHudPlayer(false);
+	}
+
+	void PasKeepTime()
+	{
+		GetGame().GetWorld().SetDate(2026, 6, 15, PAS_HOUR, 0);
+		PasClearWeather();
+	}
+
+	// Keep the character alive for long runs: no hunger, thirst or temperature, full health.
+	void PasKeepPlayerAlive()
+	{
+		PlayerBase player = PlayerBase.Cast(GetGame().GetPlayer());
+		if (!player)
+			return;
+		player.SetAllowDamage(false);
+		if (player.GetModifiersManager())
+			player.GetModifiersManager().SetModifiers(false);
+		player.GetStatWater().Set(player.GetStatWater().GetMax());
+		player.GetStatEnergy().Set(player.GetStatEnergy().GetMax());
+		player.SetHealthMax("", "");
+		player.SetHealthMax("", "Blood");
+		player.SetHealthMax("", "Shock");
+	}
+
+	// ---- capture list ----
+	void PasLoadList()
+	{
+		string path = "$profile:pa_studio_list.txt";
+		if (!FileExist(path))
+		{
+			PasLog("No pa_studio_list.txt: studio mode only.");
+			PasSpawnTestObjects();
+			return;
+		}
+		// If the game crashed last time, the object it was showing is still in pa_studio_current.txt:
+		// add it to pa_studio_crashed.txt so it's never tried again.
+		string current = "$profile:pa_studio_current.txt";
+		string crashedPath = "$profile:pa_studio_crashed.txt";
+		if (FileExist(current))
+		{
+			FileHandle ch = OpenFile(current, FileMode.READ);
+			string bad;
+			if (ch != 0)
+			{
+				FGets(ch, bad);
+				CloseFile(ch);
+			}
+			bad.TrimInPlace();
+			if (bad != "")
+			{
+				FileHandle ca = OpenFile(crashedPath, FileMode.APPEND);
+				if (ca != 0)
+				{
+					FPrintln(ca, bad);
+					CloseFile(ca);
+				}
+				PasLog("The game crashed last time on " + bad + ": skipping it from now on.");
+			}
+			DeleteFile(current);
+		}
+		map<string, bool> crashed = new map<string, bool>;
+		if (FileExist(crashedPath))
+		{
+			FileHandle cr = OpenFile(crashedPath, FileMode.READ);
+			string cl;
+			if (cr != 0)
+			{
+				while (FGets(cr, cl) > 0)
+				{
+					cl.TrimInPlace();
+					cl.ToLower();
+					if (cl != "")
+						crashed.Set(cl, true);
+				}
+				CloseFile(cr);
+			}
+		}
+
+		FileHandle fh = OpenFile(path, FileMode.READ);
+		if (fh == 0)
+		{
+			PasLog("Could not open pa_studio_list.txt");
+			return;
+		}
+		string line;
+		int skipped = 0;
+		while (FGets(fh, line) > 0)
+		{
+			line.TrimInPlace();
+			int bar = line.IndexOf("|");
+			if (bar > 0)
+			{
+				string sp = line.Substring(bar + 1, line.Length() - bar - 1);
+				string key = sp;
+				key.ToLower();
+				if (crashed.Contains(key))
+				{
+					skipped++;
+					continue;
+				}
+				m_PasIds.Insert(line.Substring(0, bar));
+				m_PasSpawns.Insert(sp);
+			}
+		}
+		CloseFile(fh);
+		if (skipped > 0)
+			PasLog("Skipped " + skipped.ToString() + " objects that crashed the game before.");
+		DeleteFile("$profile:pa_studio_done.txt");
+		DeleteFile("$profile:pa_studio_ready.txt");
+		PasLog("Loaded " + m_PasIds.Count().ToString() + " objects to capture.");
+		if (m_PasIds.Count() == 0)
+		{
+			PasSpawnTestObjects();
+			return;
+		}
+
+		PasLog("step: hiding HUD");
+		PasHideHud();
+		PasLog("step: creating camera");
+
+		vector camStart = Vector(PAS_CENTRE, GetGame().SurfaceY(PAS_CENTRE, PAS_CENTRE) + 5, PAS_CENTRE - 20);
+		m_PasCamera = Camera.Cast(GetGame().CreateObject("staticcamera", camStart, true));
+		if (!m_PasCamera)
+		{
+			PasLog("Could not create the studio camera.");
+			return;
+		}
+		PasLog("step: camera on");
+		m_PasCamera.SetActive(true);
+		m_PasCamera.SetFOV(PAS_FOV);
+		m_PasCamera.SetNearPlane(0.05);
+		PasLog("step: camera ready");
+		m_PasIndex = 0;
+		m_PasState = 1;
+	}
+
+	// ---- free mode: a few reference objects in front of the player, to check the floor ----
+	void PasSpawnTestObjects()
+	{
+		PlayerBase player = PlayerBase.Cast(GetGame().GetPlayer());
+		if (!player)
+			return;
+		vector p = player.GetPosition();
+		float ground = GetGame().SurfaceY(p[0], p[2] + 5);
+		PasLog("Player at " + p.ToString() + ", ground height ahead " + ground.ToString());
+		PasBuildFloor(p[0], p[2], 80);
+		Object barrel = GetGame().CreateObjectEx("Barrel_Green", Vector(p[0] - 1.5, ground, p[2] + 5), ECE_SETUP | ECE_CREATEPHYSICS | ECE_NOLIFETIME, RF_IGNORE);
+		// standing on the floor
+		Object shack = GetGame().CreateObjectEx("Land_Misc_FeedShack", Vector(p[0] + 3, ground, p[2] + 9), ECE_SETUP | ECE_CREATEPHYSICS | ECE_NOLIFETIME, RF_IGNORE);
+		if (!barrel)
+			PasLog("Test barrel did not spawn");
+		if (!shack)
+			PasLog("Test shed did not spawn");
+	}
+
+	// ---- the floor: the terrain itself isn't drawn, so lay concrete slabs on it ----
+	// ---- capture floor: a wide ice floor raised above the terrain. Each object floats well above
+	// it, so where its model origin is doesn't matter and it never sinks into anything; behind
+	// the object the camera only sees ice.
+	void PasBuildBox()
+	{
+		float ground = GetGame().SurfaceY(PAS_CENTRE, PAS_CENTRE);
+		m_PasBoxFloor = ground + PAS_BOX_LIFT;
+		m_PasBoxCentre = Vector(PAS_CENTRE, m_PasBoxFloor + 20, PAS_CENTRE);
+		if (PAS_USE_FLOOR)
+			PasBuildFloor(PAS_CENTRE, PAS_CENTRE, 1100, PAS_BOX_SCALE, PAS_BOX_LIFT);
+		PasLog("Capture floor at " + m_PasBoxFloor.ToString());
+	}
+
+	void PasBuildFloor(float cx, float cz, float radius, float scale = 1.0, float lift = 0)
+	{
+		float ground = GetGame().SurfaceY(cx, cz) + lift;
+		PasLog("Floor: start at " + cx.ToString() + ", " + cz.ToString());
+		// Measure one block well below the floor, out of sight. (A static block can't be
+		// moved once placed: moving it left a block sticking 1 m up through the middle.)
+		Object first = GetGame().CreateStaticObjectUsingP3D(PAS_FLOOR_P3D, Vector(cx, ground - 300, cz), vector.Zero, scale, true);
+		if (!first)
+		{
+			PasLog("Floor slab did not spawn: " + PAS_FLOOR_P3D);
+			return;
+		}
+		vector mm[2];
+		first.ClippingInfo(mm);
+		PasLog("Floor: slab box " + mm[0].ToString() + " " + mm[1].ToString());
+		// slab size (scaled); keep it sane whatever the box says
+		// blocks overlap by 10 cm so no sky shows through the joins
+		float sx = Math.Clamp((mm[1][0] - mm[0][0]) * scale, 5, 1000) - 0.1;
+		float sz = Math.Clamp((mm[1][2] - mm[0][2]) * scale, 5, 1000) - 0.1;
+		float top = Math.Clamp(mm[1][1] * scale, -5, 5);
+		int nx = Math.Clamp(Math.Ceil(radius / sx), 1, 12);
+		int nz = Math.Clamp(Math.Ceil(radius / sz), 1, 12);
+		int count = 0;
+		for (int ix = -nx; ix <= nx; ix++)
+		{
+			for (int iz = -nz; iz <= nz; iz++)
+			{
+				// every other column 1 cm lower, so overlapping edges don't flicker
+				float dip = 0;
+				if ((ix & 1) != 0)
+					dip = -0.01;
+				vector pos = Vector(cx + ix * sx, ground - top + dip, cz + iz * sz);
+				if (GetGame().CreateStaticObjectUsingP3D(PAS_FLOOR_P3D, pos, vector.Zero, scale, true))
+					count++;
+			}
+		}
+		PasLog("Floor: " + count.ToString() + " slabs of " + sx.ToString() + " x " + sz.ToString() + " m, top " + top.ToString());
+	}
+
+	// ---- one step per frame ----
+	void PasTick(float dt)
+	{
+		if (m_PasState == 1)
+		{
+			if (m_PasIndex >= m_PasIds.Count())
+			{
+				PasFinish();
+				return;
+			}
+			if (m_PasIndex == 0)
+				PasLog("step: first tick");
+			PasKeepTime();
+			PasHideHud();
+			m_PasView = 0;
+			if (m_PasIndex < 3)
+				PasLog("step: showing " + m_PasSpawns[m_PasIndex]);
+			PasMarkCurrent(m_PasSpawns[m_PasIndex]);
+			PasShowObject(m_PasSpawns[m_PasIndex]);
+			if (m_PasIndex < 3)
+				PasLog("step: shown");
+			m_PasTimer = 0;
+			m_PasState = 2;
+			return;
+		}
+		if (m_PasState == 2)
+		{
+			m_PasTimer += dt;
+			if (m_PasTimer >= PAS_SETTLE)
+			{
+				m_PasSeq++;
+				PasSignalReady();
+				m_PasTimer = 0;
+				m_PasState = 3;
+			}
+			return;
+		}
+		if (m_PasState == 3)
+		{
+			m_PasTimer += dt;
+			if (PasPictureTaken() || m_PasTimer > PAS_TIMEOUT)
+			{
+				if (m_PasTimer > PAS_TIMEOUT)
+					PasLog("Timed out waiting for the capture tool on " + m_PasSpawns[m_PasIndex]);
+				if (m_PasObject && m_PasView + 1 < PAS_VIEWS)
+				{
+					// same object from the next side
+					m_PasView++;
+					PasFrame(PAS_YAW + 360.0 * m_PasView / PAS_VIEWS);
+					m_PasTimer = 0;
+					m_PasState = 2;
+					return;
+				}
+				PasRemoveObject();
+				m_PasIndex++;
+				m_PasState = 1;
+			}
+		}
+	}
+
+	void PasShowObject(string spawn)
+	{
+		float groundY = m_PasBoxFloor;
+		vector pos = m_PasBoxCentre;
+		vector ori = Vector(0, 0, 0);
+		m_PasObject = null;
+
+		if (spawn.Contains("\\") || spawn.Contains("/"))
+		{
+			m_PasObject = GetGame().CreateStaticObjectUsingP3D(spawn, pos, ori, 1.0, true);
+		}
+		else
+		{
+			int flags = ECE_SETUP | ECE_CREATEPHYSICS | ECE_NOLIFETIME | ECE_KEEPHEIGHT | ECE_NOSURFACEALIGN;
+			m_PasObject = GetGame().CreateObjectEx(spawn, pos, flags, RF_IGNORE);
+		}
+		if (!m_PasObject)
+			return;
+
+		m_PasObject.SetOrientation(ori);
+		if (m_PasObject.IsInherited(EntityAI))
+		{
+			EntityAI ent = EntityAI.Cast(m_PasObject);
+			ent.SetAllowDamage(false);
+		}
+
+		// Stand the object on the floor, then frame it.
+		vector mm[2];
+		float radius = m_PasObject.ClippingInfo(mm);
+		if (vector.Distance(mm[0], mm[1]) < 0.01)
+			m_PasObject.GetCollisionBox(mm);
+		// float the object with the middle of its box at the centre of the capture box
+		vector boxMid = (mm[0] + mm[1]) * 0.5;
+		float big = Math.Max(Math.Max(mm[1][0] - mm[0][0], mm[1][1] - mm[0][1]), mm[1][2] - mm[0][2]);
+		vector mid = Vector(PAS_CENTRE, m_PasBoxFloor + Math.Max(15, big * 1.2), PAS_CENTRE);
+		m_PasObject.SetPosition(mid - boxMid);
+
+		m_PasMin = mm[0];
+		m_PasMax = mm[1];
+		m_PasTarget = m_PasObject.ModelToWorld((mm[0] + mm[1]) * 0.5);
+		m_PasGroundY = groundY;
+		PasFrame(PAS_YAW);
+	}
+
+	// Put the camera so the whole box fits, looking from yawDeg around the object.
+	void PasFrame(float yawDeg)
+	{
+		vector mm[2];
+		mm[0] = m_PasMin;
+		mm[1] = m_PasMax;
+		vector target = m_PasTarget;
+		float groundY = m_PasGroundY;
+		float sx = mm[1][0] - mm[0][0];
+		float sy = mm[1][1] - mm[0][1];
+		float sz = mm[1][2] - mm[0][2];
+
+		float pitchDeg = PAS_PITCH;
+		if (sy < 0.2 * Math.Max(sx, sz))
+			pitchDeg = PAS_FLAT_PITCH;
+		float yaw = yawDeg * Math.DEG2RAD;
+		float pitch = pitchDeg * Math.DEG2RAD;
+		vector offset = Vector(Math.Sin(yaw) * Math.Cos(pitch), Math.Sin(pitch), Math.Cos(yaw) * Math.Cos(pitch));
+
+		// Camera axes: f looks from the camera to the object, r to the right, u up.
+		vector f = Vector(-offset[0], -offset[1], -offset[2]);
+		float rl = Math.Sqrt(f[2] * f[2] + f[0] * f[0]);
+		if (rl < 0.001)
+			rl = 0.001;
+		vector rr = Vector(f[2] / rl, 0, -f[0] / rl);
+		vector uu = Vector(rr[1] * f[2] - rr[2] * f[1], rr[2] * f[0] - rr[0] * f[2], rr[0] * f[1] - rr[1] * f[0]);
+
+		// Distance at which all 8 corners of the box fit in a square view.
+		float tanHalf = Math.Tan(PAS_FOV * 0.5);
+		float dist = 0.3;
+		for (int ix = 0; ix < 2; ix++)
+		{
+			for (int iy = 0; iy < 2; iy++)
+			{
+				for (int iz = 0; iz < 2; iz++)
+				{
+					vector w = m_PasObject.ModelToWorld(Vector(mm[ix][0], mm[iy][1], mm[iz][2])) - target;
+					float px = Math.AbsFloat(w[0] * rr[0] + w[1] * rr[1] + w[2] * rr[2]);
+					float py = Math.AbsFloat(w[0] * uu[0] + w[1] * uu[1] + w[2] * uu[2]);
+					float pz = w[0] * f[0] + w[1] * f[1] + w[2] * f[2];
+					float need = Math.Max(px, py) / tanHalf - pz;
+					if (need > dist)
+						dist = need;
+				}
+			}
+		}
+		dist = dist * PAS_MARGIN;
+
+		vector camPos = target + offset * dist;
+		if (camPos[1] < groundY + 0.3)
+			camPos[1] = groundY + 0.3;
+
+		m_PasCamera.SetPosition(camPos);
+		m_PasCamera.LookAt(target);
+		m_PasCamera.SetFOV(PAS_FOV);
+		m_PasLastDistance = dist;
+	}
+
+	void PasSignalReady()
+	{
+		string status = "ok";
+		if (!m_PasObject)
+		{
+			status = "failed";
+			PasLog("Could not spawn " + m_PasSpawns[m_PasIndex]);
+		}
+		FileHandle fh = OpenFile("$profile:pa_studio_ready.txt", FileMode.WRITE);
+		if (fh != 0)
+		{
+			FPrintln(fh, m_PasSeq.ToString() + "|" + m_PasIds[m_PasIndex] + "|" + m_PasSpawns[m_PasIndex] + "|" + status + "|" + m_PasLastDistance.ToString() + "|" + m_PasView.ToString());
+			CloseFile(fh);
+		}
+	}
+
+	bool PasPictureTaken()
+	{
+		string path = "$profile:pa_studio_done.txt";
+		if (!FileExist(path))
+			return false;
+		FileHandle fh = OpenFile(path, FileMode.READ);
+		if (fh == 0)
+			return false;
+		string line;
+		FGets(fh, line);
+		CloseFile(fh);
+		line.TrimInPlace();
+		if (line.ToInt() != m_PasSeq)
+			return false;
+		DeleteFile(path);
+		return true;
+	}
+
+	// Note which object is on show, so a crash can be traced to it next start.
+	void PasMarkCurrent(string spawn)
+	{
+		FileHandle fh = OpenFile("$profile:pa_studio_current.txt", FileMode.WRITE);
+		if (fh != 0)
+		{
+			FPrintln(fh, spawn);
+			CloseFile(fh);
+		}
+	}
+
+	void PasRemoveObject()
+	{
+		if (m_PasObject)
+			GetGame().ObjectDelete(m_PasObject);
+		m_PasObject = null;
+	}
+
+	void PasFinish()
+	{
+		DeleteFile("$profile:pa_studio_current.txt");
+		m_PasState = 4;
+		DeleteFile("$profile:pa_studio_ready.txt");
+		FileHandle fh = OpenFile("$profile:pa_studio_ready.txt", FileMode.WRITE);
+		if (fh != 0)
+		{
+			FPrintln(fh, "finished");
+			CloseFile(fh);
+		}
+		PasLog("Finished: " + m_PasIds.Count().ToString() + " objects.");
+	}
+
+	void PasLog(string text)
+	{
+		Print("[PatchAtlasStudio] " + text);
+		FileHandle fh = OpenFile("$profile:pa_studio_log.txt", FileMode.APPEND);
+		if (fh != 0)
+		{
+			FPrintln(fh, text);
+			CloseFile(fh);
+		}
+	}
+};
+
+Mission CreateCustomMission(string path)
+{
+	return new CustomMission();
+}
+
+void main()
+{
+	// The player waits well off to the side of the camera's view and can't be hurt.
+	// (The camera looks along the X = Z diagonal, so the +X/-Z direction is out of frame.)
+	float px = PAS_CENTRE + 1200;
+	float pz = PAS_CENTRE - 1200;
+	float py = GetGame().SurfaceY(px, pz);
+	PlayerBase player = PlayerBase.Cast(GetGame().CreatePlayer(NULL, "SurvivorM_Mirek", Vector(px, py, pz), 0, "NONE"));
+	if (player)
+	{
+		player.SetAllowDamage(false);
+		GetGame().SelectPlayer(NULL, player);
+	}
+}
