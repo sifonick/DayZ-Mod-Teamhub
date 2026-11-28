@@ -18,6 +18,7 @@ set /a BATCH+=1
 echo.
 echo ==================== Batch %BATCH% (%DATE% %TIME:~0,5%) ====================
 python tools\object-search\studio\run_batch.py 200 --only Structures,Rocks,Vehicles --push
+if errorlevel 11 goto noprogress
 if errorlevel 10 goto done
 if errorlevel 1 goto failed
 set FAILS=0
@@ -28,9 +29,12 @@ if %FAILS% GEQ 3 goto gaveup
 echo The batch stopped with an error. Trying again in 30 seconds...
 timeout /t 30 /nobreak >NUL
 goto loop
+:noprogress
+echo No new pictures were saved. Continuous capture has stopped.
+goto end
 :done
 echo.
-echo All buildings, rocks and vehicles have been photographed. Finished after %BATCH% batches.
+echo No eligible buildings, rocks or vehicles remain. Finished after %BATCH% batches.
 goto end
 :stopped
 del "%HERE%STOP.txt"
