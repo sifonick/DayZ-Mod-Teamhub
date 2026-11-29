@@ -55,6 +55,8 @@ main{padding:20px max(5vw,16px) 48px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0}
 .card:hover{border-color:var(--muted)}
 .card img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--thumb);display:block}
+.studio-missing{display:grid;place-items:center;text-align:center;aspect-ratio:1;background:var(--thumb);color:var(--muted);padding:6px;box-sizing:border-box;font-size:13px}
+.lrow .studio-missing{font-size:10px;padding:2px}
 .thumb{position:relative;display:block}
 .pa-badge{position:absolute;left:6px;top:6px;display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 5px;border-radius:999px;background:rgba(10,12,8,.72);color:#f1eee4;font-size:11px;font-weight:600;line-height:18px;letter-spacing:.02em;pointer-events:none}
 .pa-badge svg{width:12px;height:12px;flex:none}
@@ -160,7 +162,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   <div class="shade" id="shade"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
     <button class="close" id="close" aria-label="Close">✕</button>
-    <img id="dImg" alt="">
+    <div id="dPhoto"></div>
     <div class="srcline" id="dSrc"></div>
     <h2 id="dTitle"></h2>
     <dl id="dList"></dl>
@@ -439,7 +441,7 @@ function more(){
   const slice = results.slice(shown, shown + PAGE);
   $('grid').insertAdjacentHTML('beforeend', slice.map(it => `
     <div class="cw"><button class="card" data-id="${it.id}">
-      <span class="thumb"><img loading="lazy" src="${esc(imgUrl(pic(it)))}" alt="${esc(it.description || it.name)}">${badge(it)}</span>
+      <span class="thumb">${photoMarkup(it)}${badge(it)}</span>
       <span class="meta"><span class="nm">${esc(it.name)}</span>${it.description ? `<span class="desc">${esc(it.description)}</span>` : ''}<span class="tags">${chips(it)}</span></span>
     </button>${addBtn(it)}</div>`).join(''));
   shown += slice.length;
@@ -463,8 +465,19 @@ function readHost(){
   return true;
 }
 readHost();
-const studioOn = it => !!it.studioImg && !HIDDEN.has(it.img);
-const pic = it => studioOn(it) ? it.studioImg : it.img;
+function studioPath(path){
+  return typeof path === 'string' && path.startsWith('assets/model-images-studio/') &&
+    path.split('/').every(part => part && part !== '.' && part !== '..' && !part.includes('\\'));
+}
+const studioOn = it => studioPath(it.studioImg) && !HIDDEN.has(it.img);
+const missingPhoto = '<span class="studio-missing">Studio image unavailable</span>';
+function photoMarkup(it, path = it.studioImg){
+  if (!studioOn(it) || !studioPath(path)) return missingPhoto;
+  return `<img data-studio loading="lazy" src="${esc(imgUrl(path))}" alt="${esc(it.description || it.name)}">`;
+}
+document.addEventListener('error', e => {
+  if (e.target.matches?.('img[data-studio]')) e.target.outerHTML = missingPhoto;
+}, true);
 const badge = it => studioOn(it) ? `<span class="pa-badge" title="Photographed in Patch Atlas Studio">${CAM}PA studio</span>` : '';
 function hostClick(action, img){
   try {
@@ -480,11 +493,10 @@ function hostClick(action, img){
 }
 function refreshPics(){
   for (const c of $('grid').querySelectorAll('.card')){
-    const it = items[+c.dataset.id], img = c.querySelector('img'), want = imgUrl(pic(it));
-    if (img.getAttribute('src') !== want) img.setAttribute('src', want);
-    const t = c.querySelector('.thumb'), b = t.querySelector('.pa-badge');
-    if (b && !studioOn(it)) b.remove(); else if (!b && studioOn(it)) t.insertAdjacentHTML('beforeend', badge(it));
+    const it = items[+c.dataset.id];
+    c.querySelector('.thumb').innerHTML = photoMarkup(it) + badge(it);
   }
+  if ($('lsheet').classList.contains('open')) drawList();
   if ($('sheet').classList.contains('open')) openItem(+$('dActions').dataset.id, true);
 }
 // ---------- what's shown: categories and folders the owner has hidden ----------
@@ -547,10 +559,8 @@ function copy(text, what){
 }
 function openItem(id, keepFocus){
   const it = items[id];
-  $('dImg').src = imgUrl(pic(it)); $('dImg').alt = it.description || it.name;
-  $('dSrc').innerHTML = studioOn(it) ? `<span class="pa-badge">${CAM}PA studio</span> Photographed in Patch Atlas Studio`
-    : (it.studioImg ? 'Downloaded picture (the studio photo is hidden)' : 'Downloaded picture');
-  $('dImg').dataset.id = id;
+  $('dPhoto').innerHTML = photoMarkup(it);
+  $('dSrc').innerHTML = studioOn(it) ? `<span class="pa-badge">${CAM}PA studio</span> Photographed in Patch Atlas Studio` : '';
   $('dTitle').textContent = it.name;
   const src = { 'vanilla': ' (vanilla)' }[it.classSource] || '';
   const rows = [];
@@ -563,20 +573,19 @@ function openItem(id, keepFocus){
   if (it.condition && it.condition !== 'not applicable') rows.push(['Condition', it.condition]);
   if (it.mapType) rows.push(['Map legend', it.mapType]);
   rows.push(['Category', it.category], ['Placed on', it.maps.length ? it.maps.join(', ') : 'Not in the map data'], ['Asset set', it.set]);
-  if (studioOn(it)) rows.push(['In-game view', it.img]);
   $('dList').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   const acts = [];
   acts.push(`<button class="btn" data-list aria-pressed="${inList(it)}">${inList(it) ? 'In my list ✓' : 'Add to my list'}</button>`);
   if (it.class) acts.push(`<button class="btn primary" data-copy="class">Copy class name</button>`);
   if (it.model) acts.push(`<button class="btn${it.class ? '' : ' primary'}" data-copy="model">Copy model path</button>`);
-  acts.push(`<button class="btn" data-copy="img">Copy image link</button>`);
+  if (studioOn(it)) acts.push(`<button class="btn" data-copy="img">Copy image link</button>`);
   if (studioOn(it) && it.studioImgs?.length > 1) it.studioImgs.forEach((src, n) => {
+    if (!studioPath(src)) return;
     const label = /_2\.(webp|jpg)$/.test(src) ? 'Side 2' : 'Side 1';
     acts.push(`<button class="btn" data-side="${n}" aria-pressed="${n === 0}">${label}</button>`);
   });
-  if (studioOn(it)) acts.push(`<a class="btn" href="${esc(imgUrl(it.img))}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">In-game view</a>`);
   if (ADMIN && it.studioImg) acts.push(studioOn(it)
-    ? `<button class="btn warn" data-hide title="Admins only: show the downloaded picture instead, for everyone">Don't show studio photo</button>`
+    ? `<button class="btn warn" data-hide title="Admins only: hide this studio photo for everyone">Don't show studio photo</button>`
     : `<button class="btn" data-unhide title="Admins only">Show studio photo again</button>`);
   const canSimilar = ai.image.vecs || ai.text.vecs;
   acts.push(`<button class="btn" data-similar ${canSimilar ? '' : 'disabled title="Needs the AI search data"'}>Find similar</button>`);
@@ -628,7 +637,7 @@ function toggleList(it){
 function drawList(){
   const L = listed();
   $('lRows').innerHTML = L.length ? L.map(({r, it}) => `<div class="lrow">
-      <img src="${esc(imgUrl(pic(it)))}" alt="">
+      ${photoMarkup(it)}
       <div><div class="nm">${esc(it.name)}</div><div class="sub">${esc(dispClass(it.class) || it.model)}${it.size ? ` · ${it.size[0]} × ${it.size[2]} m` : ' · size not known'}</div></div>
       <label class="sub">How many <input type="number" min="1" max="200" value="${r.n}" data-n="${esc(r.k)}" aria-label="How many ${esc(it.name)}"></label>
       <button class="x" type="button" data-del="${esc(r.k)}" aria-label="Remove ${esc(it.name)}">✕</button></div>`).join('')
@@ -773,7 +782,7 @@ $('xPlace').addEventListener('click', () => {
   /* the finder runs in a blank frame inside the Patch Atlas page: use that page if we are allowed to reach it */
   let P = null; try { if (window.parent !== window && window.parent.location.href && window.parent.document) P = window.parent; } catch (e) {}
   if (!P){ xNote('Placing on the map works when the Object Finder is opened on Patch Atlas.'); return; }
-  const items = L.map(({r, it}) => ({name: it.name, cls: dispClass(it.class) || '', model: it.model || '', size: it.size || null, cat: it.category, img: imgUrl(pic(it)), n: Math.min(200, Math.max(1, r.n | 0))}));
+  const items = L.map(({r, it}) => ({name: it.name, cls: dispClass(it.class) || '', model: it.model || '', size: it.size || null, cat: it.category, img: studioOn(it) ? imgUrl(it.studioImg) : '', n: Math.min(200, Math.max(1, r.n | 0))}));
   try { P.localStorage.setItem('pa-of-place-v1', JSON.stringify({items, map: $('xMap').value, t: Date.now()})); } catch (e) { xNote('Your browser would not save the list for the map.'); return; }
   P.location.href = P.location.pathname.replace(/[^\/]*$/, 'map_view') + '?place=1';
 });
@@ -811,7 +820,7 @@ $('dActions').addEventListener('click', e => {
   const it = items[+$('dActions').dataset.id], b = e.target.closest('button'); if (!b) return;
   if (b.dataset.copy === 'class') copy(dispClass(it.class), 'class name');
   else if (b.dataset.copy === 'model') copy(it.model, 'model path');
-  else if (b.dataset.copy === 'img') copy(imgUrl(pic(it)), 'image link');
+  else if (b.dataset.copy === 'img' && studioOn(it)) copy($('dPhoto').querySelector('img')?.src || imgUrl(it.studioImg), 'image link');
   else if ('hide' in b.dataset || 'unhide' in b.dataset){
     const hide = 'hide' in b.dataset;
     if (!hostClick(hide ? 'hide' : 'unhide', it.img)) { toast('Only works on the Patch Atlas page'); return; }
@@ -820,7 +829,7 @@ $('dActions').addEventListener('click', e => {
     toast(hide ? 'Studio photo hidden for everyone' : 'Studio photo shown again');
   }
   else if ('side' in b.dataset){
-    $('dImg').src = imgUrl(it.studioImgs[+b.dataset.side]);
+    $('dPhoto').innerHTML = photoMarkup(it, it.studioImgs[+b.dataset.side]);
     for (const x of $('dActions').querySelectorAll('[data-side]')) x.setAttribute('aria-pressed', x === b);
   }
   else if ('list' in b.dataset){ toggleList(it); b.setAttribute('aria-pressed', inList(it)); b.textContent = inList(it) ? 'In my list ✓' : 'Add to my list'; }

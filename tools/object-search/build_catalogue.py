@@ -270,7 +270,7 @@ def attach_studio(items, folder):
     Side 1 (the front-left view) is the default. List an object in studio/use_side2.txt (its
     class, model file name or picture name, one per line) to show side 2 first instead, e.g.
     for objects with no back texture that look the wrong way round from side 1.
-    The Finder uses the whole studio pictures (assets/model-images-photo/..., made by studio/cutout.py);
+    The Finder uses original captures under assets/model-images-studio/;
     the map uses the transparent cut-outs (see write_map_images).
     """
     path = os.path.join(folder, "studio", "studio_captures.jsonl")
@@ -284,12 +284,6 @@ def attach_studio(items, folder):
             if line:
                 side2.add(re.sub(r"\.(p3d|jpg|webp|png)$", "", line.replace("\\", "/").rsplit("/", 1)[-1]))
 
-    def best(file):
-        # the Object Finder shows the whole studio picture (grey background): the small WebP copy
-        # made by studio/cutout.py when it exists, else the studio JPG. The map uses the cut-outs.
-        pho = "assets/model-images-photo/" + os.path.splitext(os.path.relpath(file, "assets/model-images-studio"))[0].replace("\\", "/") + ".webp"
-        return pho if os.path.exists(pho) else file.replace("\\", "/")
-
     views = {}   # catalogue img -> {view: file}
     spawn_of = {}
     for line in open(path, encoding="utf-8"):
@@ -297,9 +291,10 @@ def attach_studio(items, folder):
             r = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if r.get("file") and os.path.exists(r["file"]):
+        capture = os.path.normpath(r.get("file") or "").replace("\\", "/")
+        if capture.startswith("assets/model-images-studio/") and os.path.isfile(capture):
             for img in r["imgs"]:
-                views.setdefault(img, {})[r.get("view", 0)] = best(r["file"])
+                views.setdefault(img, {})[r.get("view", 0)] = capture
                 spawn_of[img] = r.get("spawn", "")
     n = 0
     for it in items:
@@ -462,7 +457,12 @@ def write_map_images(items, folder, exists=os.path.exists, used=None):
         o = {k: it[k] for k in ("name", "class", "model", "category", "set", "size", "sizeClass",
                                 "materials", "condition", "description", "maps") if it.get(k)}
         o["tags"] = (it.get("tags") or [])[:12]
-        o["pictures"] = sides or [it["img"]]
+        # Map pop-ups continue using their compact WebP copies where available.
+        pictures = []
+        for side in sides:
+            photo = os.path.splitext(side.replace("assets/model-images-studio/", "assets/model-images-photo/", 1))[0] + ".webp"
+            pictures.append(photo if exists(photo) else side)
+        o["pictures"] = pictures or [it["img"]]
         objects[key] = o
     path = os.path.join(folder, "map_images.json")
     with open(path, "w", encoding="utf-8") as fh:
