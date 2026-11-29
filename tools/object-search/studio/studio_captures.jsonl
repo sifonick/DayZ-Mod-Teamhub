@@ -15464,3 +15464,122 @@
 {"recovery": true, "spawn": "StaticObj_Pier_Concrete1_L", "file": "assets/model-images-studio/structures/staticobj_pier_concrete1_l_2.jpg", "view": 1, "imgs": ["assets/model-images/structures/industrial/harbour/staticobj_pier_concrete1_l.jpg"]}
 {"recovery": true, "spawn": "StaticObj_Pier_Concrete1_L30", "file": "assets/model-images-studio/structures/staticobj_pier_concrete1_l30.jpg", "view": 0, "imgs": ["assets/model-images/structures/industrial/harbour/staticobj_pier_concrete1_l30.jpg"]}
 {"recovery": true, "spawn": "StaticObj_Pier_Concrete1_L30", "file": "assets/model-images-studio/structures/staticobj_pier_concrete1_l30_2.jpg", "view": 1, "imgs": ["assets/model-images/structures/industrial/harbour/staticobj_pier_concrete1_l30.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\civ_belt_g.p3d", "file": "assets/model-images-studio/characters/civ_belt_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/belts/civ_belt_g/civ_belt_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\civ_belt_g.p3d", "file": "assets/model-images-studio/characters/civ_belt_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/belts/civ_belt_g/civ_belt_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\hippack_g.p3d", "file": "assets/model-images-studio/characters/hippack_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/belts/hippack_g/hippack_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\hippack_g.p3d", "file": "assets/model-images-studio/characters/hippack_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/belts/hippack_g/hippack_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\knife_holster_g.p3d", "file": "assets/model-images-studio/characters/knife_holster_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/belts/knife_holster_g/knife_holster_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\knife_holster_g.p3d", "file": "assets/model-images-studio/characters/knife_holster_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/belts/knife_holster_g/knife_holster_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\mil_belt_g.p3d", "file": "assets/model-images-studio/characters/mil_belt_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/belts/mil_belt_g/mil_belt_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\mil_belt_g.p3d", "file": "assets/model-images-studio/characters/mil_belt_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/belts/mil_belt_g/mil_belt_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\nylon_knifesheath.p3d", "file": "assets/model-images-studio/characters/nylon_knifesheath.jpg", "view": 0, "imgs": ["assets/model-images/characters/belts/nylon_knifesheath/nylon_knifesheath.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\nylon_knifesheath.p3d", "file": "assets/model-images-studio/characters/nylon_knifesheath_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/belts/nylon_knifesheath/nylon_knifesheath.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\rope_belt_g.p3d", "file": "assets/model-images-studio/characters/rope_belt_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/belts/rope_belt_g/rope_belt_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\rope_belt_g.p3d", "file": "assets/model-images-studio/characters/rope_belt_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/belts/rope_belt_g/rope_belt_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\aviator_glasses_g.p3d", "file": "assets/model-images-studio/characters/aviator_glasses_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/aviator_glasses_g/aviator_glasses_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\aviator_glasses_g.p3d", "file": "assets/model-images-studio/characters/aviator_glasses_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/aviator_glasses_g/aviator_glasses_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\eyemask_g.p3d", "file": "assets/model-images-studio/characters/eyemask_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/eyemask_g/eyemask_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\eyemask_g.p3d", "file": "assets/model-images-studio/characters/eyemask_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/eyemask_g/eyemask_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\eyepatch_g.p3d", "file": "assets/model-images-studio/characters/eyepatch_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/eyepatch_g/eyepatch_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\eyepatch_g.p3d", "file": "assets/model-images-studio/characters/eyepatch_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/eyepatch_g/eyepatch_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\glasses_thick_frame_g.p3d", "file": "assets/model-images-studio/characters/glasses_thick_frame_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/glasses_thick_frame_g/glasses_thick_frame_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\glasses_thick_frame_g.p3d", "file": "assets/model-images-studio/characters/glasses_thick_frame_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/glasses_thick_frame_g/glasses_thick_frame_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\glasses_thin_frame_g.p3d", "file": "assets/model-images-studio/characters/glasses_thin_frame_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/glasses_thin_frame_g/glasses_thin_frame_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\glasses_thin_frame_g.p3d", "file": "assets/model-images-studio/characters/glasses_thin_frame_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/glasses_thin_frame_g/glasses_thin_frame_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\nvg.p3d", "file": "assets/model-images-studio/characters/nvg.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/nvg/nvg.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\nvg.p3d", "file": "assets/model-images-studio/characters/nvg_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/nvg/nvg.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\nvg_headstrap_g.p3d", "file": "assets/model-images-studio/characters/nvg_headstrap_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/nvg_headstrap_g/nvg_headstrap_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\nvg_headstrap_g.p3d", "file": "assets/model-images-studio/characters/nvg_headstrap_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/nvg_headstrap_g/nvg_headstrap_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\skigoggles_g.p3d", "file": "assets/model-images-studio/characters/skigoggles_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/skigoggles_g/skigoggles_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\skigoggles_g.p3d", "file": "assets/model-images-studio/characters/skigoggles_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/skigoggles_g/skigoggles_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\sport_glasses_g.p3d", "file": "assets/model-images-studio/characters/sport_glasses_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/sport_glasses_g/sport_glasses_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\sport_glasses_g.p3d", "file": "assets/model-images-studio/characters/sport_glasses_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/sport_glasses_g/sport_glasses_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\sunglasses_designer_g.p3d", "file": "assets/model-images-studio/characters/sunglasses_designer_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/sunglasses_designer_g/sunglasses_designer_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\sunglasses_designer_g.p3d", "file": "assets/model-images-studio/characters/sunglasses_designer_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/sunglasses_designer_g/sunglasses_designer_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\tacgoggles_g.p3d", "file": "assets/model-images-studio/characters/tacgoggles_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/tacgoggles_g/tacgoggles_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\glasses\\tacgoggles_g.p3d", "file": "assets/model-images-studio/characters/tacgoggles_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/tacgoggles_g/tacgoggles_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\bp_improvisedbb_g.p3d", "file": "assets/model-images-studio/characters/bp_improvisedbb_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/backpacks/bp_improvisedbb_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\bp_improvisedbb_g.p3d", "file": "assets/model-images-studio/characters/bp_improvisedbb_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/backpacks/bp_improvisedbb_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\alice_bag_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\alice_bag_camo.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\alice_bag_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\army_pouch_beige.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\army_pouch_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\army_pouch_camo.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\army_pouch_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\assault_bag_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\assault_bag_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\assault_bag_ttsko.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\assault_bag_winter.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\assaultbag_desert.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\attack2bag_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\attack2bag_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\attack2bag_ttsko.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\attack2bag_yeger.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\burlap_backpack.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\burlap_courier_bag.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\canvas_bag_medical.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\canvas_bag_olive.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\combat_backpack.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\combat_backpack_winter.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\coyote_brown.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\coyote_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\coyote_winter.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\coyotebag_desert.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drybag_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drybag_blue.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drybag_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drybag_orange.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drybag_red.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drybag_yellow.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drysack_bag_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drysack_bag_green 2.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drysack_bag_orange.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\drysack_bag_yellow.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\duffel_bag_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\duffelbagsmall_camo.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\duffelbagsmall_medical.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\fur_backpack.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\fur_courier_bag.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\ghillie_mossy.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\ghillie_tan.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\ghillie_winter.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\ghillie_woodland.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\ghilliebushrag_desert.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\ghilliesuit_desert.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\ghillietop_desert.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\hiking_backpack_blue.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\hiking_backpack_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\hiking_backpack_orange.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\hiking_backpack_violet.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\hunting_bag.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\hunting_bag_hannah.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\huntingbag_hannah.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\leathersack_beige.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\leathersack_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\leathersack_brown.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\leathersack_natural.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\mountain_bag_blue.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\mountain_bag_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\mountain_bag_orange.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\mountain_bag_red.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\school_backpack_blue.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\school_backpack_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\school_backpack_red.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\sling_bag_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\sling_bag_brown.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\sling_bag_grey.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\tortillabag_winter.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\backpacks\\utility_buttpack.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\belt_leather_g.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/characters/belts/belt_leather_g/belt_leather_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\belt_leather_g.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/characters/belts/belt_leather_g/belt_leather_g.jpg"]}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\civilianbelt.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\hippack_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\hippack_green.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\hippack_medical.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\hippack_party.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\leatherbelt_beige.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\leatherbelt_black.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\leatherbelt_brown.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\leatherbelt_natural.p3d", "spawn_failed": true}
+{"gearCloseupV1": true, "spawn": "dz\\characters\\belts\\leatherknifesheath.p3d", "spawn_failed": true}
