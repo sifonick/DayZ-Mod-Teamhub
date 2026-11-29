@@ -40,6 +40,8 @@ class CustomMission: MissionGameplay
 	protected Object m_PasObject;
 	protected ref array<string> m_PasIds;
 	protected ref array<string> m_PasSpawns;
+	protected ref array<string> m_PasAlt;
+	protected ref map<string, string> m_PasModelClasses;
 	protected int m_PasIndex;
 	protected int m_PasSeq;
 	protected int m_PasState;          // 0 idle, 1 next object, 2 settling, 3 waiting for picture, 4 finished
@@ -60,6 +62,7 @@ class CustomMission: MissionGameplay
 	{
 		m_PasIds = new array<string>;
 		m_PasSpawns = new array<string>;
+		m_PasAlt = new array<string>;
 		m_PasState = 0;
 	}
 
@@ -223,7 +226,14 @@ class CustomMission: MissionGameplay
 			if (bar > 0)
 			{
 				string sp = line.Substring(bar + 1, line.Length() - bar - 1);
-				string key = sp;
+				string alt = "";
+                int sep = sp.IndexOf("|");
+                if (sep > 0)
+                {
+                    alt = sp.Substring(sep + 1, sp.Length() - sep - 1);
+                    sp = sp.Substring(0, sep);
+                }
+                string key = sp;
 				key.ToLower();
 				if (crashed.Contains(key))
 				{
@@ -232,6 +242,7 @@ class CustomMission: MissionGameplay
 				}
 				m_PasIds.Insert(line.Substring(0, bar));
 				m_PasSpawns.Insert(sp);
+				m_PasAlt.Insert(alt);
 			}
 		}
 		CloseFile(fh);
@@ -398,6 +409,75 @@ class CustomMission: MissionGameplay
 		}
 	}
 
+
+    string PasModelKey(string path)
+    {
+        path.Replace("\\", "/");
+        path.ToLower();
+        if (path.IndexOf("/") == 0)
+            path = path.Substring(1, path.Length() - 1);
+        return path;
+    }
+
+    void PasIndexClasses(string root)
+    {
+        int count = GetGame().ConfigGetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            string cls, model;
+            GetGame().ConfigGetChildName(root, i, cls);
+            string cfg = root + " " + cls;
+            if (GetGame().ConfigGetInt(cfg + " scope") != 2)
+                continue;
+            GetGame().ConfigGetText(cfg + " model", model);
+            if (model == "")
+                continue;
+            string key = PasModelKey(model);
+            if (!m_PasModelClasses.Contains(key))
+                m_PasModelClasses.Set(key, cls);
+        }
+    }
+
+    Object PasTryType(string cls, vector pos, int flags)
+    {
+        if (cls == "")
+            return null;
+        if (!GetGame().ConfigIsExisting("CfgVehicles " + cls) && !GetGame().ConfigIsExisting("CfgWeapons " + cls) && !GetGame().ConfigIsExisting("CfgMagazines " + cls))
+            return null;
+        Object obj = GetGame().CreateObjectEx(cls, pos, flags, RF_IGNORE);
+        if (obj)
+            PasLog("Class fallback: " + m_PasSpawns[m_PasIndex] + " -> " + cls);
+        return obj;
+    }
+
+    Object PasFallback(string model, vector pos, int flags)
+    {
+        Object obj = PasTryType(m_PasAlt[m_PasIndex], pos, flags);
+        if (obj)
+            return obj;
+        string key = PasModelKey(model);
+        TStringArray parts = new TStringArray;
+        key.Split("/", parts);
+        if (parts.Count() == 0)
+            return null;
+        string stem = parts[parts.Count() - 1];
+        stem.Replace(".p3d", "");
+        obj = PasTryType(stem, pos, flags);
+        if (obj)
+            return obj;
+        if (!m_PasModelClasses)
+        {
+            m_PasModelClasses = new map<string, string>;
+            PasIndexClasses("CfgVehicles");
+            PasIndexClasses("CfgWeapons");
+            PasIndexClasses("CfgMagazines");
+        }
+        string matched;
+        if (m_PasModelClasses.Find(key, matched) && matched != stem && matched != m_PasAlt[m_PasIndex])
+            return PasTryType(matched, pos, flags);
+        return null;
+    }
+
 	void PasShowObject(string spawn)
 	{
 		float groundY = m_PasBoxFloor;
@@ -405,13 +485,16 @@ class CustomMission: MissionGameplay
 		vector ori = Vector(0, 0, 0);
 		m_PasObject = null;
 
-		if (spawn.Contains("\\") || spawn.Contains("/"))
+		int flags = ECE_SETUP | ECE_CREATEPHYSICS | ECE_NOLIFETIME | ECE_KEEPHEIGHT | ECE_NOSURFACEALIGN;
+		string modelKey = PasModelKey(spawn);
+		if (spawn.Contains("\\") || spawn.Contains("/") || (modelKey.Length() >= 4 && modelKey.Substring(modelKey.Length() - 4, 4) == ".p3d"))
 		{
 			m_PasObject = GetGame().CreateStaticObjectUsingP3D(spawn, pos, ori, 1.0, true);
+			if (!m_PasObject)
+				m_PasObject = PasFallback(spawn, pos, flags);
 		}
 		else
 		{
-			int flags = ECE_SETUP | ECE_CREATEPHYSICS | ECE_NOLIFETIME | ECE_KEEPHEIGHT | ECE_NOSURFACEALIGN;
 			m_PasObject = GetGame().CreateObjectEx(spawn, pos, flags, RF_IGNORE);
 		}
 		if (!m_PasObject)
@@ -506,6 +589,9 @@ class CustomMission: MissionGameplay
 		if (!m_PasObject)
 		{
 			status = "failed";
+			string missing = PasModelKey(m_PasSpawns[m_PasIndex]);
+			if (missing.Length() >= 4 && missing.Substring(missing.Length() - 4, 4) == ".p3d")
+				status = "failed_after_class";
 			PasLog("Could not spawn " + m_PasSpawns[m_PasIndex]);
 		}
 		FileHandle fh = OpenFile("$profile:pa_studio_ready.txt", FileMode.WRITE);
@@ -597,3 +683,5 @@ void main()
 		GetGame().SelectPlayer(NULL, player);
 	}
 }
+
+// Patch Atlas class fallback v1
