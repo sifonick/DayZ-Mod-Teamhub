@@ -13320,3 +13320,112 @@
 {"recovery": true, "spawn": "DZ\\characters\\glasses\\eyemask_dead.p3d", "spawn_failed": true}
 {"recovery": true, "spawn": "DZ\\characters\\glasses\\eyemask_g.p3d", "file": "assets/model-images-studio/characters/eyemask_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/eyemask_g/eyemask_g.jpg"]}
 {"recovery": true, "spawn": "DZ\\characters\\glasses\\eyemask_g.p3d", "file": "assets/model-images-studio/characters/eyemask_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/eyemask_g/eyemask_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\eyemask_newyears.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\eyemask_red.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\eyemask_valentines.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\eyemask_yellow.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\eyepatch_g.p3d", "file": "assets/model-images-studio/characters/eyepatch_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/eyepatch_g/eyepatch_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\eyepatch_g.p3d", "file": "assets/model-images-studio/characters/eyepatch_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/eyepatch_g/eyepatch_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\eyepatch_improvised.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\glasses_thick_frame_g.p3d", "file": "assets/model-images-studio/characters/glasses_thick_frame_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/glasses_thick_frame_g/glasses_thick_frame_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\glasses_thick_frame_g.p3d", "file": "assets/model-images-studio/characters/glasses_thick_frame_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/glasses_thick_frame_g/glasses_thick_frame_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\glasses_thin_frame_g.p3d", "file": "assets/model-images-studio/characters/glasses_thin_frame_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/glasses_thin_frame_g/glasses_thin_frame_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\glasses_thin_frame_g.p3d", "file": "assets/model-images-studio/characters/glasses_thin_frame_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/glasses_thin_frame_g/glasses_thin_frame_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\nvg.p3d", "file": "assets/model-images-studio/characters/nvg.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/nvg/nvg.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\nvg.p3d", "file": "assets/model-images-studio/characters/nvg_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/nvg/nvg.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\nvg_headstrap_g.p3d", "file": "assets/model-images-studio/characters/nvg_headstrap_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/nvg_headstrap_g/nvg_headstrap_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\nvg_headstrap_g.p3d", "file": "assets/model-images-studio/characters/nvg_headstrap_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/nvg_headstrap_g/nvg_headstrap_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\nvgheadstrap.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\nvgoggles.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\skigoggles_blackyellow.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\skigoggles_g.p3d", "file": "assets/model-images-studio/characters/skigoggles_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/skigoggles_g/skigoggles_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\skigoggles_g.p3d", "file": "assets/model-images-studio/characters/skigoggles_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/skigoggles_g/skigoggles_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\skigoggles_whiteclear.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\skigoggles_whitedark.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\sport_glasses_g.p3d", "file": "assets/model-images-studio/characters/sport_glasses_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/sport_glasses_g/sport_glasses_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\sport_glasses_g.p3d", "file": "assets/model-images-studio/characters/sport_glasses_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/sport_glasses_g/sport_glasses_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\sportglasses_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\sportglasses_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\sportglasses_green.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\sportglasses_orange.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\sunglasses_designer_g.p3d", "file": "assets/model-images-studio/characters/sunglasses_designer_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/sunglasses_designer_g/sunglasses_designer_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\sunglasses_designer_g.p3d", "file": "assets/model-images-studio/characters/sunglasses_designer_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/sunglasses_designer_g/sunglasses_designer_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\tacgoggles_g.p3d", "file": "assets/model-images-studio/characters/tacgoggles_g.jpg", "view": 0, "imgs": ["assets/model-images/characters/glasses/tacgoggles_g/tacgoggles_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\tacgoggles_g.p3d", "file": "assets/model-images-studio/characters/tacgoggles_g_2.jpg", "view": 1, "imgs": ["assets/model-images/characters/glasses/tacgoggles_g/tacgoggles_g.jpg"]}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\tacticalgoggles.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\thickframesglasses.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\glasses\\thinframesglasses.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\bare_hands.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\handscover_improvised.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\leather_gloves_beige.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\leather_gloves_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\leather_gloves_brown.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\leather_gloves_natural.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\nbc_gloves_gray.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\nbc_gloves_yellow.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\omno_gloves_brown.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\omno_gloves_gray.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\padded_gloves_beige.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\padded_gloves_brown.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\padded_gloves_threat.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\ski_gloves_90s.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\ski_gloves_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\ski_gloves_red.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\surgical_gloves_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\surgical_gloves_green.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\surgical_gloves_light_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\surgical_gloves_white.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\tactical_gloves_beige.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\tactical_gloves_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\tactical_gloves_green.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_christmas_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_christmas_red.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_christmas_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_christmas_red.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_green.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_tan.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_white.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_green.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_tan.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\wool_gloves_white.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\working_gloves_beige.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\working_gloves_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\working_gloves_brown.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\gloves\\working_gloves_yellow.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\ballistichelmet_bdu.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\ballistichelmet_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\ballistichelmet_desert.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\ballistichelmet_green.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\ballistichelmet_navy.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\ballistichelmet_un.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\ballistichelmet_winter.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\ballistichelmet_woodland.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\bandana_blackpattern.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\bandana_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\bandana_camopattern.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\bandana_greenpattern.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\bandana_pink.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\bandana_polkapattern.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\bandana_redpattern.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\bandana_yellow.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_beige.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_camo.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_cmmg_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_cmmg_pink.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_olive.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_pink.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\baseballcap_red.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\beaniehat_beige.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\beaniehat_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\beaniehat_blue.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\beaniehat_brown.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\beaniehat_green.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\beaniehat_grey.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\beaniehat_pink.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\beaniehat_red.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\booniehat_black.p3d", "spawn_failed": true}
+{"recovery": true, "spawn": "DZ\\characters\\headgear\\booniehat_blue.p3d", "spawn_failed": true}
