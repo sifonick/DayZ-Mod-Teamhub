@@ -1,0 +1,29 @@
+Capture floor at 80
+Loaded 100 objects to capture.
+step: hiding HUD
+step: creating camera
+step: camera on
+step: camera ready
+step: first tick
+step: showing dz\rocks\snow_rocks\snow_rockssnow_rock_bright_monolith1.p3d
+Class fallback: dz\rocks\snow_rocks\snow_rockssnow_rock_bright_monolith1.p3d -> PA_snow_rockssnow_rock_bright_monolith1
+step: shown
+step: showing dz\structures\furniture\bathroom\bath.p3d
+Class fallback: dz\structures\furniture\bathroom\bath.p3d -> PA_bath
+step: shown
+step: showing dz\structures\furniture\bathroom\toilet_b_02.p3d
+Class fallback: dz\structures\furniture\bathroom\toilet_b_02.p3d -> PA_toilet_b_02
+step: shown
+Class fallback: dz\structures\furniture\cases\case_cans_b.p3d -> PA_case_cans_b
+Class fallback: dz\structures\furniture\cases\library_a.p3d -> PA_library_a
+Class fallback: dz\structures\furniture\cases\metalcrate.p3d -> PA_metalcrate
+Class fallback: dz\structures\furniture\cases\sarcophagus.p3d -> PA_sarcophagus
+Class fallback: dz\structures\furniture\chairs\airport_bench.p3d -> PA_airport_bench
+Class fallback: dz\structures\furniture\chairs\ch_mod_h.p3d -> PA_ch_mod_h
+Class fallback: dz\structures\furniture\chairs\church_chair.p3d -> PA_church_chair
+Class fallback: dz\structures\furniture\chairs\kitchen_chair_a.p3d -> PA_kitchen_chair_a
+Class fallback: dz\structures\furniture\chairs\office_chair.p3d -> PA_office_chair
+Class fallback: dz\structures\furniture\chairs\postel_panelak1.p3d -> PA_postel_panelak1
+Class fallback: dz\structures\furniture\chairs\vojenska_palanda.p3d -> PA_vojenska_palanda
+Class fallback: dz\structures\furniture\decoration\bucket.p3d -> PA_bucket
+Class fallback: dz\structures\furniture\decoration\lekarnicka.p3d -> PA_lekarnicka
