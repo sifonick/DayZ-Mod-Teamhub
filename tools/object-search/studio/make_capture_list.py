@@ -33,6 +33,11 @@ def out_name(spawn, category):
     return f"{OUT_DIR}/{category.lower().replace(' & ', '_')}/{base}.jpg"
 
 
+def old_model_failure(r):
+    return (r.get("spawn_failed") and r.get("spawn", "").lower().endswith(".p3d")
+            and not r.get("classFallbackChecked"))
+
+
 def capture_history():
     empty = set()
     failures = {}
@@ -45,6 +50,8 @@ def capture_history():
                 except json.JSONDecodeError:
                     continue
                 key = record.get("spawn", "").lower()
+                if old_model_failure(record):
+                    continue
                 if record.get("spawn_failed"):
                     failures[key] = failures.get(key, 0) + 1
                     continue
@@ -71,7 +78,7 @@ def recovered_spawns():
                     record = json.loads(line)
                 except ValueError:
                     continue
-                if record.get("recovery") and record.get("spawn"):
+                if record.get("recovery") and record.get("spawn") and not old_model_failure(record):
                     tried.add(record["spawn"].lower())
     return tried
 
@@ -120,6 +127,8 @@ def main():
             category = "Vehicles" if "wreck" in where else it["category"]
             plan[key] = {"spawn": spawn, "file": out_name(it.get("class") or spawn, category), "imgs": []}
         plan[key]["imgs"].append(it["img"])
+        if spawn.lower().endswith(".p3d") and it.get("class"):
+            plan[key].setdefault("fallback", it["class"])
 
     entries = list(plan.values())
     if args.missing_set:
@@ -179,7 +188,8 @@ def main():
         sys.exit(f"DayZ profile folder not found: {args.profile}\nStart DayZ once, or pass --profile.")
     with open(os.path.join(args.profile, "pa_studio_list.txt"), "w", encoding="utf-8", newline="\r\n") as fh:
         for e in entries:
-            fh.write(f"{e['id']}|{e['spawn']}\n")
+            alt = "|" + e["fallback"] if e.get("fallback") else ""
+            fh.write(f"{e['id']}|{e['spawn']}{alt}\n")
     with open(os.path.join(HERE, "capture_plan.json"), "w", encoding="utf-8") as fh:
         json.dump({e["id"]: e for e in entries}, fh, indent=1)
     if skipped_proxy:
@@ -189,3 +199,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Patch Atlas class fallback v1

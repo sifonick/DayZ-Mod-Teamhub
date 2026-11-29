@@ -280,7 +280,7 @@ def _capture(args):
                 sys.exit("The game and capture plan disagree on the object. Restart the studio.")
             recovery = {"recovery": True} if entry.get("recovery") else {}
             if msg["status"] != "ok":
-                log.write(json.dumps({**recovery, "spawn": entry["spawn"], "spawn_failed": True}) + "\n")
+                log.write(json.dumps({**recovery, "spawn": entry["spawn"], "spawn_failed": True, "classFallbackChecked": msg["status"] == "failed_after_class"}) + "\n")
                 log.flush()
                 n_fail += 1
                 print(f"\n  couldn't spawn {msg['spawn']}")
@@ -334,3 +334,5 @@ def _capture(args):
 
 if __name__ == "__main__":
     main()
+
+# Patch Atlas class fallback v1

@@ -14,6 +14,7 @@ staticobj_bridge_highway1_left1
 staticobj_bridge_highway2_left
 tire_repair_kit
 kicthen_desk_a_cupboards
+hippack_g
 tk_80a
 tk_80b
 tk_81a
