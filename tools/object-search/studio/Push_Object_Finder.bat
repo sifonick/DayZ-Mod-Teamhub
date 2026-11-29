@@ -12,7 +12,7 @@ git remote get-url origin
 echo.
 echo Adding the Object Finder files...
 rem only the folders that exist yet (model-images-photo appears after Update_Object_Finder.bat)
-for %%P in (tools\object-search assets\model-images-cutout assets\model-images-photo assets\model-images-pa) do if exist "%%P" git add -A -- "%%P"
+for %%P in (tools\object-search assets\model-images-studio assets\model-images-cutout assets\model-images-photo assets\model-images-pa) do if exist "%%P" git add -A -- "%%P"
 git check-ignore -q tools/object-search/index.html && echo WARNING: tools/object-search is ignored by a .gitignore file, so it cannot be uploaded.
 git check-ignore -q assets/model-images-cutout/x.webp && echo WARNING: assets/model-images-cutout is ignored by a .gitignore file, so it cannot be uploaded.
 git diff --cached --quiet && echo No new changes to commit. || git commit -m "Object Finder: page, search data and studio pictures"

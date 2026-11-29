@@ -278,8 +278,9 @@ def _capture(args):
             entry = plan.get(msg["id"])
             if not entry or entry["spawn"].lower() != msg["spawn"].lower():
                 sys.exit("The game and capture plan disagree on the object. Restart the studio.")
+            recovery = {"recovery": True} if entry.get("recovery") else {}
             if msg["status"] != "ok":
-                log.write(json.dumps({"spawn": entry["spawn"], "spawn_failed": True}) + "\n")
+                log.write(json.dumps({**recovery, "spawn": entry["spawn"], "spawn_failed": True}) + "\n")
                 log.flush()
                 n_fail += 1
                 print(f"\n  couldn't spawn {msg['spawn']}")
@@ -294,7 +295,7 @@ def _capture(args):
             if img is None:
                 n_fail += 1
                 print(f"\n  nothing visible for {entry['spawn']} (keeping its old picture)")
-                log.write(json.dumps({"spawn": entry["spawn"], "empty": True, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
+                log.write(json.dumps({**recovery, "spawn": entry["spawn"], "empty": True, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
                 log.flush()
                 say_done(args.profile, msg["seq"])
                 continue
@@ -307,7 +308,7 @@ def _capture(args):
                 stuck_run += 1
                 n_fail += 1
                 print(f"\n  {entry['spawn']} looks identical to the last picture - the game may be stuck (keeping its old picture)")
-                log.write(json.dumps({"spawn": entry["spawn"], "stuck": True, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
+                log.write(json.dumps({**recovery, "spawn": entry["spawn"], "stuck": True, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
                 log.flush()
                 say_done(args.profile, msg["seq"])
                 if stuck_run >= STUCK_RUN_LIMIT:
@@ -318,7 +319,7 @@ def _capture(args):
             out_file = view_file(entry["file"], msg["view"])
             os.makedirs(os.path.dirname(out_file), exist_ok=True)
             img.save(out_file, "JPEG", quality=92)
-            log.write(json.dumps({"spawn": entry["spawn"], "file": out_file, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
+            log.write(json.dumps({**recovery, "spawn": entry["spawn"], "file": out_file, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
             log.flush()
             say_done(args.profile, msg["seq"])
             last_saved_img = img

@@ -57,6 +57,25 @@ def capture_history():
     return empty, failures
 
 
+WEARABLES = {"tops", "headgear", "pants", "shoes", "backpacks", "vests",
+             "gloves", "glasses", "masks", "belts"}
+
+
+def recovered_spawns():
+    path = os.path.join(HERE, "studio_captures.jsonl")
+    tried = set()
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as log:
+            for line in log:
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    continue
+                if record.get("recovery") and record.get("spawn"):
+                    tried.add(record["spawn"].lower())
+    return tried
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default=DEFAULT_CATS, help=f"categories (default {DEFAULT_CATS}; add Water if wanted)")
@@ -65,6 +84,8 @@ def main():
     ap.add_argument("--redo", action="store_true", help="include objects that already have a studio picture")
     ap.add_argument("--profile", default=profile_dir(), help="DayZ profile folder (default %%LOCALAPPDATA%%\\DayZ)")
     ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
+    ap.add_argument("--missing-set", choices=("buildings", "loot"),
+                    help="give objects with neither studio angle one recovery attempt")
     args = ap.parse_args()
 
     items = json.load(open(os.path.join(SEARCH, "catalogue.json"), encoding="utf-8"))["items"]
@@ -72,7 +93,15 @@ def main():
     plan = {}
     skipped_proxy = 0
     for it in items:
-        if it["category"] not in cats:
+        if args.missing_set == "loot":
+            parts = it["img"].lower().split("/")
+            wearable = it["category"] == "Characters" and len(parts) > 3 and parts[3] in WEARABLES
+            if it["category"] not in ("Gear", "Weapons") and not wearable:
+                continue
+        elif args.missing_set == "buildings":
+            if it["category"] != "Structures":
+                continue
+        elif it["category"] not in cats:
             continue
         where = " ".join(str(it.get(k) or "") for k in ("class", "model", "img", "name")).lower()
         if "proxy" in where:
@@ -93,7 +122,34 @@ def main():
         plan[key]["imgs"].append(it["img"])
 
     entries = list(plan.values())
-    if not args.redo:
+    if args.missing_set:
+        tried = recovered_spawns()
+        captured_imgs = set()
+        history = os.path.join(HERE, "studio_captures.jsonl")
+        if os.path.isfile(history):
+            with open(history, encoding="utf-8") as log:
+                for line in log:
+                    try:
+                        record = json.loads(line)
+                    except ValueError:
+                        continue
+                    if record.get("file") and os.path.isfile(record["file"]):
+                        captured_imgs.update(record.get("imgs", []))
+        seen_files = set()
+        missing = []
+        for entry in entries:
+            file = entry["file"]
+            angles = (file, os.path.splitext(file)[0] + "_2.jpg")
+            if entry["spawn"].lower() in tried or any(os.path.isfile(p) for p in angles):
+                continue
+            key = os.path.normcase(os.path.normpath(file))
+            if key in seen_files or captured_imgs.intersection(entry["imgs"]):
+                continue
+            entry["recovery"] = True
+            seen_files.add(key)
+            missing.append(entry)
+        entries = missing
+    elif not args.redo:
         # skip objects already photographed, and ones that showed nothing last time
         empty, failures = capture_history()
         entries = [e for e in entries if not os.path.exists(e["file"]) and e["spawn"].lower() not in empty]

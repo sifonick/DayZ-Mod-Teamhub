@@ -68,11 +68,14 @@ def main():
     ap.add_argument("--restarts", type=int, default=5, help="how often to restart the studio after a crash")
     ap.add_argument("--push", action="store_true", help="commit and push the new cut-outs and catalogue to GitHub")
     ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
+    ap.add_argument("--missing-set", choices=("buildings", "loot"))
     args = ap.parse_args()
     if not os.path.isdir("assets") or not os.path.isdir(os.path.join("tools", "object-search")):
         sys.exit("Run this from the repo root (the folder with assets/ and tools/).")
 
     list_args = ["--limit", str(args.count)] + (["--only", args.only] if args.only else [])
+    if args.missing_set:
+        list_args.extend(["--missing-set", args.missing_set])
     if args.retry_failed:
         list_args.append("--retry-failed")
     log_path = os.path.join(HERE, "studio_captures.jsonl")
@@ -132,7 +135,7 @@ def main():
 
     if args.push:
         step("Uploading to GitHub")
-        paths = ["assets/model-images-cutout", "assets/model-images-photo", "assets/model-images-pa",
+        paths = ["assets/model-images-studio", "assets/model-images-cutout", "assets/model-images-photo", "assets/model-images-pa",
                  "tools/object-search"]  # the whole finder: page, catalogue, map file, studio captures
         subprocess.run(["git", "add", "-A", "--", *[p for p in paths if os.path.exists(p)]])
         if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode:
