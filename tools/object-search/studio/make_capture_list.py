@@ -109,7 +109,7 @@ def is_decal(it):
 def decals_taken(since=0):
     """Objects already photographed (or found blank) in decal mode; only those logged after
     byte `since` of the log when retaking every decal (so a restart doesn't start over)."""
-    done = set()
+    done, blanks = set(), {}
     path = os.path.join(HERE, "studio_captures.jsonl")
     if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as log:
@@ -121,8 +121,13 @@ def decals_taken(since=0):
                     r = json.loads(line)
                 except ValueError:
                     continue
-                if r.get("decal") and (r.get("file") or r.get("empty")):
-                    done.add(r.get("spawn", "").lower())
+                key = r.get("spawn", "").lower()
+                if r.get("decal") and r.get("file"):
+                    done.add(key)
+                elif r.get("decal") and r.get("empty"):
+                    blanks[key] = blanks.get(key, 0) + 1
+                    if since or blanks[key] >= 2:   # one blank result could be a slow PC: try again
+                        done.add(key)
     return done
 
 

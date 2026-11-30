@@ -204,7 +204,7 @@ def read_ready(path):
     if len(parts) < 4 or not parts[0].isdigit():
         return None
     view = int(parts[5]) if len(parts) > 5 and parts[5].isdigit() else 0
-    kind = parts[6] if len(parts) > 6 else ""     # decal on a wall: wall / side1 / side2
+    kind = parts[6] if len(parts) > 6 else ""     # decal on a wall: side1 / side2 / wall
     return {"seq": int(parts[0]), "id": parts[1], "spawn": parts[2], "status": parts[3], "view": view,
             "kind": kind, "key": (int(parts[0]), stamp)}
 
@@ -409,17 +409,16 @@ def _capture(args):
                 continue
             frame = wait_stable(box, args.min_wait, args.max_wait)
             frame = hide_sky_bottom(frame)
-            if msg["kind"] in ("wall", "side1"):
-                # decal on a wall: keep these frames and decide on the last one ("side2")
+            if msg["kind"] in ("side1", "side2"):
+                # decal on a wall: keep these frames and decide on the last one ("wall")
                 wall_frames.setdefault(msg["id"], {})[msg["kind"]] = frame
                 say_done(args.profile, msg["seq"])
                 continue
-            if msg["kind"] == "side2":
+            if msg["kind"] == "wall":
                 shots = wall_frames.pop(msg["id"], {})
-                shots["side2"] = frame
-                bare = shots.get("wall")
-                s1 = bare is not None and "side1" in shots and decal_shows(shots["side1"], bare)
-                s2 = bare is not None and decal_shows(frame, bare)
+                bare = frame                      # the wall on its own, to compare with
+                s1 = "side1" in shots and decal_shows(shots["side1"], bare)
+                s2 = "side2" in shots and decal_shows(shots["side2"], bare)
                 if args.test_log:
                     # trial: keep both sides to look at
                     for name in ("side1", "side2"):
@@ -470,7 +469,8 @@ def _capture(args):
             # before the new one was due): nothing is loading, so the frame looks "settled"
             # straight away, and we'd otherwise save that stale picture under the new object's
             # name. Guard against that by comparing to the last picture we actually saved.
-            if last_saved_img is not None and difference(img, last_saved_img) < 1.0:
+            # (not for decals on the wall: two pale decals on the same wall can look alike)
+            if last_saved_img is not None and msg["kind"] != "wall" and difference(img, last_saved_img) < 1.0:
                 stuck_run += 1
                 n_fail += 1
                 print(f"\n  {entry['spawn']} looks identical to the last picture - the game may be stuck (keeping its old picture)")

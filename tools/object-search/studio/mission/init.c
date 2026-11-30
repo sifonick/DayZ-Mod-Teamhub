@@ -28,6 +28,7 @@ const float PAS_FLAT_PITCH = 26.0;    // angle for flat pieces (roads, decals, w
 const float PAS_FOV        = 0.60;    // camera field of view, radians
 const float PAS_MARGIN     = 1.10;    // space around the object (1 = touching the edges)
 const float PAS_SETTLE     = 1.2;     // seconds to let the object load before signalling
+const float PAS_DECAL_SETTLE = 3.0;   // decal mode: longer, slower PCs were photographing decals before their paint loaded
 const float PAS_TIMEOUT    = 90.0;    // seconds to wait for the capture tool before moving on
 const float PAS_CENTRE     = 2560.0;  // middle of the 5120 m world
 const string PAS_FLOOR_P3D = "dz\\water_sakhal\\ice_sea\\ice_sea_square_box_50m.p3d";  // StaticObj_Ice_Sea_Square_Box_50m, tiled as the floor
@@ -448,7 +449,10 @@ class CustomMission: MissionGameplay
 		if (m_PasState == 2)
 		{
 			m_PasTimer += dt;
-			if (m_PasTimer >= PAS_SETTLE)
+			float settle = PAS_SETTLE;
+			if (m_PasDecal)
+				settle = PAS_DECAL_SETTLE;
+			if (m_PasTimer >= settle)
 			{
 				m_PasSeq++;
 				PasSignalReady();
@@ -593,8 +597,6 @@ class CustomMission: MissionGameplay
 				if (!m_PasWall)
 					m_PasBackdrop = false;
 			}
-			if (m_PasBackdrop)
-				PasHideDecal();   // first picture: the wall on its own
 		}
 		else
 		{
@@ -623,10 +625,10 @@ class CustomMission: MissionGameplay
 		if (!m_PasDecal || !m_PasBackdrop)
 			return "";
 		if (m_PasView == 0)
-			return "wall";
-		if (m_PasView == 1)
 			return "side1";
-		return "side2";
+		if (m_PasView == 1)
+			return "side2";
+		return "wall";
 	}
 
 	bool PasWantsWall(string spawn)
@@ -751,11 +753,12 @@ class CustomMission: MissionGameplay
 		PasLog("Decal mode: wall " + models[best] + " x" + bestScale.ToString() + " for a " + w.ToString() + " x " + h.ToString() + " m decal (wall box " + wb[0].ToString() + " " + wb[1].ToString() + ")");
 	}
 
-	// Out of shot, for the picture of the wall on its own.
+	// Out of shot, for the picture of the wall on its own: just behind the wall, so nothing
+	// about it changes (sending it far away made slower PCs unload its paint).
 	void PasHideDecal()
 	{
 		if (m_PasObject)
-			m_PasObject.SetPosition(m_PasMid + Vector(0, 3000, 0));
+			m_PasObject.SetPosition(m_PasObject.GetPosition() + m_PasCamF * (m_PasDecalBack * 2 + 3.0));
 	}
 
 	// The next picture of a decal (view 0 was set up by PasShowObject).
@@ -769,9 +772,9 @@ class CustomMission: MissionGameplay
 		}
 		m_PasShift = Vector(0, 0, 0);
 		if (view == 1)
-			PasFaceCamera(1);
+			PasFaceCamera(-1);   // side 2
 		else
-			PasFaceCamera(-1);
+			PasHideDecal();      // last: the wall on its own, to compare with
 		PasFrame(PAS_DECAL_YAW);
 	}
 
