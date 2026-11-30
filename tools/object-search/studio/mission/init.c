@@ -56,6 +56,7 @@ const float PAS_WALL_MARGIN  = 1.25;   // wall size compared to the decal
 const float PAS_WALL_GAP     = 0.03;   // metres between the decal's back and the wall
 const float PAS_WALL_MIN_SCALE = 0.5;  // walls shrunk further than this came out dark (school sign at 0.27)
 const float PAS_WALL_MAX_SCALE = 1.0;  // bigger than this on the small 4 m wall: use the long 8 m wall instead
+const bool  PAS_WALL_LONG_ONLY = true;  // true: always the long 8 m wall, decal in the middle; false: small 4 m wall when it fits
 
 class CustomMission: MissionGameplay
 {
@@ -699,7 +700,10 @@ class CustomMission: MissionGameplay
 		int best = 0;
 		float bestScale = 1;
 		// the small wall, unless the decal needs it blown up past full size: then the long one
-		for (int i = 0; i < models.Count(); i++)
+		int startAt = 0;
+		if (PAS_WALL_LONG_ONLY)
+			startAt = 1;
+		for (int i = startAt; i < models.Count(); i++)
 		{
 			float sc = Math.Max(needW / widths[i], needH / heights[i]);
 			sc = Math.Max(sc, PAS_WALL_MIN_SCALE);
