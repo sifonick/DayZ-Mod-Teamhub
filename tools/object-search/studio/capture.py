@@ -28,6 +28,8 @@ try:
 except ImportError:
     clean_sky_dome = None
 LOG = os.path.join(HERE, "studio_captures.jsonl")
+if "--test-log" in sys.argv:                  # trial runs log separately (see make_capture_list --test)
+    LOG = os.path.join(HERE, "studio_captures_test.jsonl")
 
 user32 = ctypes.windll.user32
 try:
@@ -261,6 +263,7 @@ def main():
     ap.add_argument("--min-wait", type=float, default=0.4)
     ap.add_argument("--max-wait", type=float, default=6.0)
     ap.add_argument("--no-trim", action="store_true", help="plain centre crop instead of cropping to the object")
+    ap.add_argument("--test-log", action="store_true", help="log to studio_captures_test.jsonl (trial runs)")
     ap.add_argument("--wait-window", type=float, default=0, help="give up if the game window hasn't appeared after this many seconds (0 = wait forever)")
     args = ap.parse_args()
 
@@ -342,12 +345,7 @@ def _capture(args):
                 if sky == "empty":
                     img = None
             if img is None and entry.get("decal"):
-                # decal mode: this is the decal's see-through side. Drop any old (edge-on)
-                # picture of this side, so only the facing side is shown.
-                old = view_file(entry["file"], msg["view"])
-                if os.path.exists(old):
-                    os.remove(old)
-                    drop_derived(old)
+                # decal mode: this is the decal's see-through side (any old picture is kept)
                 print(f"\n  {entry['spawn']}: side {msg['view'] + 1} is see-through")
                 log.write(json.dumps({**recovery, "spawn": entry["spawn"], "empty": True, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
                 log.flush()

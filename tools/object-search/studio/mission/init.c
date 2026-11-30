@@ -36,7 +36,7 @@ const bool  PAS_USE_FLOOR    = false;  // false: objects float in plain grey sky
 // Each object gets its own spot, so anything the game fails to delete afterwards (it happens
 // with some model-only objects, e.g. water pieces) is far out of shot instead of in the next
 // picture. Spots run sideways to the camera's view and stack upwards: 15 across x 6 high.
-const bool  PAS_SPREAD       = true;
+const bool  PAS_SPREAD       = false;  // off: the other spots show the studio floor and its edge
 const float PAS_SLOT_GAP     = 250.0;  // metres between spots, sideways
 const float PAS_LEVEL_GAP    = 400.0;  // metres between spots, upwards
 const int   PAS_SLOTS_ACROSS = 15;
@@ -624,11 +624,44 @@ class CustomMission: MissionGameplay
 		vector bm = (m_PasMin + m_PasMax) * 0.5;
 		mat[3] = m_PasMid - (mat[0] * bm[0] + mat[1] * bm[1] + mat[2] * bm[2]);
 		m_PasObject.SetTransform(mat);
+		vector axis = Vector(0, 1, 0);
+		if (k == 0)
+			axis = Vector(1, 0, 0);
+		if (k == 2)
+			axis = Vector(0, 0, 1);
+		// Check which way the face really points now (the game's own idea of the turn). If it's
+		// not at the camera, the game reads the turn the other way round: use the reverse turn.
+		if (PasFaceDot(bm, axis, n) < 0.9)
+		{
+			vector rev[4];
+			rev[0] = Vector(mat[0][0], mat[1][0], mat[2][0]);
+			rev[1] = Vector(mat[0][1], mat[1][1], mat[2][1]);
+			rev[2] = Vector(mat[0][2], mat[1][2], mat[2][2]);
+			rev[3] = mat[3];
+			m_PasObject.SetTransform(rev);
+		}
+		if (PasFaceDot(bm, axis, n) < 0.9)
+		{
+			// still not facing the camera: photograph it the normal way, lying flat
+			PasLog("Decal mode: couldn't turn " + m_PasSpawns[m_PasIndex] + " to face the camera; photographing it flat.");
+			m_PasObject.SetOrientation(Vector(0, 0, 0));
+		}
+		// put its box centre back on m_PasMid, whichever turn it ended up with
+		vector c = m_PasObject.ModelToWorld(bm);
+		m_PasObject.SetPosition(m_PasObject.GetPosition() + m_PasMid - c);
 		m_PasTarget = m_PasMid;
-		vector got[4];
-		m_PasObject.GetTransform(got);
-		if (vector.Distance(got[k], n) > 0.1)
-			PasLog("Decal mode: couldn't turn " + m_PasSpawns[m_PasIndex] + " to face the camera.");
+	}
+
+	// How well the object's local axis (from its box centre) points along dir, in the world: 1 = exactly.
+	float PasFaceDot(vector bm, vector axis, vector dir)
+	{
+		vector a = m_PasObject.ModelToWorld(bm);
+		vector b = m_PasObject.ModelToWorld(bm + axis);
+		vector d = b - a;
+		float dlen = d.Length();
+		if (dlen < 0.0001)
+			return 0;
+		return (d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2]) / dlen;
 	}
 
 	// Put the camera so the whole box fits, looking from yawDeg around the object.

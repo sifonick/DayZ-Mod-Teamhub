@@ -114,12 +114,13 @@ def is_decal(it):
     """Road markings, damage, stains, graffiti and the like (flat pieces seen from one side),
     plus anything listed in use_decal_mode.txt."""
     where = " ".join(str(it.get(k) or "") for k in ("class", "model", "name")).lower()
-    if "decal" in where or "graffiti" in where:
-        return True
     names = {(it.get("class") or "").lower(), it["name"].lower(),
              re.sub(r"\.p3d$", "", (it.get("model") or "").lower().rsplit("/", 1)[-1]),
              os.path.splitext(it["img"].lower().rsplit("/", 1)[-1])[0]}
-    return bool(names & extra_decals())
+    if names & extra_decals():
+        return True
+    # "nolc" decals need ground contact: they're photographed flat, the normal way
+    return ("decal" in where or "graffiti" in where) and "nolc" not in where
 
 
 def decals_taken():
@@ -148,6 +149,8 @@ def main():
     ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
     ap.add_argument("--decals", action="store_true",
                     help="decals only, each turned to face the camera (retakes the edge-on ones)")
+    ap.add_argument("--test", action="store_true",
+                    help="with --decals: a few decals into assets/model-images-studio/_decal_test, logged separately")
     ap.add_argument("--missing-set", choices=("buildings", "loot"),
                     help="give objects with neither studio angle one recovery attempt")
     args = ap.parse_args()
@@ -203,6 +206,13 @@ def main():
                    and failures.get(e["spawn"].lower(), 0) < 2]
         for e in entries:
             e["decal"] = True
+        if args.test:
+            # a trial run: pictures go to a test folder (ignored by everything else) and a
+            # separate log, so nothing on the website changes
+            n = args.limit or 6                     # a spread across the list: flat, upright, signs...
+            entries = entries[:: max(1, len(entries) // n)][:n]
+            for e in entries:
+                e["file"] = e["file"].replace("assets/model-images-studio/", "assets/model-images-studio/_decal_test/", 1)
     else:
         entries = [e for e in entries if e["spawn"].lower() not in decal_done]
     if args.missing_set:

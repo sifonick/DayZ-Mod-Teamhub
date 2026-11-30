@@ -146,6 +146,7 @@ def main():
     ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
     ap.add_argument("--missing-set", choices=("buildings", "loot"))
     ap.add_argument("--decals", action="store_true", help="decals only, each turned to face the camera")
+    ap.add_argument("--test", action="store_true", help="with --decals: a trial of a few decals into a test folder; nothing uploaded")
     args = ap.parse_args()
     if not os.path.isdir("assets") or not os.path.isdir(os.path.join("tools", "object-search")):
         sys.exit("Run this from the repo root (the folder with assets/ and tools/).")
@@ -159,6 +160,8 @@ def main():
         list_args.append("--retry-failed")
     if args.decals:
         list_args.append("--decals")
+    if args.test:
+        list_args.append("--test")
     log_path = os.path.join(HERE, "studio_captures.jsonl")
     log_start = os.path.getsize(log_path) if os.path.exists(log_path) else 0
     attempted = False
@@ -178,7 +181,7 @@ def main():
         start_studio(args.studio)
         step("Taking pictures")
         attempted = True
-        code = py("capture.py", "--wait-window", "180", check=False)
+        code = py("capture.py", "--wait-window", "180", *(["--test-log"] if args.test else []), check=False)
         close_game()
         if code == 0:
             break
@@ -190,6 +193,10 @@ def main():
         if "--retry-failed" in list_args:
             list_args.remove("--retry-failed")
 
+    if args.test:
+        print("\nTrial finished. The pictures are in assets\\model-images-studio\\_decal_test - nothing was"
+              "\nuploaded or changed on the website. Send Claude a screenshot of that folder.")
+        return
     if attempted:
         # What happened to each object tried. Blank pictures and objects that won't spawn are
         # still progress (they're logged and not tried forever); only a batch that recorded

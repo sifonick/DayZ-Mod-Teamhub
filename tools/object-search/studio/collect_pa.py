@@ -19,7 +19,8 @@ OUT = "assets/model-images-pa"
 def pa_files(src, ext):
     if not os.path.isdir(src):
         return
-    for root, _, files in os.walk(src):
+    for root, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if not d.startswith("_")]   # e.g. _decal_test (trial runs)
         for f in files:
             if f.lower().startswith("pa_") and f.lower().endswith(ext):
                 yield os.path.relpath(os.path.join(root, f), src)
