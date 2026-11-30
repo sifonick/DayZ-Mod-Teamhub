@@ -431,7 +431,8 @@ async function run(){
 }
 function chips(it){
   const out = [`<span class="tag">${esc(it.category)}</span>`];
-  if (it.materials[0]) out.push(`<span class="tag">${esc(it.materials[0])}</span>`);
+  // the two main materials, alphabetically, so pieces of the same set (rails, walls) read alike
+  for (const m of it.materials.slice(0, 2).sort()) out.push(`<span class="tag">${esc(m)}</span>`);
   if (it.sizeClass) out.push(`<span class="tag">${esc(it.sizeClass)}</span>`);
   out.push(...it.maps.map(m => `<span class="tag map">${esc(m)}</span>`));
   if (!it.maps.length && it.set !== 'Base') out.push(`<span class="tag">${esc(it.set)} set</span>`);

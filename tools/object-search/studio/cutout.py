@@ -19,6 +19,9 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sky_dome import find_dome  # noqa: E402
+
 SRC = "assets/model-images-studio"
 DST = "assets/model-images-cutout"
 PHOTO = "assets/model-images-photo"
@@ -66,6 +69,10 @@ def cutout(img, bg_tol=14, black_max=18, pad=0.06):
         dome = np.isin(labd, ids)
         dome = ndimage.binary_dilation(dome, iterations=2) & (dark_key | near_bg | shade)
     key = near_bg | dome
+    # the dome's dark rim, if capture.py didn't already paint it out (see sky_dome.py)
+    rim = find_dome(a, bg)
+    if rim is not None:
+        key |= rim
 
     # remove keyed areas connected to the picture's edge (holes inside the object stay) ...
     lab, _ = ndimage.label(key)

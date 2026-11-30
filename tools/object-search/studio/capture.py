@@ -22,6 +22,11 @@ from ctypes import wintypes
 from PIL import Image, ImageChops, ImageGrab, ImageStat
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+try:
+    from sky_dome import clean as clean_sky_dome   # needs numpy + scipy
+except ImportError:
+    clean_sky_dome = None
 LOG = os.path.join(HERE, "studio_captures.jsonl")
 
 user32 = ctypes.windll.user32
@@ -207,6 +212,20 @@ def view_file(path, view):
     return f"{root}_{view + 1}{ext}"
 
 
+def dayz_in_front(hwnd):
+    """True if the game is the front window; tries to bring it back to the front first."""
+    if user32.GetForegroundWindow() == hwnd:
+        return True
+    for _ in range(3):
+        user32.ShowWindow(hwnd, 5)        # SW_SHOW (keeps it maximised if it is)
+        user32.SetForegroundWindow(hwnd)
+        time.sleep(0.7)
+        if user32.GetForegroundWindow() == hwnd:
+            time.sleep(0.5)               # let the game redraw before the picture
+            return True
+    return False
+
+
 def say_done(profile, seq):
     tmp = os.path.join(profile, "pa_studio_done.tmp")
     with open(tmp, "w") as fh:
@@ -289,9 +308,22 @@ def _capture(args):
             box = client_box(hwnd)
             if box[2] - box[0] < 100:
                 sys.exit("The DayZ window is minimised or too small. Restore it and run this again.")
+            if not dayz_in_front(hwnd):
+                # something (often this console window) is on top of the game: a picture now
+                # would be of that instead. Skip it; the object stays on the list for next time.
+                n_fail += 1
+                print(f"\n  another window is in front of DayZ - skipped {entry['spawn']} (it'll be retried)")
+                say_done(args.profile, msg["seq"])
+                continue
             frame = wait_stable(box, args.min_wait, args.max_wait)
             frame = hide_sky_bottom(frame)
             img = square_crop(frame, args.size) if args.no_trim else trim_to_object(frame, args.size)
+            if img is not None and clean_sky_dome:
+                # flat objects: paint out the dark arc of the sky's bottom and re-centre; if the
+                # arc was all there was, the object didn't show up
+                img, sky = clean_sky_dome(img)
+                if sky == "empty":
+                    img = None
             if img is None:
                 n_fail += 1
                 print(f"\n  nothing visible for {entry['spawn']} (keeping its old picture)")
