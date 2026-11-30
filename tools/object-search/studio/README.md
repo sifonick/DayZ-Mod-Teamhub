@@ -121,6 +121,8 @@ wall (the long 8 m one, scaled to fit), because see-through paint barely shows a
 The studio takes three shots of each: the wall alone, side 1 and side 2. The capture tool compares
 them with the bare wall and keeps side 1, or side 2 if only that one shows. Graffiti that is part
 of a wall model is cut down so the paint sits in the middle.
+`Batch_Decals_All.bat` photographs every decal again, even ones already done (after a crash it
+carries on rather than starting over).
 `Batch_Decals_Test.bat` does 6 of them and also keeps `_side1` and `_side2` in
 `assets/model-images-studio/_decal_test` to look at. In `mission/init.c`, `PAS_DECAL_WALL` = false
 goes back to decals on their own, and `PAS_WALL_LONG_ONLY` = false uses the 4 m wall when it fits.

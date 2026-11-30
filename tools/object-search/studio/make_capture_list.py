@@ -106,12 +106,16 @@ def is_decal(it):
     return ("decal" in where or "graffiti" in where) and "nolc" not in where
 
 
-def decals_taken():
-    """Objects already photographed (or found blank) in decal mode."""
+def decals_taken(since=0):
+    """Objects already photographed (or found blank) in decal mode; only those logged after
+    byte `since` of the log when retaking every decal (so a restart doesn't start over)."""
     done = set()
     path = os.path.join(HERE, "studio_captures.jsonl")
     if os.path.exists(path):
-        with open(path, encoding="utf-8") as log:
+        with open(path, encoding="utf-8", errors="replace") as log:
+            log.seek(since)
+            if since:
+                log.readline()          # we may have landed mid-line
             for line in log:
                 try:
                     r = json.loads(line)
@@ -134,6 +138,8 @@ def main():
                     help="decals only, each turned to face the camera (retakes the edge-on ones)")
     ap.add_argument("--test", action="store_true",
                     help="with --decals: a few decals into assets/model-images-studio/_decal_test, logged separately")
+    ap.add_argument("--decals-since", type=int, default=-1,
+                    help="with --decals: retake every decal, skipping only those done after this byte of the log")
     ap.add_argument("--missing-set", choices=("buildings", "loot"),
                     help="give objects with neither studio angle one recovery attempt")
     args = ap.parse_args()
@@ -183,7 +189,7 @@ def main():
             plan[key].setdefault("fallback", it["class"])
 
     entries = list(plan.values())
-    decal_done = decals_taken()
+    decal_done = decals_taken(args.decals_since) if args.decals and args.decals_since >= 0 else decals_taken()
     if args.decals:
         # retake every decal not yet photographed in decal mode, even if it has an (edge-on) picture
         empty, failures = capture_history()
