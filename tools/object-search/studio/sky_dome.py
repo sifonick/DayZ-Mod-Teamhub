@@ -67,10 +67,14 @@ def find_dome(a, bg=None):
     p = np.polyfit(cols, tops, 2)
     yy = np.polyval(p, np.arange(w))
     # Make sure it really is the dome and not a long dark object: the dome bows upwards
-    # (higher in the middle than at its ends), it's a thin line rather than a solid shape,
-    # and its lower end comes down into the bottom half of the picture.
+    # (higher in the middle than at its ends), and its lower end comes down into the bottom
+    # half of the picture. Usually it's a thin line; sometimes the game draws it as a solid
+    # black hump instead, which must then be truly black and stretch across most of the width.
     thick = comp[:, cols].sum() / max(len(cols), 1)
-    if p[0] <= 0 or thick > h * 0.06 or max(yy[cols[0]], yy[cols[-1]]) < h * 0.5:
+    solid = thick > h * 0.06
+    if p[0] <= 0 or max(yy[cols[0]], yy[cols[-1]]) < h * 0.5:
+        return None
+    if solid and (np.median(a[comp].max(axis=1)) > 30 or cols[-1] - cols[0] < w * 0.5):
         return None
     # The game draws the dome as a polygon, so its top has corners (a peak in the middle) that
     # a smooth curve cuts through. Where the arc's real top edge is close to the curve, follow
@@ -92,6 +96,23 @@ def find_dome(a, bg=None):
     # only pixels within a few shades of the background, so nothing real is touched.
     faint = np.abs(a - bg).max(axis=2) < 14
     fade = (rows >= edge[None, :] - h * 0.09) & faint
+    if solid:
+        # an object usually stands right on a solid hump, so inside it clear only the black
+        # itself, background-coloured pixels and a thin strip along its edge (the soft rim)
+        black = a.max(axis=2) < 60
+        near_bg = np.abs(a - bg).max(axis=2) < 30
+        rim = np.abs(rows - edge[None, :]) < max(6, h * 0.01)
+        # dark gaps and shadows between the object's own parts (between planks, say) are as
+        # black as the hump: keep any dark pixel enclosed by the object's outline
+        # (the hump's own soft outline is only a pixel or two wide: opening drops it)
+        # (nor is the hump's darker grey edge: the object is lighter or has some colour)
+        dark_grey = grey & (a.max(axis=2) < 110)
+        obj = ndimage.binary_opening(~black & ~near_bg & ~dark_grey, iterations=max(2, int(h * 0.003)))
+        k = max(3, int(h * 0.015))
+        inside = ndimage.binary_fill_holes(ndimage.binary_closing(obj, iterations=k))
+        # the hump is the black shape itself, grown a little to take in its soft outline
+        hump = ndimage.binary_dilation(ndimage.binary_fill_holes(comp), iterations=max(3, int(h * 0.008)))
+        return ((hump | (below & rim)) & (black | near_bg | grey) & ~inside) | (fade & grey)
     return (below & (grey | band)) | (fade & grey)
 
 
