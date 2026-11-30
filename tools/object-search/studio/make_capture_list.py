@@ -88,6 +88,28 @@ def recovered_spawns():
     return tried
 
 
+def is_decal(it):
+    """Road markings, damage, stains, graffiti and the like: flat pieces seen from one side."""
+    where = " ".join(str(it.get(k) or "") for k in ("class", "model", "name")).lower()
+    return "decal" in where or "graffiti" in where
+
+
+def decals_taken():
+    """Objects already photographed (or found blank) in decal mode."""
+    done = set()
+    path = os.path.join(HERE, "studio_captures.jsonl")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as log:
+            for line in log:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("decal") and (r.get("file") or r.get("empty")):
+                    done.add(r.get("spawn", "").lower())
+    return done
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default=DEFAULT_CATS, help=f"categories (default {DEFAULT_CATS}; add Water if wanted)")
@@ -96,6 +118,8 @@ def main():
     ap.add_argument("--redo", action="store_true", help="include objects that already have a studio picture")
     ap.add_argument("--profile", default=profile_dir(), help="DayZ profile folder (default %%LOCALAPPDATA%%\\DayZ)")
     ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
+    ap.add_argument("--decals", action="store_true",
+                    help="decals only, each turned to face the camera (retakes the edge-on ones)")
     ap.add_argument("--missing-set", choices=("buildings", "loot"),
                     help="give objects with neither studio angle one recovery attempt")
     args = ap.parse_args()
@@ -107,7 +131,10 @@ def main():
     plan = {}
     skipped_proxy = 0
     for it in items:
-        if args.missing_set == "loot":
+        if args.decals:
+            if not is_decal(it):
+                continue
+        elif args.missing_set == "loot":
             parts = it["img"].lower().split("/")
             wearable = it["category"] == "Characters" and len(parts) > 3 and parts[3] in WEARABLES
             if it["category"] not in ("Gear", "Weapons") and not wearable:
@@ -138,6 +165,16 @@ def main():
             plan[key].setdefault("fallback", it["class"])
 
     entries = list(plan.values())
+    decal_done = decals_taken()
+    if args.decals:
+        # retake every decal not yet photographed in decal mode, even if it has an (edge-on) picture
+        empty, failures = capture_history()
+        entries = [e for e in entries if e["spawn"].lower() not in decal_done
+                   and failures.get(e["spawn"].lower(), 0) < 2]
+        for e in entries:
+            e["decal"] = True
+    else:
+        entries = [e for e in entries if e["spawn"].lower() not in decal_done]
     if args.missing_set:
         tried = recovered_spawns()
         captured_imgs = set()
@@ -165,7 +202,7 @@ def main():
             seen_files.add(key)
             missing.append(entry)
         entries = missing
-    elif not args.redo:
+    elif not args.redo and not args.decals:
         # skip objects already photographed, and ones that showed nothing last time
         empty, failures = capture_history()
         entries = [e for e in entries if not os.path.exists(e["file"]) and e["spawn"].lower() not in empty]
@@ -204,6 +241,13 @@ def main():
         for e in entries:
             alt = "|" + e["fallback"] if e.get("fallback") else ""
             fh.write(f"{e['id']}|{e['spawn']}{alt}\n")
+    # tells the studio mission to turn each object to face the camera (decal mode) or not
+    mode_path = os.path.join(args.profile, "pa_studio_mode.txt")
+    if args.decals:
+        with open(mode_path, "w", encoding="utf-8") as fh:
+            fh.write("decal\n")
+    elif os.path.exists(mode_path):
+        os.remove(mode_path)
     with open(os.path.join(HERE, "capture_plan.json"), "w", encoding="utf-8") as fh:
         json.dump({e["id"]: e for e in entries}, fh, indent=1)
     if skipped_proxy:

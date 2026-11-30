@@ -308,6 +308,8 @@ def _capture(args):
             if not entry or entry["spawn"].lower() != msg["spawn"].lower():
                 sys.exit("The game and capture plan disagree on the object. Restart the studio.")
             recovery = {"recovery": True} if entry.get("recovery") else {}
+            if entry.get("decal"):
+                recovery["decal"] = True          # taken in decal mode (turned to face the camera)
             if msg["status"] != "ok":
                 log.write(json.dumps({**recovery, "spawn": entry["spawn"], "spawn_failed": True, "classFallbackChecked": msg["status"] == "failed_after_class"}) + "\n")
                 log.flush()
@@ -334,6 +336,18 @@ def _capture(args):
                 img, sky = clean_sky_dome(img)
                 if sky == "empty":
                     img = None
+            if img is None and entry.get("decal"):
+                # decal mode: this is the decal's see-through side. Drop any old (edge-on)
+                # picture of this side, so only the facing side is shown.
+                old = view_file(entry["file"], msg["view"])
+                if os.path.exists(old):
+                    os.remove(old)
+                    drop_derived(old)
+                print(f"\n  {entry['spawn']}: side {msg['view'] + 1} is see-through")
+                log.write(json.dumps({**recovery, "spawn": entry["spawn"], "empty": True, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
+                log.flush()
+                say_done(args.profile, msg["seq"])
+                continue
             if img is None:
                 n_fail += 1
                 print(f"\n  nothing visible for {entry['spawn']} (keeping its old picture)")

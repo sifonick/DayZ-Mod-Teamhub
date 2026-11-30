@@ -44,6 +44,25 @@ def close_game():
     time.sleep(3)
 
 
+def install_mission(studio):
+    """Keep the studio's mission script up to date: the copy in this repo (studio/mission/init.c)
+    is the master; when the mod's copy differs, replace it (keeping the old one as
+    init.c.before_update the first time). So a git pull is all a PC needs."""
+    src = os.path.join(HERE, "mission", "init.c")
+    dst = os.path.join(studio, "missions", "PAStudio.pa_studio", "init.c")
+    if not (os.path.exists(src) and os.path.isdir(os.path.dirname(dst))):
+        return
+    new = open(src, "rb").read()
+    if os.path.exists(dst) and open(dst, "rb").read() == new:
+        return
+    backup = dst + ".before_update"
+    if os.path.exists(dst) and not os.path.exists(backup):
+        shutil.copy2(dst, backup)
+    with open(dst, "wb") as fh:
+        fh.write(new)
+    print("Updated the studio's mission script from the repo.")
+
+
 def start_studio(studio):
     bat = os.path.join(studio, "Start_PA_Studio.bat")
     if not os.path.exists(bat):
@@ -126,6 +145,7 @@ def main():
     ap.add_argument("--upload-only", action="store_true", help="just upload what's here (no game, no rebuilding pictures)")
     ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
     ap.add_argument("--missing-set", choices=("buildings", "loot"))
+    ap.add_argument("--decals", action="store_true", help="decals only, each turned to face the camera")
     args = ap.parse_args()
     if not os.path.isdir("assets") or not os.path.isdir(os.path.join("tools", "object-search")):
         sys.exit("Run this from the repo root (the folder with assets/ and tools/).")
@@ -137,6 +157,8 @@ def main():
         list_args.extend(["--missing-set", args.missing_set])
     if args.retry_failed:
         list_args.append("--retry-failed")
+    if args.decals:
+        list_args.append("--decals")
     log_path = os.path.join(HERE, "studio_captures.jsonl")
     log_start = os.path.getsize(log_path) if os.path.exists(log_path) else 0
     attempted = False
@@ -152,6 +174,7 @@ def main():
             break
         close_game()
         step("Starting Patch Atlas Studio")
+        install_mission(args.studio)
         start_studio(args.studio)
         step("Taking pictures")
         attempted = True

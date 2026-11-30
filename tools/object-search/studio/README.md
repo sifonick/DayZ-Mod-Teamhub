@@ -112,3 +112,15 @@ Batches can run on several PCs at the same time without photographing anything t
 
 `Check_Progress.bat` shows how many of the objects left are this PC's. A PC that finishes its half
 just stops; to have it help with the rest afterwards, run `Set_Up_This_PC.bat` again and enter 1 PC.
+
+## Decals
+
+`Batch_Decals.bat` photographs every decal (road markings, damage, stains, graffiti, sign decals)
+turned to face the camera, against the usual plain background. Each gets one picture per face; the
+see-through face comes back blank and is dropped. It retakes decals already photographed edge-on.
+
+## The studio's mission script
+
+`mission/init.c` is the master copy of the studio's mission script. Every batch copies it into
+`DayZ\@PatchAtlas_Studio\missions\PAStudio.pa_studio\init.c` when that differs (the first old copy
+is kept next to it as `init.c.before_update`), so pulling the repo keeps every PC's studio up to date.
