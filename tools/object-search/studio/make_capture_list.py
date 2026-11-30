@@ -102,8 +102,8 @@ def is_decal(it):
     if decal_rules.listed(it):
         return True
     where = " ".join(str(it.get(k) or "") for k in ("class", "model", "name")).lower()
-    # "nolc" decals need ground contact: they're photographed flat, the normal way
-    return ("decal" in where or "graffiti" in where) and "nolc" not in where
+    # "nolc" = no land contact: still decals (they go on any surface), so included too
+    return "decal" in where or "graffiti" in where
 
 
 def decals_taken(since=0):
