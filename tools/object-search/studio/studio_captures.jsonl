@@ -30572,3 +30572,78 @@
 {"spawn": "DZ\\water_bliss\\river\\enoch_river_542.p3d", "file": "assets/model-images-studio/water/pa_enoch_river_542_2.jpg", "view": 1, "imgs": ["assets/model-images/water_bliss/river/enoch_river_542.p3d.jpg"]}
 {"spawn": "DZ\\water_bliss\\river\\enoch_river_543.p3d", "file": "assets/model-images-studio/water/pa_enoch_river_543.jpg", "view": 0, "imgs": ["assets/model-images/water_bliss/river/enoch_river_543.p3d.jpg"]}
 {"spawn": "DZ\\water_bliss\\river\\enoch_river_543.p3d", "file": "assets/model-images-studio/water/pa_enoch_river_543_2.jpg", "view": 1, "imgs": ["assets/model-images/water_bliss/river/enoch_river_543.p3d.jpg"]}
+{"spawn": "DZ\\animals\\bos_taurus\\animal_bostaurus_brown.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\animals\\bos_taurus\\animal_bostaurus_spotted.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\animals\\canis_lupus\\animal_canislupus_white.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\animals\\capra_hircus\\animal_caprahircus_brown.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\animals\\capra_hircus\\animal_caprahircus_spooky.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\animals\\capra_hircus\\animal_caprahircus_white.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\animals\\capreolus_capreolus\\animal_capreoluscapreolus.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\animals\\capreolus_capreolus_fem\\animal_capreoluscapreolusf.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\animals\\gallus_gallus_domesticus_feminam\\animal_gallusgallusdomesticusf_white.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants\\tree\\christmas_tree.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_gardenia_1s.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_neriumoleander_1s.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_opuntiaficusindica_1s.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_opuntiaficusindica_2s.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_opuntiaficusindica_2sb.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_opuntiaficusindica_3sb.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_peganumharmala_1s.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_peganumharmala_2s.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_peganumharmala_2sb.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\b_pinusbrutia_1s.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\bush\\p_viciasativa_1s.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\clutter\\c_muscarineglectum_1sb.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\clutter\\c_muscarineglectum_1sc.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\clutter\\c_tkalpinegrass.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\clutter\\c_tkalpinegrass_clump.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\clutter\\c_tkbluegrass_nohead_small.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\clutter\\c_tkclustered_wheatgrass.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\clutter\\c_tkdesertgrass.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\plants_takistan\\clutter\\c_tkdesertgrass_small.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\cases\\case_a.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\decoration\\bucket.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "StaticObj_Power_HV_Line_damaged", "empty": true, "view": 0, "imgs": ["assets/model-images/structures/industrial/power/staticobj_power_hv_line_damaged.jpg"]}
+{"spawn": "StaticObj_Power_HV_Line_damaged", "file": "assets/model-images-studio/structures/staticobj_power_hv_line_damaged_2.jpg", "view": 1, "imgs": ["assets/model-images/structures/industrial/power/staticobj_power_hv_line_damaged.jpg"]}
+{"spawn": "DZ\\structures\\signs\\tourist\\trailsign_23_altar.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "StaticObj_Graffiti_Arabic_03", "empty": true, "view": 0, "imgs": ["assets/model-images/structures_takistan/props/graffiti/staticobj_graffiti_arabic_03/staticobj_graffiti_arabic_03.jpg"]}
+{"spawn": "StaticObj_Graffiti_Arabic_03", "file": "assets/model-images-studio/structures/staticobj_graffiti_arabic_03_2.jpg", "view": 1, "imgs": ["assets/model-images/structures_takistan/props/graffiti/staticobj_graffiti_arabic_03/staticobj_graffiti_arabic_03.jpg"]}
+{"spawn": "StaticObj_Graffiti_Arabic_Ion_02", "empty": true, "view": 0, "imgs": ["assets/model-images/structures_takistan/props/graffiti/staticobj_graffiti_arabic_ion_02/staticobj_graffiti_arabic_ion_02.jpg"]}
+{"spawn": "StaticObj_Graffiti_Arabic_Ion_02", "file": "assets/model-images-studio/structures/staticobj_graffiti_arabic_ion_02_2.jpg", "view": 1, "imgs": ["assets/model-images/structures_takistan/props/graffiti/staticobj_graffiti_arabic_ion_02/staticobj_graffiti_arabic_ion_02.jpg"]}
+{"spawn": "StaticObj_Poster_01", "empty": true, "view": 0, "imgs": ["assets/model-images/structures_takistan/props/posters/staticobj_poster_01/staticobj_poster_01.jpg"]}
+{"spawn": "StaticObj_Poster_01", "file": "assets/model-images-studio/structures/staticobj_poster_01_2.jpg", "view": 1, "imgs": ["assets/model-images/structures_takistan/props/posters/staticobj_poster_01/staticobj_poster_01.jpg"]}
+{"spawn": "DZ\\tree\\christmas_tree_green.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\bathroom\\basin_a.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\bathroom\\sink.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\cases\\almara.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\cases\\case_d.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\cases\\lobby_case.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\cases\\metalcrate_02.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\cases\\skrin_bar.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\chairs\\ch_mod_c.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\chairs\\hospital_bench.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\chairs\\lobby_chair.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\chairs\\sofacorner.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\decoration\\box_c.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\decoration\\piano.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\decoration\\wallboards\\picture_e_02.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\decoration\\wallboards\\wall_board_02.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\eletrical_appliances\\pokladna.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\eletrical_appliances\\tv_a.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\eletrical_appliances\\washing_machine.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\kitchen\\fireplace_grill.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\lighting\\hangar_lamp.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\medical\\medical_table.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\tables\\stul_kuch1.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\furniture\\tables\\table_umakart.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\residential\\misc\\staticobj_ladder_half.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\signs\\settlements\\sign_mamino_start\\sign_mamino_start .p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\signs\\settlements\\sign_svergino_start.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\specific\\airfields\\staticobj_airfield_light_hangar.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\walls\\screenshot 2025-09-16 225746.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures\\walls\\screenshot 2025-09-16 225833.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures_bliss\\underground\\terrain\\staticobj_terrain_livoniaa_grasspatch.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures_takistan\\roads\\parts\\asf3takistan_1_1000.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures_takistan\\roads\\parts\\dirt3takistan_10_100.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures_takistan\\roads\\parts\\dirt3takistan_10_50.p3d", "spawn_failed": true, "classFallbackChecked": false}
+{"spawn": "DZ\\structures_takistan\\roads\\parts\\dirt3takistan_60_10.p3d", "spawn_failed": true, "classFallbackChecked": false}
