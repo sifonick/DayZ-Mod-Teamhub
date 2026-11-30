@@ -125,6 +125,12 @@ of a wall model is cut down so the paint sits in the middle.
 `assets/model-images-studio/_decal_test` to look at. In `mission/init.c`, `PAS_DECAL_WALL` = false
 goes back to decals on their own, and `PAS_WALL_LONG_ONLY` = false uses the 4 m wall when it fits.
 
+Which objects count as decals is worked out in `tools/object-search/decal_rules.py`: "decal" or
+"graffiti" in the name, anything in `use_decal_mode.txt`, and anything marked with the owner-only
+"Mark as decal" button on the Object Finder (read from Patch Atlas at
+`https://patch-atlas.com/api/1.1/wf/decal_list`). The Object Finder shows them all in its Decals
+section.
+
 ## The studio's mission script
 
 `mission/init.c` is the master copy of the studio's mission script. Every batch copies it into

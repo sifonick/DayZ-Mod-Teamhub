@@ -19,6 +19,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pc_share import describe, is_mine, read_share  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(HERE))
+import decal_rules  # noqa: E402
 SEARCH = os.path.dirname(HERE)
 OUT_DIR = "assets/model-images-studio"
 DEFAULT_CATS = "Structures,Plants,Rocks,Vehicles"
@@ -92,33 +95,13 @@ def recovered_spawns():
     return tried
 
 
-_EXTRA_DECALS = None
-
-
-def extra_decals():
-    """Anything listed in studio/use_decal_mode.txt (class name, model file name or picture
-    name, one per line; text after # is ignored) is photographed in decal mode too."""
-    global _EXTRA_DECALS
-    if _EXTRA_DECALS is None:
-        _EXTRA_DECALS = set()
-        path = os.path.join(HERE, "use_decal_mode.txt")
-        if os.path.exists(path):
-            for line in open(path, encoding="utf-8"):
-                line = line.split("#")[0].strip().lower()
-                if line:
-                    _EXTRA_DECALS.add(re.sub(r"\.(p3d|jpg|webp|png)$", "", line.replace("\\", "/").rsplit("/", 1)[-1]))
-    return _EXTRA_DECALS
-
 
 def is_decal(it):
     """Road markings, damage, stains, graffiti and the like (flat pieces seen from one side),
-    plus anything listed in use_decal_mode.txt."""
-    where = " ".join(str(it.get(k) or "") for k in ("class", "model", "name")).lower()
-    names = {(it.get("class") or "").lower(), it["name"].lower(),
-             re.sub(r"\.p3d$", "", (it.get("model") or "").lower().rsplit("/", 1)[-1]),
-             os.path.splitext(it["img"].lower().rsplit("/", 1)[-1])[0]}
-    if names & extra_decals():
+    plus anything listed in use_decal_mode.txt or marked "decal" on the Object Finder."""
+    if decal_rules.listed(it):
         return True
+    where = " ".join(str(it.get(k) or "") for k in ("class", "model", "name")).lower()
     # "nolc" decals need ground contact: they're photographed flat, the normal way
     return ("decal" in where or "graffiti" in where) and "nolc" not in where
 
@@ -206,7 +189,7 @@ def main():
         empty, failures = capture_history()
         entries = [e for e in entries if e["spawn"].lower() not in decal_done
                    and failures.get(e["spawn"].lower(), 0) < 2]
-        listed = extra_decals()
+        listed = decal_rules.file_decals() | decal_rules.owner_decals()
         keep = []
         for e in entries:
             e["decal"] = True
@@ -214,7 +197,7 @@ def main():
             if size and len(size) == 3:
                 e["axis"] = min(range(3), key=lambda i: size[i])   # the thin side is the face
             # flat ground decals (face pointing up) only draw lying flat: they keep the normal
-            # pictures, unless use_decal_mode.txt asks for them by name
+            # pictures, unless use_decal_mode.txt or the Object Finder's "Mark as decal" asks for them
             names = {e["spawn"].lower(), re.sub(r"\.p3d$", "", e["spawn"].lower().replace("\\", "/").rsplit("/", 1)[-1]),
                      os.path.splitext(os.path.basename(e["file"]))[0]}
             if e.get("axis") == 1 and not (names & listed):

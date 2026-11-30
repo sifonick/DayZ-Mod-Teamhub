@@ -1,5 +1,6 @@
 # Objects to photograph the decal way: turned to face the camera, one picture per face.
-# Decals (anything with "decal" or "graffiti" in its name) are included automatically;
+# Decals (anything with "decal" or "graffiti" in its name) are included automatically, and so is
+# anything you mark with "Mark as decal" on the Object Finder (owner only);
 # list anything else here that only shows from one side or looks best face-on.
 # One per line: class name, model file name or picture name. Text after # is ignored.
 # Batch_Decals.bat picks them up (and retakes them if they were photographed the normal way).

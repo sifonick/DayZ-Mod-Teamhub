@@ -11,6 +11,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import decal_rules  # noqa: E402
+
 ROOT = os.getcwd()
 IMG = "assets/model-images"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalogue.json")
@@ -481,6 +484,11 @@ def main():
     attach_studio(items, os.path.dirname(OUT))
     used = {}
     for it in items:
+        # Decals get their own section on the Finder (road markings, painted signs, graffiti,
+        # stains). "category" stays the game-folder one: the studio scripts file pictures by it.
+        if decal_rules.is_decal(it):
+            it["decal"] = decal_rules.decal_sub(it)
+            used.setdefault("Decals", set()).add(it["decal"])
         sub = sub_category(it)
         if sub:
             it["sub"] = sub
@@ -491,7 +499,8 @@ def main():
         "count": len(items),
         # sub-categories in the order to show them, only those that have objects
         "subcats": {cat: [label for label, _ in groups if label in used.get(cat, ())]
-                    for cat, groups in SUBCATS.items() if cat in used},
+                    for cat, groups in SUBCATS.items() if cat in used}
+                   | ({"Decals": [l for l in decal_rules.DECAL_SUBS if l in used["Decals"]]} if "Decals" in used else {}),
         "items": items,
     }
     with open(OUT, "w", encoding="utf-8") as fh:

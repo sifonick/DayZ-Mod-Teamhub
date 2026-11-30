@@ -254,7 +254,7 @@ const IMG_BASE = window.OBJECT_FINDER_IMAGES || (inRepo ? '../../' : RAW);
 const TRANSFORMERS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 const PAGE = 120;
 const DEV = inRepo || /[?&]debug\b/.test(location.search);  // setup notes only for you, not visitors
-const CATS = ['All','Structures','Plants','Rocks','Water','Vehicles','Weapons','Gear','Characters','Animals','Compositions','Effects & data'];
+const CATS = ['All','Structures','Decals','Plants','Rocks','Water','Vehicles','Weapons','Gear','Characters','Animals','Compositions','Effects & data'];
 const EXAMPLES = ['metal object','wooden shed','snowy pine tree','rusty car wreck','desert ruin','military tent','red brick house','fuel tank'];
 const ANY_MAP = ['Weapons','Gear','Characters','Animals','Effects & data','Vehicles'];
 const MATERIAL_WORDS = ['metal','corrugated metal','wood','concrete','brick','mud brick','stone','plaster','glass','plastic','rubber','fabric','leather','asphalt','earth','foliage','roof tiles','sand','ceramic','hay','ice'];
@@ -318,7 +318,10 @@ async function loadData(){
   for (const it of items){
     it._text = (it.name + ' ' + (it.class || '') + ' ' + it.tags.join(' ') + ' ' + (it.description || '')).toLowerCase();
     it.materials = it.materials || [];
+    it._cat0 = it.category; it._sub0 = it.sub;   // its game-folder category, for when it isn't a decal
   }
+  SUBCATS.Decals = DECAL_SUBS;
+  applyDecals();
   const hash = await sha1Short(items.map(i => i.img).join('\n'));
   await Promise.all([loadVectors('image', hash), loadVectors('text', hash)]);
   // Fill the filter menus with what the data actually has.
@@ -546,6 +549,29 @@ function refreshPics(){
   if ($('lsheet').classList.contains('open')) drawList();
   if ($('sheet').classList.contains('open')) openItem(+$('dActions').dataset.id, true);
 }
+// ---------- decals: their own section; the owner can mark more ("decal:<name>" rules) ----------
+// The catalogue flags decals it knows (it.decal = sub-category); the owner's "Mark as decal"
+// button adds a rule on Patch Atlas, which also tells the studio script to photograph it as one.
+const DECAL_SUBS = ['Graffiti', 'Sign decals', 'Road & runway markings', 'Damage & cracks', 'Ground & terrain', 'Other decals'];
+const decalKey = it => 'decal:' + it.name.toLowerCase();
+function decalSub(it){
+  const w = (it.name + ' ' + (it.class || '')).toLowerCase();
+  if (w.includes('graffiti')) return 'Graffiti';
+  if (w.includes('sign')) return 'Sign decals';
+  if (/crack|damage|bullet|hole|wreck|burn|scorch|blood|crater/.test(w)) return 'Damage & cracks';
+  if (/road|runway|asphalt|street|cross|marking|parking|stripe|line|num|arrow|patch|panel/.test(w)) return 'Road & runway markings';
+  if (/snow|dirt|mud|sand|ground|grass|path|terrain|gravel|puddle|stain|soil|leaves|oil/.test(w)) return 'Ground & terrain';
+  return 'Other decals';
+}
+const ownerDecal = it => RULES.has(decalKey(it));
+function applyDecals(){
+  for (const it of items){
+    const d = it.decal || (ownerDecal(it) ? decalSub(it) : '');
+    it.category = d ? 'Decals' : it._cat0;
+    it.sub = d || it._sub0;
+  }
+}
+
 // ---------- what's shown: categories and folders the owner has hidden ----------
 // Rules are "cat:<Category>" or "dir:<folder path under assets/model-images>".
 const folderOf = it => it.img.replace(/^assets\/model-images\//, '').split('/').slice(0, -1);
@@ -556,6 +582,7 @@ function blocked(it){
   return false;
 }
 function applyRules(){
+  applyDecals();
   for (const b of $('cats').children) b.hidden = b.dataset.cat !== 'All' && RULES.has('cat:' + b.dataset.cat);
   if (cat !== 'All' && RULES.has('cat:' + cat)){ cat = 'All'; sub = ''; for (const x of $('cats').children) x.setAttribute('aria-pressed', x.dataset.cat === 'All'); }
   if (items.length) drawSubcats();
@@ -635,6 +662,9 @@ function openItem(id, keepFocus){
   if (ADMIN && it.studioImg) acts.push(studioOn(it)
     ? `<button class="btn warn" data-hide title="Admins only: hide this studio photo for everyone">Don't show studio photo</button>`
     : `<button class="btn" data-unhide title="Admins only">Show studio photo again</button>`);
+  if (OWNER && !it.decal) acts.push(ownerDecal(it)
+    ? `<button class="btn" data-undecal title="Owner only">Not a decal</button>`
+    : `<button class="btn" data-decal title="Owner only: show it under Decals and have the studio photograph it as a decal">Mark as decal</button>`);
   const canSimilar = ai.image.vecs || ai.text.vecs;
   acts.push(`<button class="btn" data-similar ${canSimilar ? '' : 'disabled title="Needs the AI search data"'}>Find similar</button>`);
   $('dActions').innerHTML = acts.join('');
@@ -910,6 +940,11 @@ $('dActions').addEventListener('click', e => {
     if (hide) HIDDEN.add(it.img); else HIDDEN.delete(it.img);  // show it straight away; Patch Atlas confirms within a moment
     refreshPics();
     toast(hide ? 'Studio photo hidden for everyone' : 'Studio photo shown again');
+  }
+  else if ('decal' in b.dataset || 'undecal' in b.dataset){
+    const on = 'decal' in b.dataset;
+    setRule(decalKey(it), on);
+    if (RULES.has(decalKey(it)) === on){ toast(on ? 'Marked as a decal' : 'No longer a decal'); openItem(it.id, true); }
   }
   else if ('side' in b.dataset){
     $('dPhoto').innerHTML = photoMarkup(it, it.studioImgs[+b.dataset.side]);
