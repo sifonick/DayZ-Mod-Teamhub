@@ -414,7 +414,6 @@ def _capture(args):
                 wall_frames.setdefault(msg["id"], {})[msg["kind"]] = frame
                 say_done(args.profile, msg["seq"])
                 continue
-            ground = msg["kind"] == "ground"      # a ground decal on the terrain: no sky to crop to
             if msg["kind"] in ("wall", "ground"):
                 shots = wall_frames.pop(msg["id"], {})
                 bare = frame                      # the wall on its own, to compare with
@@ -424,7 +423,7 @@ def _capture(args):
                     # trial: keep both sides to look at
                     for name in ("side1", "side2"):
                         if shots.get(name) is not None:
-                            t = square_crop(shots[name], args.size) if ground else trim_to_object(shots[name], args.size)
+                            t = trim_to_object(shots[name], args.size)
                             if t is not None:
                                 root, ext = os.path.splitext(entry["file"])
                                 os.makedirs(os.path.dirname(root), exist_ok=True)
@@ -442,10 +441,10 @@ def _capture(args):
                 msg = {**msg, "view": 0}          # one picture per decal, under its plain name
             if entry.get("decal") and not msg["kind"] and "wall" in entry["spawn"].lower():
                 frame = centre_on_paint(frame)    # graffiti wall: paint in the middle
-            img = square_crop(frame, args.size) if args.no_trim or ground else trim_to_object(frame, args.size)
+            img = square_crop(frame, args.size) if args.no_trim else trim_to_object(frame, args.size)
             if img is None and not args.no_trim:
                 img = trim_to_object(frame, args.size, sensitive=True)
-            if img is not None and clean_sky_dome and not ground:
+            if img is not None and clean_sky_dome:
                 # flat objects: paint out the dark arc of the sky's bottom and re-centre; if the
                 # arc was all there was, the object didn't show up
                 img, sky = clean_sky_dome(img)

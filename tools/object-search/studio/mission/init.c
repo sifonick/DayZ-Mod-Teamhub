@@ -52,8 +52,10 @@ const int   PAS_LEVELS       = 6;
 // (see-through paint only shows up on a surface). Three pictures each: the wall alone, side 1 and
 // side 2; capture.py compares them with the bare wall and keeps side 1, or side 2 if only that shows.
 const bool  PAS_DECAL_WALL   = true;
-const float PAS_GROUND_PITCH = 45.0;   // ground decals (road, runway) without "nolc" only draw on terrain: they're laid
-                                       // on the studio map's ground and looked down on from this angle. "nolc" (no land
+const float PAS_GROUND_PITCH = 26.0;   // ground decals (road, runway) without "nolc" only draw on terrain, which the studio
+                                       // map doesn't show: the painted ones come out blank (and keep their old pictures),
+                                       // the solid ones (manholes, panels) are photographed lying flat from this angle
+                                       // (steeper and the camera sees the dark bottom of the sky). "nolc" (no land
                                        // contact) decals draw on anything, so they go on the wall like the rest.
 const float PAS_WALL_MARGIN  = 1.25;   // wall size compared to the decal
 const float PAS_WALL_GAP     = 0.03;   // metres between the decal's back and the wall
