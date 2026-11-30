@@ -296,6 +296,7 @@ def _capture(args):
         stale_before = 0
     last_key, n_ok, n_fail, start = None, 0, 0, time.time()
     last_saved_img = None   # the last picture we actually wrote to disk, for the stuck-frame check below
+    decal_front = set()     # decal mode: objects whose first side gave a picture
     stuck_run = 0
     with open(LOG, "a", encoding="utf-8") as log:
         while True:
@@ -374,6 +375,14 @@ def _capture(args):
                     print(f"\n{stuck_run} pictures in a row look identical - the studio seems stuck. Restarting it.")
                     sys.exit(5)
                 continue
+            if entry.get("decal") and msg["view"] > 0 and msg["id"] in decal_front:
+                # decal mode: the first side already gave a picture, so this is the back of a
+                # decal that shows from both sides - a mirror image (backwards writing). Not kept.
+                print(f"\n  {entry['spawn']}: back side (mirror image), not kept")
+                log.write(json.dumps({**recovery, "spawn": entry["spawn"], "backside": True, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
+                log.flush()
+                say_done(args.profile, msg["seq"])
+                continue
             stuck_run = 0
             out_file = view_file(entry["file"], msg["view"])
             os.makedirs(os.path.dirname(out_file), exist_ok=True)
@@ -383,6 +392,8 @@ def _capture(args):
             log.flush()
             say_done(args.profile, msg["seq"])
             last_saved_img = img
+            if entry.get("decal") and msg["view"] == 0:
+                decal_front.add(msg["id"])
             n_ok += 1
             done = n_ok + n_fail
             rate = (time.time() - start) / done
