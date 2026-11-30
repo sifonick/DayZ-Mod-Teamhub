@@ -375,7 +375,7 @@ def _capture(args):
                     print(f"\n{stuck_run} pictures in a row look identical - the studio seems stuck. Restarting it.")
                     sys.exit(5)
                 continue
-            if entry.get("decal") and msg["view"] > 0 and msg["id"] in decal_front:
+            if entry.get("decal") and msg["view"] > 0 and msg["id"] in decal_front and not args.test_log:
                 # decal mode: the first side already gave a picture, so this is the back of a
                 # decal that shows from both sides - a mirror image (backwards writing). Not kept.
                 print(f"\n  {entry['spawn']}: back side (mirror image), not kept")

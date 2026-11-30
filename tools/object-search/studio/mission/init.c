@@ -631,7 +631,9 @@ class CustomMission: MissionGameplay
 			axis = Vector(0, 0, 1);
 		// Check which way the face really points now (the game's own idea of the turn). If it's
 		// not at the camera, the game reads the turn the other way round: use the reverse turn.
-		if (PasFaceDot(bm, axis, n) < 0.9)
+		float firstDot = PasFaceDot(bm, axis, n);
+		float reverseDot = -2;
+		if (firstDot < 0.9)
 		{
 			vector rev[4];
 			rev[0] = Vector(mat[0][0], mat[1][0], mat[2][0]);
@@ -639,7 +641,9 @@ class CustomMission: MissionGameplay
 			rev[2] = Vector(mat[0][2], mat[1][2], mat[2][2]);
 			rev[3] = mat[3];
 			m_PasObject.SetTransform(rev);
+			reverseDot = PasFaceDot(bm, axis, n);
 		}
+		PasLog("Decal mode: " + m_PasSpawns[m_PasIndex] + " side " + side.ToString() + ", face axis " + k.ToString() + " (box " + s0.ToString() + " x " + s1.ToString() + " x " + s2.ToString() + "), turn " + firstDot.ToString() + ", reverse turn " + reverseDot.ToString());
 		if (PasFaceDot(bm, axis, n) < 0.9)
 		{
 			// still not facing the camera: photograph it the normal way, lying flat
