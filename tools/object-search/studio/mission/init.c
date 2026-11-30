@@ -47,6 +47,13 @@ const int   PAS_LEVELS       = 6;
 // Decal mode (pa_studio_mode.txt says "decal", made by make_capture_list.py --decals): decals
 // show from one side only, so each one is turned to face the camera, first one face then the
 // other; whichever face is see-through comes back blank and is dropped.
+// Decals that aren't walls themselves are photographed on a plain concrete wall sized to fit
+// (see-through paint only shows up on a surface). Four pictures each: the wall alone, side 1,
+// side 2, and both sides next to each other on a double-width wall; capture.py compares them
+// with the bare wall and keeps the right one (both sides only if both actually show).
+const bool  PAS_DECAL_WALL   = true;
+const float PAS_WALL_MARGIN  = 1.25;   // wall size compared to the decal
+const float PAS_WALL_GAP     = 0.03;   // metres between the decal's back and the wall
 
 class CustomMission: MissionGameplay
 {
@@ -74,6 +81,19 @@ class CustomMission: MissionGameplay
 	protected float m_PasBoxFloor;       // height of the box floor
 	protected vector m_PasMid;           // where the current object's box centre is placed
 	protected bool m_PasDecal;           // decal mode: turn each object to face the camera
+	protected bool m_PasBackdrop;        // decal mode: this decal goes on a wall (see PAS_DECAL_WALL)
+	protected Object m_PasWall;          // that wall
+	protected Object m_PasTwin;          // second copy of the decal, for the both-sides picture
+	protected vector m_PasShift;         // decal mode: sideways offset from m_PasMid
+	protected float m_PasDecalW;         // decal's size on screen (metres) and how far its back is behind m_PasMid
+	protected float m_PasDecalH;
+	protected float m_PasDecalBack;
+	protected vector m_PasCamF;          // decal camera: forward, screen right, screen up
+	protected vector m_PasCamR;
+	protected vector m_PasCamU;
+	protected Object m_PasFrameObj;      // what the camera frames (the object, or its wall)
+	protected vector m_PasFrameMin;
+	protected vector m_PasFrameMax;
 
 	void CustomMission()
 	{
@@ -442,14 +462,13 @@ class CustomMission: MissionGameplay
 			{
 				if (m_PasTimer > PAS_TIMEOUT)
 					PasLog("Timed out waiting for the capture tool on " + m_PasSpawns[m_PasIndex]);
-				if (m_PasObject && m_PasView + 1 < PAS_VIEWS)
+				if (m_PasObject && m_PasView + 1 < PasViews())
 				{
 					// same object from the next side
 					m_PasView++;
 					if (m_PasDecal)
 					{
-						PasFaceCamera(-1);
-						PasFrame(PAS_DECAL_YAW);
+						PasDecalView(m_PasView);
 					}
 					else
 					{
@@ -540,29 +559,9 @@ class CustomMission: MissionGameplay
 		float groundY = m_PasBoxFloor;
 		vector pos = PasSlotCentre(m_PasBoxCentre[1]);
 		vector ori = Vector(0, 0, 0);
-		m_PasObject = null;
-
-		int flags = ECE_SETUP | ECE_CREATEPHYSICS | ECE_NOLIFETIME | ECE_KEEPHEIGHT | ECE_NOSURFACEALIGN;
-		string modelKey = PasModelKey(spawn);
-		if (spawn.Contains("\\") || spawn.Contains("/") || (modelKey.Length() >= 4 && modelKey.Substring(modelKey.Length() - 4, 4) == ".p3d"))
-		{
-			m_PasObject = GetGame().CreateStaticObjectUsingP3D(spawn, pos, ori, 1.0, true);
-			if (!m_PasObject)
-				m_PasObject = PasFallback(spawn, pos, flags);
-		}
-		else
-		{
-			m_PasObject = GetGame().CreateObjectEx(spawn, pos, flags, RF_IGNORE);
-		}
+		m_PasObject = PasSpawnModel(spawn, pos);
 		if (!m_PasObject)
 			return;
-
-		m_PasObject.SetOrientation(ori);
-		if (m_PasObject.IsInherited(EntityAI))
-		{
-			EntityAI ent = EntityAI.Cast(m_PasObject);
-			ent.SetAllowDamage(false);
-		}
 
 		// Stand the object on the floor, then frame it.
 		vector mm[2];
@@ -576,9 +575,24 @@ class CustomMission: MissionGameplay
 		m_PasMin = mm[0];
 		m_PasMax = mm[1];
 		m_PasMid = mid;
+		m_PasFrameObj = m_PasObject;
+		m_PasFrameMin = mm[0];
+		m_PasFrameMax = mm[1];
+		m_PasShift = Vector(0, 0, 0);
+		m_PasBackdrop = false;
 		if (m_PasDecal)
 		{
 			PasFaceCamera(1);
+			m_PasBackdrop = PasWantsWall(spawn);
+			if (m_PasBackdrop)
+			{
+				PasDecalExtent();
+				PasPlaceWall(m_PasDecalW, m_PasDecalH);
+				if (!m_PasWall)
+					m_PasBackdrop = false;
+			}
+			if (m_PasBackdrop)
+				PasHideDecal();   // first picture: the wall on its own
 		}
 		else
 		{
@@ -590,6 +604,229 @@ class CustomMission: MissionGameplay
 			PasFrame(PAS_DECAL_YAW);
 		else
 			PasFrame(PAS_YAW);
+	}
+
+	// ---- decal mode: the wall behind the decal ----
+
+	int PasViews()
+	{
+		if (m_PasDecal && m_PasBackdrop)
+			return 4;
+		return PAS_VIEWS;
+	}
+
+	// what capture.py is looking at: "" normally, else wall / side1 / side2 / both
+	string PasViewKind()
+	{
+		if (!m_PasDecal || !m_PasBackdrop)
+			return "";
+		if (m_PasView == 0)
+			return "wall";
+		if (m_PasView == 1)
+			return "side1";
+		if (m_PasView == 2)
+			return "side2";
+		return "both";
+	}
+
+	bool PasWantsWall(string spawn)
+	{
+		if (!PAS_DECAL_WALL)
+			return false;
+		string low = spawn;
+		low.ToLower();
+		return !low.Contains("wall");   // wall decals already are a wall
+	}
+
+	void PasCamAxes()
+	{
+		float yaw = PAS_DECAL_YAW * Math.DEG2RAD;
+		float pitch = PAS_PITCH * Math.DEG2RAD;
+		vector toCam = Vector(Math.Sin(yaw) * Math.Cos(pitch), Math.Sin(pitch), Math.Cos(yaw) * Math.Cos(pitch));
+		m_PasCamF = toCam * -1.0;
+		float rl = Math.Sqrt(m_PasCamF[2] * m_PasCamF[2] + m_PasCamF[0] * m_PasCamF[0]);
+		if (rl < 0.001)
+			rl = 0.001;
+		m_PasCamR = Vector(m_PasCamF[2] / rl, 0, -m_PasCamF[0] / rl);
+		m_PasCamU = PasCross(m_PasCamF, m_PasCamR);
+	}
+
+	// The decal's width and height as the camera sees it, and how far its back is behind m_PasMid.
+	void PasDecalExtent()
+	{
+		PasCamAxes();
+		vector mm[2];
+		mm[0] = m_PasMin;
+		mm[1] = m_PasMax;
+		float hw = 0.05;
+		float hh = 0.05;
+		float back = 0;
+		vector centre = m_PasMid + m_PasShift;
+		for (int ix = 0; ix < 2; ix++)
+		{
+			for (int iy = 0; iy < 2; iy++)
+			{
+				for (int iz = 0; iz < 2; iz++)
+				{
+					vector cw = m_PasObject.ModelToWorld(Vector(mm[ix][0], mm[iy][1], mm[iz][2])) - centre;
+					hw = Math.Max(hw, Math.AbsFloat(vector.Dot(cw, m_PasCamR)));
+					hh = Math.Max(hh, Math.AbsFloat(vector.Dot(cw, m_PasCamU)));
+					back = Math.Max(back, vector.Dot(cw, m_PasCamF));
+				}
+			}
+		}
+		m_PasDecalW = hw * 2;
+		m_PasDecalH = hh * 2;
+		m_PasDecalBack = back;
+	}
+
+	// A plain concrete wall, at least w x h metres (plus a margin), facing the camera just behind
+	// the decal. Picks the wall shape that fits best and scales it.
+	void PasPlaceWall(float w, float h)
+	{
+		if (m_PasWall)
+			GetGame().ObjectDelete(m_PasWall);
+		m_PasWall = null;
+		float needW = w * PAS_WALL_MARGIN + 0.2;
+		float needH = h * PAS_WALL_MARGIN + 0.2;
+		// true sizes of three flat walls (width, height), from the catalogue
+		TStringArray models = {"DZ\\structures_bliss\\walls\\wall_indcnc4_4.p3d", "DZ\\structures_bliss\\walls\\wall_indcnc4_8.p3d", "DZ\\structures\\walls\\wall_indcnc2_3.p3d"};
+		TFloatArray widths = {4.06, 8.04, 3.0};
+		TFloatArray heights = {3.0, 3.0, 4.0};
+		int best = 0;
+		float bestScale = 1;
+		float bestWaste = 1000000;
+		for (int i = 0; i < models.Count(); i++)
+		{
+			float sc = Math.Max(needW / widths[i], needH / heights[i]);
+			float waste = sc * widths[i] * sc * heights[i] - needW * needH;
+			if (waste < bestWaste)
+			{
+				bestWaste = waste;
+				best = i;
+				bestScale = sc;
+			}
+		}
+		m_PasWall = GetGame().CreateStaticObjectUsingP3D(models[best], m_PasMid, Vector(0, 0, 0), 1.0, true);
+		if (!m_PasWall)
+		{
+			PasLog("Decal mode: couldn't make the wall " + models[best]);
+			return;
+		}
+		PasCamAxes();
+		vector mat[4];
+		mat[0] = m_PasCamR;
+		mat[1] = m_PasCamU;
+		mat[2] = m_PasCamF;   // models are seen from their -Z side: that side faces the camera
+		mat[3] = m_PasMid;
+		m_PasWall.SetTransform(mat);
+		m_PasWall.SetScale(bestScale);
+		vector wb[2];
+		m_PasWall.GetCollisionBox(wb);
+		if (vector.Distance(wb[0], wb[1]) < 0.01)
+			m_PasWall.ClippingInfo(wb);
+		vector wc = (wb[0] + wb[1]) * 0.5;
+		vector cWorld = m_PasWall.ModelToWorld(wc);
+		// how far the wall's front face is in front of its centre
+		float front = 0;
+		for (int jx = 0; jx < 2; jx++)
+		{
+			for (int jy = 0; jy < 2; jy++)
+			{
+				for (int jz = 0; jz < 2; jz++)
+				{
+					vector cv = m_PasWall.ModelToWorld(Vector(wb[jx][0], wb[jy][1], wb[jz][2])) - cWorld;
+					front = Math.Min(front, vector.Dot(cv, m_PasCamF));
+				}
+			}
+		}
+		vector want = m_PasMid + m_PasCamF * (m_PasDecalBack + PAS_WALL_GAP - front);
+		m_PasWall.SetPosition(m_PasWall.GetPosition() + want - cWorld);
+		m_PasFrameObj = m_PasWall;
+		m_PasFrameMin = wb[0];
+		m_PasFrameMax = wb[1];
+		m_PasTarget = m_PasMid;
+		PasLog("Decal mode: wall " + models[best] + " x" + bestScale.ToString() + " for a " + w.ToString() + " x " + h.ToString() + " m decal (wall box " + wb[0].ToString() + " " + wb[1].ToString() + ")");
+	}
+
+	// Out of shot, for the picture of the wall on its own.
+	void PasHideDecal()
+	{
+		if (m_PasObject)
+			m_PasObject.SetPosition(m_PasMid + Vector(0, 3000, 0));
+	}
+
+	// The next picture of a decal (view 0 was set up by PasShowObject).
+	void PasDecalView(int view)
+	{
+		if (!m_PasBackdrop)
+		{
+			PasFaceCamera(-1);
+			PasFrame(PAS_DECAL_YAW);
+			return;
+		}
+		m_PasShift = Vector(0, 0, 0);
+		if (view == 1)
+		{
+			PasFaceCamera(1);
+		}
+		else if (view == 2)
+		{
+			PasFaceCamera(-1);
+		}
+		else
+		{
+			// both sides next to each other on a wall twice as wide
+			float gap = Math.Max(0.15, m_PasDecalW * 0.15);
+			vector shift = m_PasCamR * ((m_PasDecalW + gap) * 0.5);
+			vector spare = m_PasMid + Vector(0, 3000, 0);
+			m_PasTwin = PasSpawnModel(m_PasSpawns[m_PasIndex], spare);
+			if (m_PasTwin)
+			{
+				Object first = m_PasObject;
+				m_PasObject = m_PasTwin;
+				m_PasShift = shift;
+				PasFaceCamera(-1);
+				m_PasObject = first;
+				m_PasShift = shift * -1.0;
+				PasFaceCamera(1);
+				m_PasShift = Vector(0, 0, 0);
+				PasPlaceWall(m_PasDecalW * 2 + gap, m_PasDecalH);
+			}
+			else
+			{
+				PasFaceCamera(1);
+			}
+		}
+		PasFrame(PAS_DECAL_YAW);
+	}
+
+	// Make one object from a class name or a model path, unturned, at pos.
+	Object PasSpawnModel(string spawn, vector pos)
+	{
+		Object obj = null;
+		vector ori = Vector(0, 0, 0);
+		int flags = ECE_SETUP | ECE_CREATEPHYSICS | ECE_NOLIFETIME | ECE_KEEPHEIGHT | ECE_NOSURFACEALIGN;
+		string modelKey = PasModelKey(spawn);
+		if (spawn.Contains("\\") || spawn.Contains("/") || (modelKey.Length() >= 4 && modelKey.Substring(modelKey.Length() - 4, 4) == ".p3d"))
+		{
+			obj = GetGame().CreateStaticObjectUsingP3D(spawn, pos, ori, 1.0, true);
+			if (!obj)
+				obj = PasFallback(spawn, pos, flags);
+		}
+		else
+		{
+			obj = GetGame().CreateObjectEx(spawn, pos, flags, RF_IGNORE);
+		}
+		if (!obj)
+			return null;
+		obj.SetOrientation(ori);
+		if (obj.IsInherited(EntityAI))
+		{
+			EntityAI ent = EntityAI.Cast(obj);
+			ent.SetAllowDamage(false);
+		}
+		return obj;
 	}
 
 	// Where the current object goes: its own spot (see PAS_SPREAD), at the given height.
@@ -633,13 +870,12 @@ class CustomMission: MissionGameplay
 				k = 2;
 		}
 		// the camera's own directions: f forward (camera to object), rr screen right, su screen up
-		float yaw = PAS_DECAL_YAW * Math.DEG2RAD;
-		float pitch = PAS_PITCH * Math.DEG2RAD;
-		vector toCam = Vector(Math.Sin(yaw) * Math.Cos(pitch), Math.Sin(pitch), Math.Cos(yaw) * Math.Cos(pitch));
-		vector f = toCam * -1.0;
-		float rl = Math.Sqrt(f[2] * f[2] + f[0] * f[0]);
-		vector rr = Vector(f[2] / rl, 0, -f[0] / rl);
-		vector su = PasCross(f, rr);
+		PasCamAxes();
+		vector f = m_PasCamF;
+		vector rr = m_PasCamR;
+		vector su = m_PasCamU;
+		vector toCam = f * -1.0;
+		vector place = m_PasMid + m_PasShift;
 		float sgn = side;
 		// Lay the decal's own axes on the camera's (DayZ models are read from their -Z side with
 		// +X to the right and +Y up): signs (face Z) read normally; wall decals (face X) the same
@@ -665,7 +901,7 @@ class CustomMission: MissionGameplay
 			mat[2] = su;
 		}
 		vector bm = (m_PasMin + m_PasMax) * 0.5;
-		mat[3] = m_PasMid - (mat[0] * bm[0] + mat[1] * bm[1] + mat[2] * bm[2]);
+		mat[3] = place - (mat[0] * bm[0] + mat[1] * bm[1] + mat[2] * bm[2]);
 		m_PasObject.SetTransform(mat);
 		vector axis = Vector(0, 1, 0);
 		vector want = mat[1];
@@ -689,7 +925,7 @@ class CustomMission: MissionGameplay
 		}
 		// put its box centre back on m_PasMid, whichever way it ended up
 		vector c = m_PasObject.ModelToWorld(bm);
-		m_PasObject.SetPosition(m_PasObject.GetPosition() + m_PasMid - c);
+		m_PasObject.SetPosition(m_PasObject.GetPosition() + place - c);
 		m_PasTarget = m_PasMid;
 	}
 
@@ -709,8 +945,10 @@ class CustomMission: MissionGameplay
 	void PasFrame(float yawDeg)
 	{
 		vector mm[2];
-		mm[0] = m_PasMin;
-		mm[1] = m_PasMax;
+		mm[0] = m_PasFrameMin;
+		mm[1] = m_PasFrameMax;
+		if (!m_PasFrameObj)
+			m_PasFrameObj = m_PasObject;
 		vector target = m_PasTarget;
 		float groundY = m_PasGroundY;
 		float sx = mm[1][0] - mm[0][0];
@@ -741,7 +979,7 @@ class CustomMission: MissionGameplay
 			{
 				for (int iz = 0; iz < 2; iz++)
 				{
-					vector w = m_PasObject.ModelToWorld(Vector(mm[ix][0], mm[iy][1], mm[iz][2])) - target;
+					vector w = m_PasFrameObj.ModelToWorld(Vector(mm[ix][0], mm[iy][1], mm[iz][2])) - target;
 					float px = Math.AbsFloat(w[0] * rr[0] + w[1] * rr[1] + w[2] * rr[2]);
 					float py = Math.AbsFloat(w[0] * uu[0] + w[1] * uu[1] + w[2] * uu[2]);
 					float pz = w[0] * f[0] + w[1] * f[1] + w[2] * f[2];
@@ -777,7 +1015,7 @@ class CustomMission: MissionGameplay
 		FileHandle fh = OpenFile("$profile:pa_studio_ready.txt", FileMode.WRITE);
 		if (fh != 0)
 		{
-			FPrintln(fh, m_PasSeq.ToString() + "|" + m_PasIds[m_PasIndex] + "|" + m_PasSpawns[m_PasIndex] + "|" + status + "|" + m_PasLastDistance.ToString() + "|" + m_PasView.ToString());
+			FPrintln(fh, m_PasSeq.ToString() + "|" + m_PasIds[m_PasIndex] + "|" + m_PasSpawns[m_PasIndex] + "|" + status + "|" + m_PasLastDistance.ToString() + "|" + m_PasView.ToString() + "|" + PasViewKind());
 			CloseFile(fh);
 		}
 	}
@@ -816,6 +1054,13 @@ class CustomMission: MissionGameplay
 		if (m_PasObject)
 			GetGame().ObjectDelete(m_PasObject);
 		m_PasObject = null;
+		if (m_PasTwin)
+			GetGame().ObjectDelete(m_PasTwin);
+		m_PasTwin = null;
+		if (m_PasWall)
+			GetGame().ObjectDelete(m_PasWall);
+		m_PasWall = null;
+		m_PasFrameObj = null;
 	}
 
 	void PasFinish()

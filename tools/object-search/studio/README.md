@@ -115,9 +115,15 @@ just stops; to have it help with the rest afterwards, run `Set_Up_This_PC.bat` a
 
 ## Decals
 
-`Batch_Decals.bat` photographs every decal (road markings, damage, stains, graffiti, sign decals)
-turned to face the camera, against the usual plain background. Each gets one picture per face; the
-see-through face comes back blank and is dropped. It retakes decals already photographed edge-on.
+`Batch_Decals.bat` photographs every upright decal (sign decals, graffiti, painted numbers) turned
+to face the camera. Decals that aren't walls themselves are put on a plain concrete wall sized to
+fit, because see-through paint barely shows against the sky. The studio takes four shots of each:
+the wall alone, side 1, side 2, and both sides next to each other on a double-width wall. The
+capture tool compares them with the bare wall and keeps one picture: both sides if both really
+show (and side 2 isn't just side 1 in reverse), otherwise whichever side shows.
+`Batch_Decals_Test.bat` does 6 of them and keeps every version (`_side1`, `_side2`, `_both`) in
+`assets/model-images-studio/_decal_test` to look at. Set `PAS_DECAL_WALL` to false in
+`mission/init.c` to go back to decals on their own.
 
 ## The studio's mission script
 

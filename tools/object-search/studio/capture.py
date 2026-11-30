@@ -204,8 +204,41 @@ def read_ready(path):
     if len(parts) < 4 or not parts[0].isdigit():
         return None
     view = int(parts[5]) if len(parts) > 5 and parts[5].isdigit() else 0
+    kind = parts[6] if len(parts) > 6 else ""     # decal on a wall: wall / side1 / side2 / both
     return {"seq": int(parts[0]), "id": parts[1], "spawn": parts[2], "status": parts[3], "view": view,
-            "key": (int(parts[0]), stamp)}
+            "kind": kind, "key": (int(parts[0]), stamp)}
+
+
+def decal_shows(frame, bare_wall):
+    """Decal on a wall: True if this picture differs from the wall on its own, i.e. this side
+    of the decal actually shows (a see-through side leaves just the wall)."""
+    try:
+        import numpy as np
+    except ImportError:
+        return difference(frame, bare_wall) > 1.0
+    small = (frame.width // 4, frame.height // 4)
+    a = np.asarray(frame.resize(small, Image.BOX).convert("L"), dtype=np.int16)
+    b = np.asarray(bare_wall.resize(small, Image.BOX).convert("L"), dtype=np.int16)
+    changed = np.abs(a - b) > 18
+    return changed.mean() > 0.01
+
+
+def is_mirror(side1, side2, bare_wall):
+    """Decal on a wall: True if side 2 is just side 1 back to front (a decal drawn on both faces),
+    so it isn't worth showing. Both are centred in the picture, so flipping side 2 left-right
+    lines it up with side 1."""
+    try:
+        import numpy as np
+    except ImportError:
+        return True
+    small = (side1.width // 4, side1.height // 4)
+    a = np.asarray(side1.resize(small, Image.BOX).convert("L"), dtype=np.int16)
+    b = np.asarray(side2.resize(small, Image.BOX).convert("L"), dtype=np.int16)[:, ::-1]
+    w = np.asarray(bare_wall.resize(small, Image.BOX).convert("L"), dtype=np.int16)
+    where = (np.abs(a - w) > 18) | (np.abs(b - w[:, ::-1]) > 18)
+    if where.sum() < 20:
+        return True
+    return float(np.abs(a - b)[where].mean()) < 14
 
 
 def view_file(path, view):
@@ -297,6 +330,7 @@ def _capture(args):
     last_key, n_ok, n_fail, start = None, 0, 0, time.time()
     last_saved_img = None   # the last picture we actually wrote to disk, for the stuck-frame check below
     decal_front = set()     # decal mode: objects whose first side gave a picture
+    wall_frames = {}        # decal on a wall: the pictures so far, by object
     stuck_run = 0
     with open(LOG, "a", encoding="utf-8") as log:
         while True:
@@ -336,6 +370,40 @@ def _capture(args):
                 continue
             frame = wait_stable(box, args.min_wait, args.max_wait)
             frame = hide_sky_bottom(frame)
+            if msg["kind"] in ("wall", "side1", "side2"):
+                # decal on a wall: keep these frames and decide on the last one ("both")
+                wall_frames.setdefault(msg["id"], {})[msg["kind"]] = frame
+                say_done(args.profile, msg["seq"])
+                continue
+            if msg["kind"] == "both":
+                shots = wall_frames.pop(msg["id"], {})
+                bare = shots.get("wall")
+                s1 = bare is not None and "side1" in shots and decal_shows(shots["side1"], bare)
+                s2 = bare is not None and "side2" in shots and decal_shows(shots["side2"], bare)
+                if args.test_log:
+                    # trial: keep every version to look at
+                    for name, shot in (("side1", shots.get("side1")), ("side2", shots.get("side2")), ("both", frame)):
+                        if shot is not None:
+                            t = trim_to_object(shot, args.size)
+                            if t is not None:
+                                root, ext = os.path.splitext(entry["file"])
+                                os.makedirs(os.path.dirname(root), exist_ok=True)
+                                t.save(f"{root}_{name}{ext}", "JPEG", quality=92)
+                if s1 and s2 and is_mirror(shots["side1"], shots["side2"], bare):
+                    s2 = False                    # the back is only the front in reverse
+                print(f"\n  {entry['spawn']}: side 1 {'shows' if s1 else 'blank'}, side 2 {'shows' if s2 else 'blank'}")
+                if s1 and s2:
+                    pass                          # both sides next to each other: this frame
+                elif s1:
+                    frame = shots["side1"]
+                elif s2:
+                    frame = shots["side2"]
+                else:
+                    log.write(json.dumps({**recovery, "spawn": entry["spawn"], "empty": True, "view": 0, "imgs": entry["imgs"]}) + "\n")
+                    log.flush()
+                    say_done(args.profile, msg["seq"])
+                    continue
+                msg = {**msg, "view": 0}          # one picture per decal, under its plain name
             img = square_crop(frame, args.size) if args.no_trim else trim_to_object(frame, args.size)
             if img is None and not args.no_trim:
                 img = trim_to_object(frame, args.size, sensitive=True)
