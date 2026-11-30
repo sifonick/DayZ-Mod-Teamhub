@@ -17,6 +17,7 @@ Leave the PC alone while it runs: anything covering the DayZ window ends up in t
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -80,6 +81,11 @@ def upload(message):
     4. if another PC uploaded in the meantime, take the catalogue commit back and go round again.
     """
     step("Uploading to GitHub")
+    if not shutil.which("git"):
+        print("Git isn't installed for the command line on this PC (GitHub Desktop's own copy can't be used\n"
+              "from here). Install Git for Windows from https://git-scm.com/download/win, then double-click\n"
+              "Push_Object_Finder.bat to upload. The pictures from this batch are kept on this PC until then.")
+        return False
     git("add", "-A", "--", *[p for p in UPLOAD if os.path.exists(p)])
     git("reset", "-q", "--", *GENERATED)
     if git("diff", "--cached", "--quiet"):
