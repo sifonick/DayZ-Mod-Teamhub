@@ -18,7 +18,9 @@
 // ---- settings you can change ----
 const int   PAS_HOUR       = 13;      // time of day for lighting
 const float PAS_OVERCAST   = 0.2;     // 0 = clear sky, 1 = fully overcast (softer shadows, more haze)
-const float PAS_DECAL_OVERCAST = 0.45; // decal mode: softer light so signs facing the camera aren't washed out (0.7 turned the background grey)
+const float PAS_DECAL_OVERCAST = 0.2;  // decal mode: same light as everything else (0.7 turned the background grey)
+const float PAS_DECAL_YAW  = 125.0;   // decal mode camera: 90 degrees left of PAS_YAW, so the sun lights decals from the side
+                                      // instead of straight on (which washed them out); try 305 for the other side
 const float PAS_YAW        = 215.0;   // camera angle around the object, degrees (215 = front-left; 35 = back-right)
 const int   PAS_VIEWS      = 2;       // pictures per object, spread evenly around it (2 = front-left and back-right)
 const float PAS_PITCH      = 22.0;    // camera height angle, degrees above the object
@@ -447,7 +449,7 @@ class CustomMission: MissionGameplay
 					if (m_PasDecal)
 					{
 						PasFaceCamera(-1);
-						PasFrame(PAS_YAW);
+						PasFrame(PAS_DECAL_YAW);
 					}
 					else
 					{
@@ -584,7 +586,10 @@ class CustomMission: MissionGameplay
 			m_PasTarget = m_PasObject.ModelToWorld((mm[0] + mm[1]) * 0.5);
 		}
 		m_PasGroundY = groundY;
-		PasFrame(PAS_YAW);
+		if (m_PasDecal)
+			PasFrame(PAS_DECAL_YAW);
+		else
+			PasFrame(PAS_YAW);
 	}
 
 	// Where the current object goes: its own spot (see PAS_SPREAD), at the given height.
@@ -628,7 +633,7 @@ class CustomMission: MissionGameplay
 				k = 2;
 		}
 		// the camera's own directions: f forward (camera to object), rr screen right, su screen up
-		float yaw = PAS_YAW * Math.DEG2RAD;
+		float yaw = PAS_DECAL_YAW * Math.DEG2RAD;
 		float pitch = PAS_PITCH * Math.DEG2RAD;
 		vector toCam = Vector(Math.Sin(yaw) * Math.Cos(pitch), Math.Sin(pitch), Math.Cos(yaw) * Math.Cos(pitch));
 		vector f = toCam * -1.0;
