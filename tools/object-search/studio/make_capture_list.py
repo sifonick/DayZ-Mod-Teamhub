@@ -182,7 +182,7 @@ def main():
         before = len(entries)
         entries = [e for e in entries if is_mine(e["spawn"], share)]
         print(f"{describe(share)[:1].upper() + describe(share)[1:]}: {len(entries)} of the {before} objects left are this PC's; "
-              ("the other PC does the rest." if share[1] == 2 else "the other PCs do the rest."))
+              + ("the other PC does the rest." if share[1] == 2 else "the other PCs do the rest."))
     # objects that crashed the game before (the studio notes them in pa_studio_crashed.txt)
     crashed_path = os.path.join(args.profile, "pa_studio_crashed.txt")
     if os.path.exists(crashed_path):
