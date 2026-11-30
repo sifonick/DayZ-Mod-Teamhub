@@ -1,7 +1,10 @@
 @echo off
-rem Photographs buildings, rocks and vehicles (no trees, bushes or plants) in batches of 200,
-rem one batch after another until everything is done. After each batch the pictures go into
-rem the Object Finder and are uploaded to GitHub, so Patch Atlas fills up as it runs.
+rem Photographs every object that has no studio picture yet - all categories: buildings, plants,
+rem rocks, vehicles, animals, clothing, weapons, gear, water and the rest - in batches of 200,
+rem one batch after another until everything has been tried. After each batch the pictures go
+rem into the Object Finder and are uploaded to GitHub, so Patch Atlas fills up as it runs.
+rem Objects that won't spawn or come back blank are tried twice, then skipped (they keep their
+rem older picture on the website). With two PCs set up (Set_Up_This_PC.bat) each does its half.
 rem
 rem To stop: create a file called STOP.txt in this folder. The run finishes the batch it is on,
 rem uploads it, and stops. (Closing this window stops at once; the batch in progress is lost.)
@@ -17,10 +20,12 @@ if exist "%HERE%STOP.txt" goto stopped
 set /a BATCH+=1
 echo.
 echo ==================== Batch %BATCH% (%DATE% %TIME:~0,5%) ====================
-python tools\object-search\studio\run_batch.py 200 --only Structures,Rocks,Vehicles --push
-if errorlevel 11 goto noprogress
-if errorlevel 10 goto done
-if errorlevel 1 goto failed
+python tools\object-search\studio\run_batch.py 200 --only all --push
+set RC=%ERRORLEVEL%
+rem 10 = nothing left, 11 = the studio reported nothing at all, 12 = upload failed (pictures kept)
+if %RC% EQU 10 goto done
+if %RC% EQU 11 goto noprogress
+if %RC% NEQ 0 goto failed
 set FAILS=0
 goto loop
 :failed
@@ -30,11 +35,13 @@ echo The batch stopped with an error. Trying again in 30 seconds...
 timeout /t 30 /nobreak >NUL
 goto loop
 :noprogress
-echo No new pictures were saved. Continuous capture has stopped.
+echo The studio didn't report a single object in that batch, so the run has stopped.
+echo Check that DayZ starts and shows objects (see %%LOCALAPPDATA%%\DayZ\pa_studio_log.txt).
 goto end
 :done
 echo.
-echo No eligible buildings, rocks or vehicles remain for this PC. Finished after %BATCH% batches.
+echo Every object has now been tried on this PC. Finished after %BATCH% batches.
+echo Objects that wouldn't spawn or came back blank keep their older picture.
 echo (With two PCs set up, the other PC may still be working on its half.)
 goto end
 :stopped

@@ -22,6 +22,9 @@ from pc_share import describe, is_mine, read_share  # noqa: E402
 SEARCH = os.path.dirname(HERE)
 OUT_DIR = "assets/model-images-studio"
 DEFAULT_CATS = "Structures,Plants,Rocks,Vehicles"
+# --only all: every category, so nothing is left without a studio picture
+ALL_CATS = ["Structures", "Plants", "Rocks", "Vehicles", "Animals", "Characters", "Weapons", "Gear",
+            "Effects & data", "Compositions", "Water"]
 
 
 def profile_dir():
@@ -99,6 +102,8 @@ def main():
 
     items = json.load(open(os.path.join(SEARCH, "catalogue.json"), encoding="utf-8"))["items"]
     cats = {c.strip() for c in args.only.split(",") if c.strip()}
+    if args.only.strip().lower() == "all":
+        cats = set(ALL_CATS)
     plan = {}
     skipped_proxy = 0
     for it in items:
@@ -177,7 +182,7 @@ def main():
         before = len(entries)
         entries = [e for e in entries if is_mine(e["spawn"], share)]
         print(f"{describe(share)[:1].upper() + describe(share)[1:]}: {len(entries)} of the {before} objects left are this PC's; "
-              f"the other PC{'s' if share[1] > 2 else ''} do the rest.")
+              ("the other PC does the rest." if share[1] == 2 else "the other PCs do the rest."))
     # objects that crashed the game before (the studio notes them in pa_studio_crashed.txt)
     crashed_path = os.path.join(args.profile, "pa_studio_crashed.txt")
     if os.path.exists(crashed_path):

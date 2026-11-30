@@ -22,6 +22,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SEARCH = os.path.dirname(HERE)
 OUT_DIR = "assets/model-images-studio"
 DEFAULT_CATS = "Structures,Plants,Rocks,Vehicles"
+# --only all: every category, so nothing is left without a studio picture
+ALL_CATS = ["Structures", "Plants", "Rocks", "Vehicles", "Animals", "Characters", "Weapons", "Gear",
+            "Effects & data", "Compositions", "Water"]
 
 
 def profile_dir():
@@ -75,6 +78,8 @@ def main():
     args = ap.parse_args()
 
     cats = [c.strip() for c in args.only.split(",") if c.strip()]
+    if args.only.strip().lower() == "all":
+        cats = list(ALL_CATS)
     empty, failures = capture_history()
     blocked = {key for key, count in failures.items() if count >= 2}
     crashed = load_crashed(args.profile)

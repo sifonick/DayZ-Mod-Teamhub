@@ -168,20 +168,25 @@ def main():
             list_args.remove("--retry-failed")
 
     if attempted:
-        saved = False
+        # What happened to each object tried. Blank pictures and objects that won't spawn are
+        # still progress (they're logged and not tried forever); only a batch that recorded
+        # nothing at all means the studio itself isn't working.
+        saved = blank = failed = 0
         if os.path.exists(log_path):
             with open(log_path, "rb") as log:
                 log.seek(log_start)
                 for line in log:
                     try:
-                        saved = bool(json.loads(line).get("file"))
+                        r = json.loads(line)
                     except (ValueError, UnicodeDecodeError):
                         continue
-                    if saved:
-                        break
-        if not saved:
-            print("Stopped: this batch saved zero pictures. Check pa_studio_log.txt for spawn failures.")
+                    saved += bool(r.get("file"))
+                    blank += bool(r.get("empty") or r.get("stuck"))
+                    failed += bool(r.get("spawn_failed"))
+        if not (saved or blank or failed):
+            print("Stopped: the studio didn't report a single object. Check pa_studio_log.txt.")
             sys.exit(11)
+        print(f"This batch: {saved} pictures saved, {blank} came back blank, {failed} objects wouldn't spawn.")
 
     step("Cutting the pictures out of the background")
     py("cutout.py")
