@@ -204,7 +204,7 @@ def read_ready(path):
     if len(parts) < 4 or not parts[0].isdigit():
         return None
     view = int(parts[5]) if len(parts) > 5 and parts[5].isdigit() else 0
-    kind = parts[6] if len(parts) > 6 else ""     # decal on a wall: side1 / side2 / wall
+    kind = parts[6] if len(parts) > 6 else ""     # decal on a wall or the ground: side1 / side2 / wall or ground
     return {"seq": int(parts[0]), "id": parts[1], "spawn": parts[2], "status": parts[3], "view": view,
             "kind": kind, "key": (int(parts[0]), stamp)}
 
@@ -414,7 +414,8 @@ def _capture(args):
                 wall_frames.setdefault(msg["id"], {})[msg["kind"]] = frame
                 say_done(args.profile, msg["seq"])
                 continue
-            if msg["kind"] == "wall":
+            ground = msg["kind"] == "ground"      # a ground decal on the terrain: no sky to crop to
+            if msg["kind"] in ("wall", "ground"):
                 shots = wall_frames.pop(msg["id"], {})
                 bare = frame                      # the wall on its own, to compare with
                 s1 = "side1" in shots and decal_shows(shots["side1"], bare)
@@ -423,7 +424,7 @@ def _capture(args):
                     # trial: keep both sides to look at
                     for name in ("side1", "side2"):
                         if shots.get(name) is not None:
-                            t = trim_to_object(shots[name], args.size)
+                            t = square_crop(shots[name], args.size) if ground else trim_to_object(shots[name], args.size)
                             if t is not None:
                                 root, ext = os.path.splitext(entry["file"])
                                 os.makedirs(os.path.dirname(root), exist_ok=True)
@@ -441,10 +442,10 @@ def _capture(args):
                 msg = {**msg, "view": 0}          # one picture per decal, under its plain name
             if entry.get("decal") and not msg["kind"] and "wall" in entry["spawn"].lower():
                 frame = centre_on_paint(frame)    # graffiti wall: paint in the middle
-            img = square_crop(frame, args.size) if args.no_trim else trim_to_object(frame, args.size)
+            img = square_crop(frame, args.size) if args.no_trim or ground else trim_to_object(frame, args.size)
             if img is None and not args.no_trim:
                 img = trim_to_object(frame, args.size, sensitive=True)
-            if img is not None and clean_sky_dome:
+            if img is not None and clean_sky_dome and not ground:
                 # flat objects: paint out the dark arc of the sky's bottom and re-centre; if the
                 # arc was all there was, the object didn't show up
                 img, sky = clean_sky_dome(img)
@@ -470,7 +471,7 @@ def _capture(args):
             # straight away, and we'd otherwise save that stale picture under the new object's
             # name. Guard against that by comparing to the last picture we actually saved.
             # (not for decals on the wall: two pale decals on the same wall can look alike)
-            if last_saved_img is not None and msg["kind"] != "wall" and difference(img, last_saved_img) < 1.0:
+            if last_saved_img is not None and msg["kind"] not in ("wall", "ground") and difference(img, last_saved_img) < 1.0:
                 stuck_run += 1
                 n_fail += 1
                 print(f"\n  {entry['spawn']} looks identical to the last picture - the game may be stuck (keeping its old picture)")

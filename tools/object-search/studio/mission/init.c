@@ -52,8 +52,9 @@ const int   PAS_LEVELS       = 6;
 // (see-through paint only shows up on a surface). Three pictures each: the wall alone, side 1 and
 // side 2; capture.py compares them with the bare wall and keeps side 1, or side 2 if only that shows.
 const bool  PAS_DECAL_WALL   = true;
-const float PAS_GROUND_PITCH = 50.0;   // decals that lie on the ground (road, runway): photographed lying flat on a
-                                       // concrete slab, looked down on from this angle
+const float PAS_GROUND_PITCH = 45.0;   // ground decals (road, runway) without "nolc" only draw on terrain: they're laid
+                                       // on the studio map's ground and looked down on from this angle. "nolc" (no land
+                                       // contact) decals draw on anything, so they go on the wall like the rest.
 const float PAS_WALL_MARGIN  = 1.25;   // wall size compared to the decal
 const float PAS_WALL_GAP     = 0.03;   // metres between the decal's back and the wall
 const float PAS_WALL_MIN_SCALE = 0.5;  // walls shrunk further than this came out dark (school sign at 0.27)
@@ -96,7 +97,9 @@ class CustomMission: MissionGameplay
 	protected vector m_PasCamF;          // decal camera: forward, screen right, screen up
 	protected vector m_PasCamR;
 	protected vector m_PasCamU;
-	protected bool m_PasFlat;            // decal mode: this decal lies on the ground (face up) on a slab
+	protected bool m_PasFlat;            // decal mode: this decal lies on the ground (face up)
+	protected bool m_PasGround;          // decal mode: a ground decal without "nolc": only draws on real terrain, so it's
+	                                     // laid on the studio map's ground instead of on a wall
 	protected vector m_PasBX;            // the backdrop's right, up-the-picture and into-it directions
 	protected vector m_PasBY;
 	protected vector m_PasBN;
@@ -593,10 +596,14 @@ class CustomMission: MissionGameplay
 		m_PasShift = Vector(0, 0, 0);
 		m_PasBackdrop = false;
 		m_PasFlat = false;
+		m_PasGround = false;
 		if (m_PasDecal)
 		{
+			string lowSpawn = spawn;
+			lowSpawn.ToLower();
+			m_PasGround = PasDecalAxis() == 1 && !lowSpawn.Contains("nolc");
 			PasFaceCamera(1);
-			m_PasBackdrop = PasWantsWall(spawn);
+			m_PasBackdrop = PasWantsWall(spawn) && !m_PasGround;
 			if (m_PasBackdrop)
 			{
 				PasDecalExtent();
@@ -611,6 +618,8 @@ class CustomMission: MissionGameplay
 			m_PasTarget = m_PasObject.ModelToWorld((mm[0] + mm[1]) * 0.5);
 		}
 		m_PasGroundY = groundY;
+		if (m_PasGround)
+			m_PasGroundY = GetGame().SurfaceY(m_PasMid[0], m_PasMid[2]);   // the camera can come down to it
 		if (m_PasDecal)
 			PasFrame(PAS_DECAL_YAW);
 		else
@@ -621,7 +630,7 @@ class CustomMission: MissionGameplay
 
 	int PasViews()
 	{
-		if (m_PasDecal && m_PasBackdrop)
+		if (m_PasDecal && (m_PasBackdrop || m_PasGround))
 			return 3;
 		return PAS_VIEWS;
 	}
@@ -629,12 +638,14 @@ class CustomMission: MissionGameplay
 	// what capture.py is looking at: "" normally, else wall / side1 / side2 / both
 	string PasViewKind()
 	{
-		if (!m_PasDecal || !m_PasBackdrop)
+		if (!m_PasDecal || !(m_PasBackdrop || m_PasGround))
 			return "";
 		if (m_PasView == 0)
 			return "side1";
 		if (m_PasView == 1)
 			return "side2";
+		if (m_PasGround)
+			return "ground";
 		return "wall";
 	}
 
@@ -784,14 +795,18 @@ class CustomMission: MissionGameplay
 	// about it changes (sending it far away made slower PCs unload its paint).
 	void PasHideDecal()
 	{
-		if (m_PasObject)
+		if (!m_PasObject)
+			return;
+		if (m_PasGround)
+			m_PasObject.SetPosition(m_PasObject.GetPosition() - Vector(0, 30, 0));   // under the ground
+		else
 			m_PasObject.SetPosition(m_PasObject.GetPosition() + m_PasBN * (m_PasDecalBack * 2 + 3.0));
 	}
 
 	// The next picture of a decal (view 0 was set up by PasShowObject).
 	void PasDecalView(int view)
 	{
-		if (!m_PasBackdrop)
+		if (!m_PasBackdrop && !m_PasGround)
 		{
 			PasFaceCamera(-1);
 			PasFrame(PAS_DECAL_YAW);
@@ -855,25 +870,29 @@ class CustomMission: MissionGameplay
 
 	// Decal mode: turn the object so its flat face (the thinnest side of its box) points straight
 	// at the camera; side -1 turns the other face to the camera. Its box centre stays on m_PasMid.
+	// Which model axis is the current decal's face: from the catalogue (the game's box is padded
+	// for flat decals), else the thinnest side of the box. 1 = lies on the ground.
+	int PasDecalAxis()
+	{
+		int k = m_PasAxis[m_PasIndex];
+		if (k >= 0 && k <= 2)
+			return k;
+		float s0 = m_PasMax[0] - m_PasMin[0];
+		float s1 = m_PasMax[1] - m_PasMin[1];
+		float s2 = m_PasMax[2] - m_PasMin[2];
+		if (s0 <= s1 && s0 <= s2)
+			return 0;
+		if (s2 <= s0 && s2 <= s1)
+			return 2;
+		return 1;
+	}
+
 	void PasFaceCamera(int side)
 	{
 		if (!m_PasObject)
 			return;
-		// which model axis is the decal's face: from the catalogue (the game's box is padded for
-		// flat decals), else the thinnest side of the box
-		int k = m_PasAxis[m_PasIndex];
-		if (k < 0 || k > 2)
-		{
-			float s0 = m_PasMax[0] - m_PasMin[0];
-			float s1 = m_PasMax[1] - m_PasMin[1];
-			float s2 = m_PasMax[2] - m_PasMin[2];
-			k = 1;
-			if (s0 <= s1 && s0 <= s2)
-				k = 0;
-			else if (s2 <= s0 && s2 <= s1)
-				k = 2;
-		}
-		m_PasFlat = k == 1;
+		int k = PasDecalAxis();
+		m_PasFlat = m_PasGround;
 		// the camera's own directions: f forward (camera to object), rr screen right, su screen up
 		PasCamAxes();
 		vector f = m_PasCamF;
@@ -899,10 +918,10 @@ class CustomMission: MissionGameplay
 			mat[1] = su;
 			mat[2] = rr * (-sgn);
 		}
-		else
+		else if (m_PasGround)
 		{
-			// ground decal: lies flat, face up (side -1: face down), +Z away from the camera so
-			// road markings read the right way; it goes on a slab (PasPlaceWall)
+			// ground decal: lies flat on the terrain, face up (side -1: face down), +Z away from
+			// the camera so road markings read the right way
 			float hl = Math.Sqrt(f[0] * f[0] + f[2] * f[2]);
 			if (hl < 0.001)
 				hl = 0.001;
@@ -910,7 +929,27 @@ class CustomMission: MissionGameplay
 			mat[1] = Vector(0, 1, 0) * sgn;
 			mat[2] = Vector(f[0] / hl, 0, f[2] / hl);
 		}
+		else
+		{
+			// "nolc" ground decal: turned up to face the camera, on the wall
+			mat[0] = rr * sgn;
+			mat[1] = toCam * sgn;
+			mat[2] = su;
+		}
 		vector bm = (m_PasMin + m_PasMax) * 0.5;
+		if (k == 1 && m_PasGround)
+		{
+			// its own origin on the ground (decal models sit at their origin; the box is padded)
+			float gx = m_PasMid[0];
+			float gz = m_PasMid[2];
+			mat[3] = Vector(gx, GetGame().SurfaceY(gx, gz), gz);
+			m_PasObject.SetTransform(mat);
+			float groundDot = PasFaceDot(bm, Vector(0, 1, 0), mat[1]);
+			PasLog("Decal mode: " + m_PasSpawns[m_PasIndex] + " side " + side.ToString() + ", on the ground, turn " + groundDot.ToString());
+			vector gc = m_PasObject.ModelToWorld(bm);
+			m_PasTarget = Vector(gc[0], mat[3][1], gc[2]);
+			return;
+		}
 		mat[3] = place - (mat[0] * bm[0] + mat[1] * bm[1] + mat[2] * bm[2]);
 		m_PasObject.SetTransform(mat);
 		vector axis = Vector(0, 1, 0);

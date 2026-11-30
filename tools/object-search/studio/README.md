@@ -115,11 +115,12 @@ just stops; to have it help with the rest afterwards, run `Set_Up_This_PC.bat` a
 
 ## Decals
 
-`Batch_Decals.bat` photographs every decal: upright ones (sign decals, graffiti, painted numbers)
-turned to face the camera on a wall, ground ones (road and runway markings, patches, damage) lying
-flat on a concrete slab, looked down on at `PAS_GROUND_PITCH` (50 degrees). Decals with "nolc" (no land
-contact) in the name are included: they go on any surface. Decals that aren't walls themselves are put in the middle of a plain concrete
-wall (the long 8 m one, scaled to fit), because see-through paint barely shows against the sky.
+`Batch_Decals.bat` photographs every decal. Upright ones (sign decals, graffiti, painted numbers)
+are turned to face the camera on a plain concrete wall. Ground decals (road and runway markings,
+patches, manholes) only draw on real terrain, so they're laid on the studio map's ground and looked
+down on at `PAS_GROUND_PITCH`; ground decals with "nolc" (no land contact) in the name draw on any
+surface, so they go on the wall like the upright ones. Decals that aren't walls themselves go in
+the middle of the long 8 m wall, scaled to fit.
 The studio takes three shots of each: the wall alone, side 1 and side 2. The capture tool compares
 them with the bare wall and keeps side 1, or side 2 if only that one shows. Graffiti that is part
 of a wall model is cut down so the paint sits in the middle.
