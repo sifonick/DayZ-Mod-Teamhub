@@ -136,7 +136,7 @@ def hide_sky_bottom(img):
     return Image.fromarray(a)
 
 
-def trim_to_object(img, size, pad=1.15):
+def trim_to_object(img, size, pad=1.15, sensitive=False):
     """Square crop around the object: compare each row to the floor/sky at its left and right
     edges, find where the object is, and crop around it.
 
@@ -149,13 +149,15 @@ def trim_to_object(img, size, pad=1.15):
     from PIL import ImageFilter
     w, h = img.size
     k = 4
-    small = img.resize((w // k, h // k), Image.BOX).filter(ImageFilter.GaussianBlur(1.5))
+    # sensitive: a second look for sparse objects (a thin layer of grass, wires) that the
+    # normal blurred check misses; used only when the normal check finds nothing
+    small = img.resize((w // k, h // k), Image.BOX).filter(ImageFilter.GaussianBlur(0.6 if sensitive else 1.5))
     a = np.asarray(small, dtype=np.float32)
     sh, sw, _ = a.shape
     edge = max(3, sw // 20)
     bg = np.median(np.concatenate([a[:, :edge], a[:, -edge:]], axis=1), axis=1)   # one colour per row
     diff = np.sqrt(((a - bg[:, None, :]) ** 2).sum(axis=2))
-    mask = diff > 28
+    mask = diff > (16 if sensitive else 28)
     mask[: int(sh * 0.03)] = False          # ignore the very top and bottom (any leftover HUD)
     mask[int(sh * 0.91):] = False
     need_r = max(2, int(sw * 0.004))
@@ -308,6 +310,7 @@ def _capture(args):
             if not entry or entry["spawn"].lower() != msg["spawn"].lower():
                 sys.exit("The game and capture plan disagree on the object. Restart the studio.")
             recovery = {"recovery": True} if entry.get("recovery") else {}
+            recovery["sens"] = 2                  # blank results now come after the sensitive look too
             if entry.get("decal"):
                 recovery["decal"] = True          # taken in decal mode (turned to face the camera)
             if msg["status"] != "ok":
@@ -330,6 +333,8 @@ def _capture(args):
             frame = wait_stable(box, args.min_wait, args.max_wait)
             frame = hide_sky_bottom(frame)
             img = square_crop(frame, args.size) if args.no_trim else trim_to_object(frame, args.size)
+            if img is None and not args.no_trim:
+                img = trim_to_object(frame, args.size, sensitive=True)
             if img is not None and clean_sky_dome:
                 # flat objects: paint out the dark arc of the sky's bottom and re-centre; if the
                 # arc was all there was, the object didn't show up

@@ -47,7 +47,9 @@ def build_entries(cat):
         if it["category"] != cat:
             continue
         where = " ".join(str(it.get(k) or "") for k in ("class", "model", "img", "name")).lower()
-        if "proxy" in where:
+        # proxies are pieces of other models, not objects of their own - unless Patch Atlas made
+        # them placeable (a PA_ class), like the grass layers on the military hill bunkers
+        if "proxy" in where and not (it.get("class") or "").startswith("PA_"):
             continue
         if it.get("class") and not (it["class"].startswith("PA_") and it.get("model")):
             spawn = it["class"]

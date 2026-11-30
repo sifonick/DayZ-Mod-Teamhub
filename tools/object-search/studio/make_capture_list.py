@@ -62,8 +62,12 @@ def capture_history():
                     continue
                 if record.get("file") or record.get("empty"):
                     failures.pop(key, None)
-                if record.get("empty"):
+                # a blank result counts once it was taken with the more sensitive check
+                # (capture.py marks those "sens": 2); older blank results get one more try
+                if record.get("empty") and (record.get("sens", 0) >= 2 or record.get("decal")):
                     empty.add(key)
+                elif record.get("empty"):
+                    pass
                 else:
                     empty.discard(key)
     return empty, failures
@@ -88,10 +92,34 @@ def recovered_spawns():
     return tried
 
 
+_EXTRA_DECALS = None
+
+
+def extra_decals():
+    """Anything listed in studio/use_decal_mode.txt (class name, model file name or picture
+    name, one per line; text after # is ignored) is photographed in decal mode too."""
+    global _EXTRA_DECALS
+    if _EXTRA_DECALS is None:
+        _EXTRA_DECALS = set()
+        path = os.path.join(HERE, "use_decal_mode.txt")
+        if os.path.exists(path):
+            for line in open(path, encoding="utf-8"):
+                line = line.split("#")[0].strip().lower()
+                if line:
+                    _EXTRA_DECALS.add(re.sub(r"\.(p3d|jpg|webp|png)$", "", line.replace("\\", "/").rsplit("/", 1)[-1]))
+    return _EXTRA_DECALS
+
+
 def is_decal(it):
-    """Road markings, damage, stains, graffiti and the like: flat pieces seen from one side."""
+    """Road markings, damage, stains, graffiti and the like (flat pieces seen from one side),
+    plus anything listed in use_decal_mode.txt."""
     where = " ".join(str(it.get(k) or "") for k in ("class", "model", "name")).lower()
-    return "decal" in where or "graffiti" in where
+    if "decal" in where or "graffiti" in where:
+        return True
+    names = {(it.get("class") or "").lower(), it["name"].lower(),
+             re.sub(r"\.p3d$", "", (it.get("model") or "").lower().rsplit("/", 1)[-1]),
+             os.path.splitext(it["img"].lower().rsplit("/", 1)[-1])[0]}
+    return bool(names & extra_decals())
 
 
 def decals_taken():
@@ -145,7 +173,9 @@ def main():
         elif it["category"] not in cats:
             continue
         where = " ".join(str(it.get(k) or "") for k in ("class", "model", "img", "name")).lower()
-        if "proxy" in where:
+        # proxies are pieces of other models, not objects of their own - unless Patch Atlas made
+        # them placeable (a PA_ class), like the grass layers on the military hill bunkers
+        if "proxy" in where and not (it.get("class") or "").startswith("PA_"):
             skipped_proxy += 1  # proxies are pieces of other models, not objects of their own
             continue
         if it.get("class") and not (it["class"].startswith("PA_") and it.get("model")):
