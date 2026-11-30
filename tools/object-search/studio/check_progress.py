@@ -16,6 +16,7 @@ import os
 import re
 
 from make_capture_list import capture_history
+from pc_share import describe, is_mine, read_share
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEARCH = os.path.dirname(HERE)
@@ -80,6 +81,8 @@ def main():
 
     failed_only = blocked - empty - crashed
     totals = {"total": 0, "done": 0, "blank": 0, "failed": 0, "crashed": 0, "left": 0}
+    share = read_share()
+    mine_left = 0
     remaining = []
     print(f"{'Category':<14}{'Total':>8}{'Done':>8}{'Blank':>8}{'Failed':>8}{'Crashed':>9}{'Left':>8}")
     for cat in cats:
@@ -93,6 +96,9 @@ def main():
         failed = sum(1 for e in entries if not os.path.exists(e["file"])
                      and e["spawn"].lower() in failed_only)
         left = total - done - blank - crash - failed
+        mine_left += sum(1 for e in entries if is_mine(e["spawn"], share) and not os.path.exists(e["file"])
+                         and e["spawn"].lower() not in empty and e["spawn"].lower() not in crashed
+                         and e["spawn"].lower() not in failed_only)
         totals["failed"] += failed
         print(f"{cat:<14}{total:>8}{done:>8}{blank:>8}{failed:>8}{crash:>9}{left:>8}")
         totals["total"] += total
@@ -107,6 +113,8 @@ def main():
                     remaining.append(e["spawn"])
 
     print(f"{'TOTAL':<14}{totals['total']:>8}{totals['done']:>8}{totals['blank']:>8}{totals['failed']:>8}{totals['crashed']:>9}{totals['left']:>8}")
+    if share[1] > 1:
+        print(f"\n{describe(share)[:1].upper() + describe(share)[1:]}: {mine_left} of the {totals['left']} left are this PC's.")
     print("\n(Blank = photographed before but the picture came back empty; Crashed = skipped because")
     print(" it crashed the game last time; Left = what the next batch run would still try.)")
     if args.list_remaining:

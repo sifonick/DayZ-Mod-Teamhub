@@ -41,7 +41,11 @@ def photo_name(studio_path):
 
 
 def stale(dst, src, redo):
-    return redo or not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src)
+    # Only pictures without a cut-out yet. Not "older than the studio picture": a git pull
+    # gives every file a new date, and redoing another PC's cut-outs here would only clash
+    # with its uploads. A retake (capture.py) or a cleaned picture (fix_sky_dome.py) deletes
+    # the old cut-out instead, so it's remade.
+    return redo or not os.path.exists(dst)
 
 
 def cutout(img, bg_tol=14, black_max=18, pad=0.06):

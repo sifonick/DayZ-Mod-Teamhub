@@ -98,3 +98,17 @@ Workshop description:
 > The mission can also photograph a list of objects automatically. See README.txt in the mod folder.
 >
 > This mod is not affiliated or authorized by Bohemia Interactive a.s. Bohemia Interactive, ARMA, DAYZ and all associated logos and designs are trademarks or registered trademarks of Bohemia Interactive a.s.
+
+## Two (or more) PCs
+
+Batches can run on several PCs at the same time without photographing anything twice:
+
+1. On each PC, once: double-click `tools/object-search/studio/Set_Up_This_PC.bat`, enter how many PCs
+   there are, then this PC's number (1 on one PC, 2 on the other).
+2. Run any `Batch_*.bat` as usual on both. Each PC only photographs its own half of the objects
+   (decided from the object names, so the PCs need no contact with each other).
+3. Uploads are safe at the same time too: each PC uploads its pictures, gets the other PC's, and
+   rebuilds the catalogue from both before uploading it.
+
+`Check_Progress.bat` shows how many of the objects left are this PC's. A PC that finishes its half
+just stops; to have it help with the rest afterwards, run `Set_Up_This_PC.bat` again and enter 1 PC.

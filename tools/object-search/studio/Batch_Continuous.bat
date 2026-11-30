@@ -34,7 +34,8 @@ echo No new pictures were saved. Continuous capture has stopped.
 goto end
 :done
 echo.
-echo No eligible buildings, rocks or vehicles remain. Finished after %BATCH% batches.
+echo No eligible buildings, rocks or vehicles remain for this PC. Finished after %BATCH% batches.
+echo (With two PCs set up, the other PC may still be working on its half.)
 goto end
 :stopped
 del "%HERE%STOP.txt"

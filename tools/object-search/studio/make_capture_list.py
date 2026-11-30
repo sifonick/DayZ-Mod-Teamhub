@@ -17,6 +17,8 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from pc_share import describe, is_mine, read_share  # noqa: E402
 SEARCH = os.path.dirname(HERE)
 OUT_DIR = "assets/model-images-studio"
 DEFAULT_CATS = "Structures,Plants,Rocks,Vehicles"
@@ -169,6 +171,13 @@ def main():
                 print(f"Skipped {before - len(entries)} objects after two failed spawn attempts.")
         # Give fresh objects a turn before retrying failures.
         entries.sort(key=lambda e: failures.get(e["spawn"].lower(), 0))
+    # more than one PC? keep only this PC's share, so no object is photographed twice
+    share = read_share()
+    if share[1] > 1:
+        before = len(entries)
+        entries = [e for e in entries if is_mine(e["spawn"], share)]
+        print(f"{describe(share)[:1].upper() + describe(share)[1:]}: {len(entries)} of the {before} objects left are this PC's; "
+              f"the other PC{'s' if share[1] > 2 else ''} do the rest.")
     # objects that crashed the game before (the studio notes them in pa_studio_crashed.txt)
     crashed_path = os.path.join(args.profile, "pa_studio_crashed.txt")
     if os.path.exists(crashed_path):

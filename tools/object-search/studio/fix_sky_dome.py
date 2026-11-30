@@ -50,6 +50,10 @@ def main():
             fixed.append(path)
             if args.apply:
                 out.save(path, "JPEG", **keep)
+                for folder in ("assets/model-images-cutout", "assets/model-images-photo"):
+                    old = os.path.join(folder, os.path.splitext(os.path.relpath(path, SRC))[0] + ".webp")
+                    if os.path.exists(old):
+                        os.remove(old)       # cutout.py remakes it from the cleaned picture
         elif status == "empty":
             empty.append(path)
         if i % 500 == 0:

@@ -59,6 +59,56 @@ def start_studio(studio):
     print("DayZ did not start within a minute. Is Steam running? Try Start_PA_Studio.bat by hand to see why.")
 
 
+# Made from everything else on every run, so never merged: always rebuilt after getting the
+# other PCs' work, then uploaded.
+GENERATED = ["tools/object-search/catalogue.json", "tools/object-search/map_images.json"]
+UPLOAD = ["assets/model-images-studio", "assets/model-images-cutout", "assets/model-images-photo",
+          "assets/model-images-pa", "tools/object-search"]
+
+
+def git(*args):
+    return subprocess.run(["git", *args]).returncode
+
+
+def upload(message):
+    """Upload this PC's new pictures, safely alongside other PCs doing the same.
+
+    1. commit this PC's pictures and capture log (not the catalogue);
+    2. get the other PCs' uploads (their capture-log lines are kept alongside ours, see
+       .gitattributes), throwing away our own copy of the catalogue first;
+    3. rebuild the catalogue from everyone's pictures, commit it and upload;
+    4. if another PC uploaded in the meantime, take the catalogue commit back and go round again.
+    """
+    step("Uploading to GitHub")
+    git("add", "-A", "--", *[p for p in UPLOAD if os.path.exists(p)])
+    git("reset", "-q", "--", *GENERATED)
+    if git("diff", "--cached", "--quiet"):
+        git("commit", "-q", "-m", message)
+    for attempt in range(1, 6):
+        git("checkout", "-q", "HEAD", "--", *GENERATED)          # rebuilt below
+        if git("pull", "--rebase", "--autostash", "-q"):
+            git("rebase", "--abort")
+            print("Could not merge with GitHub. Your pictures are kept here; send Claude a screenshot.")
+            return False
+        if subprocess.run([PY, os.path.join(SEARCH, "build_catalogue.py")], capture_output=True).returncode:
+            print("build_catalogue.py stopped with an error.")
+            return False
+        git("add", "--", *GENERATED)
+        made = bool(git("diff", "--cached", "--quiet"))
+        if made:
+            git("commit", "-q", "-m", "Object Finder: catalogue update")
+        if git("push", "-q") == 0:
+            print("Uploaded.")
+            return True
+        print(f"Another PC uploaded at the same time; trying again ({attempt}/5)...")
+        if made:
+            git("reset", "-q", "--soft", "HEAD~1")              # drop our catalogue commit
+            git("reset", "-q", "--", *GENERATED)
+        time.sleep(5 + 10 * attempt)
+    print("Could not upload after 5 tries. Your pictures are kept here; the next batch uploads them.")
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("count", type=int, nargs="?", default=0, help="how many objects to photograph (each gets two pictures)")
@@ -67,11 +117,14 @@ def main():
     ap.add_argument("--only", default=None, help="categories, e.g. Structures,Vehicles")
     ap.add_argument("--restarts", type=int, default=5, help="how often to restart the studio after a crash")
     ap.add_argument("--push", action="store_true", help="commit and push the new cut-outs and catalogue to GitHub")
+    ap.add_argument("--upload-only", action="store_true", help="just upload what's here (no game, no rebuilding pictures)")
     ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
     ap.add_argument("--missing-set", choices=("buildings", "loot"))
     args = ap.parse_args()
     if not os.path.isdir("assets") or not os.path.isdir(os.path.join("tools", "object-search")):
         sys.exit("Run this from the repo root (the folder with assets/ and tools/).")
+    if args.upload_only:
+        sys.exit(0 if upload("Object Finder: page, search data and studio pictures") else 12)
 
     list_args = ["--limit", str(args.count)] + (["--only", args.only] if args.only else [])
     if args.missing_set:
@@ -133,18 +186,8 @@ def main():
     if r.returncode:
         sys.exit("build_catalogue.py stopped with an error.")
 
-    if args.push:
-        step("Uploading to GitHub")
-        paths = ["assets/model-images-studio", "assets/model-images-cutout", "assets/model-images-photo", "assets/model-images-pa",
-                 "tools/object-search"]  # the whole finder: page, catalogue, map file, studio captures
-        subprocess.run(["git", "add", "-A", "--", *[p for p in paths if os.path.exists(p)]])
-        if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode:
-            subprocess.run(["git", "commit", "-m", f"Object Finder: studio pictures, batch of {args.count}"])
-        else:
-            print("No new changes to commit.")
-        # push even when nothing new was committed, so earlier commits that never got uploaded go too
-        subprocess.run(["git", "pull", "--rebase", "--autostash"])
-        subprocess.run(["git", "push"])
+    if args.push and not upload(f"Object Finder: studio pictures, batch of {args.count}"):
+        sys.exit(12)
     print("\nDone. Refresh the Object Finder to see the new pictures.")
     if nothing_left:
         sys.exit(10)  # tells Batch_Continuous.bat that everything has been photographed

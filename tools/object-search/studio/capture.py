@@ -226,6 +226,16 @@ def dayz_in_front(hwnd):
     return False
 
 
+def drop_derived(studio_file):
+    """A new picture replaces an old one: delete the old cut-out and Finder copy so cutout.py
+    makes them again from the new picture."""
+    rel = studio_file.replace("\\", "/").split("assets/model-images-studio/", 1)[-1]
+    for folder in ("assets/model-images-cutout", "assets/model-images-photo"):
+        old = os.path.join(folder, os.path.splitext(rel)[0] + ".webp")
+        if os.path.exists(old):
+            os.remove(old)
+
+
 def say_done(profile, seq):
     tmp = os.path.join(profile, "pa_studio_done.tmp")
     with open(tmp, "w") as fh:
@@ -351,6 +361,7 @@ def _capture(args):
             out_file = view_file(entry["file"], msg["view"])
             os.makedirs(os.path.dirname(out_file), exist_ok=True)
             img.save(out_file, "JPEG", quality=92)
+            drop_derived(out_file)
             log.write(json.dumps({**recovery, "spawn": entry["spawn"], "file": out_file, "view": msg["view"], "imgs": entry["imgs"]}) + "\n")
             log.flush()
             say_done(args.profile, msg["seq"])

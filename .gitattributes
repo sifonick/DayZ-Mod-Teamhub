@@ -1,0 +1,3 @@
+# Two PCs both add lines to the studio capture log at the same time: when they meet, keep
+# both sides' lines instead of stopping with a conflict.
+tools/object-search/studio/studio_captures.jsonl merge=union
