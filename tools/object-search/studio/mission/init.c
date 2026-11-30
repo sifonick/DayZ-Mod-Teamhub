@@ -610,10 +610,17 @@ class CustomMission: MissionGameplay
 		float sgn = side;
 		vector n = toCam * sgn;
 		vector across = Vector(Math.Cos(yaw), 0, -Math.Sin(yaw));   // level, square to the view
+		// (indexes worked out first: DayZ's script parser can't take a sum inside [] here)
+		int k1 = k + 1;
+		if (k1 > 2)
+			k1 = k1 - 3;
+		int k2 = k + 2;
+		if (k2 > 2)
+			k2 = k2 - 3;
 		vector mat[4];
 		mat[k] = n;
-		mat[(k + 1) % 3] = across;
-		mat[(k + 2) % 3] = PasCross(n, across);
+		mat[k1] = across;
+		mat[k2] = PasCross(n, across);
 		vector bm = (m_PasMin + m_PasMax) * 0.5;
 		mat[3] = m_PasMid - (mat[0] * bm[0] + mat[1] * bm[1] + mat[2] * bm[2]);
 		m_PasObject.SetTransform(mat);
