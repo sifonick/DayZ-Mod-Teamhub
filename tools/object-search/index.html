@@ -32,14 +32,22 @@ h1{font-size:clamp(32px,4.4vw,48px)}
 .status{font-size:14px;display:flex;align-items:center;gap:8px;opacity:.92}
 .dot{width:10px;height:10px;border-radius:50%;background:#c9a227;flex:none}
 .dot.ok{background:#8dbb6a}.dot.off{background:#9a9a8a}
-.searchrow{display:flex;gap:8px;margin-top:18px}
-.searchrow input{flex:1;height:56px;border-radius:10px;border:0;padding:0 18px;font-size:18px;background:#faf8f2;color:#1c2016}
-.searchrow button{height:56px;padding:0 24px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+/* the search sits in the sticky filter bar, filling the space before the count */
+.searchrow{display:flex;gap:8px;flex:1 1 320px;min-width:min(320px,100%);margin:0}
+.searchrow input{flex:1;min-width:0;height:44px;border-radius:8px;border:1px solid var(--line);padding:0 14px;font-size:16px;background:#faf8f2;color:#1c2016}
+.searchrow button{height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+.facetsbtn{display:none}
+/* on a wide screen the menus speak for themselves ("All maps", "Any size"), so their labels are
+   only for screen readers there; that leaves room for the search on the same row */
+@media(min-width:601px){.fl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .searchrow{flex-basis:200px;min-width:180px}}
+.examples{margin-top:16px}
 .examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:14px}
 .examples span{opacity:.8;padding:6px 0;flex:none}
 .chip{border:1px solid rgba(241,238,228,.35);background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
 .chip:hover{background:rgba(241,238,228,.12)}
-.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:6;background:var(--bg);box-shadow:0 6px 14px -10px rgba(0,0,0,.6)}
 .filters label{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .filters select{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
@@ -50,7 +58,8 @@ h1{font-size:clamp(32px,4.4vw,48px)}
 .card .desc{font-size:13px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .why{font-size:13px;color:var(--muted);margin:0}
 .reset{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px}
-.count{margin-inline-start:auto;font-size:14px;color:var(--muted)}
+.count{font-size:14px;color:var(--muted);white-space:nowrap}
+.resbar{display:flex;align-items:center;gap:10px;flex:none;margin-inline-start:auto}
 .density{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
 .density button{width:40px;height:36px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
 .density button+button{border-left:1px solid var(--line)}
@@ -129,7 +138,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .foot p{margin:0 auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
-@media(max-width:600px){.band{padding:16px max(4vw,14px) 14px}.top{gap:6px 16px}h1{font-size:28px}.facets{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}.facets label{display:grid;gap:2px;font-size:13px}.facets select,.reset{width:100%}.cats{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.cat{flex:none}.examples{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.chip{flex:none}.searchrow{flex-wrap:wrap;margin-top:14px}.searchrow input,.searchrow button{height:50px;width:100%}.searchrow button{padding:0 16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.count{flex:1;margin:0}dl{grid-template-columns:6em 1fr}}
+@media(max-width:600px){.band{padding:16px max(4vw,14px) 14px}.top{gap:6px 16px}h1{font-size:28px}.facets{grid-template-columns:1fr 1fr;width:100%;gap:8px}.facets label{display:grid;gap:2px;font-size:13px}.facets select,.reset{width:100%}.cats{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.cat{flex:none}.examples{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.chip{flex:none}.filters{padding:10px max(4vw,14px);gap:8px}.searchrow{flex-basis:100%;order:-1}.searchrow button{padding:0 14px}.facetsbtn{display:block;min-height:36px;font-size:14px;width:auto!important;padding:0 14px;order:1}.resbar{order:1;flex:1}.count{flex:1}.facets{order:2}.facets{display:none!important}.filters.open .facets{display:grid!important}.facetsbtn[data-n]:not([data-n="0"])::after{content:" (" attr(data-n) ")"}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.count{flex:1;margin:0}dl{grid-template-columns:6em 1fr}}
 @media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr))}.cat{font-size:14px;padding:0 10px}}
 </style>
 </head>
@@ -140,34 +149,35 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
       <h1>Object Finder</h1>
       <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Loading the object list…</span></div>
     </div>
-    <form class="searchrow" id="form" role="search">
-      <input id="q" type="search" placeholder="Describe it: metal object, wooden shed, snowy pine…" aria-label="Search objects" autocomplete="off">
-      <button type="submit">Search</button>
-    </form>
     <div class="examples" id="examples"><span>Try:</span></div>
   </div>
 </header>
 <div class="filters">
   <div class="cats" id="cats" aria-label="Category"></div>
   <div class="cats subcats" id="subcats" aria-label="Sub-category" hidden></div>
-  <div class="facets">
-    <label>Map <select id="map">
+  <div class="facets" id="facets">
+    <label><span class="fl">Map</span> <select id="map">
       <option value="">All maps</option><option>Chernarus</option><option>Livonia</option><option>Sakhal</option><option>Nasdara</option>
     </select></label>
-    <label>Made of <select id="material"><option value="">Any material</option></select></label>
-    <label>Size <select id="size">
+    <label><span class="fl">Made of</span> <select id="material"><option value="">Any material</option></select></label>
+    <label><span class="fl">Size</span> <select id="size">
       <option value="">Any size</option><option value="tiny">Tiny (under 1 m)</option><option value="small">Small (1–3 m)</option>
       <option value="medium">Medium (3–10 m)</option><option value="large">Large (10–30 m)</option><option value="huge">Huge (30 m+)</option>
     </select></label>
-    <label>Condition <select id="condition"><option value="">Any condition</option></select></label>
+    <label><span class="fl">Condition</span> <select id="condition"><option value="">Any condition</option></select></label>
     <button class="reset" id="reset" type="button">Clear filters</button>
     <button class="reset" id="manage" type="button" hidden title="Owner only">What's shown…</button>
   </div>
-  <span class="count" id="count"></span>
+  <form class="searchrow" id="form" role="search">
+    <input id="q" type="search" placeholder="Describe it: metal object, wooden shed, snowy pine…" aria-label="Search objects" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <button class="reset facetsbtn" id="facetsBtn" type="button" aria-expanded="false" aria-controls="facets">Filters</button>
+  <div class="resbar"><span class="count" id="count"></span>
   <div class="density" role="group" aria-label="Picture size">
     <button type="button" data-dense="0" aria-pressed="true" title="Big pictures" aria-label="Big pictures"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button>
     <button type="button" data-dense="1" aria-pressed="false" title="Small pictures: more on screen" aria-label="Small pictures"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="4.5" height="4.5" rx="1"/><rect x="7.75" y="1.5" width="4.5" height="4.5" rx="1"/><rect x="14" y="1.5" width="4.5" height="4.5" rx="1"/><rect x="1.5" y="7.75" width="4.5" height="4.5" rx="1"/><rect x="7.75" y="7.75" width="4.5" height="4.5" rx="1"/><rect x="14" y="7.75" width="4.5" height="4.5" rx="1"/><rect x="1.5" y="14" width="4.5" height="4.5" rx="1"/><rect x="7.75" y="14" width="4.5" height="4.5" rx="1"/><rect x="14" y="14" width="4.5" height="4.5" rx="1"/></svg></button>
-  </div>
+  </div></div>
 </div>
 <main>
   <div class="notice" id="notice"></div>
@@ -450,6 +460,9 @@ async function run(){
   $('empty').hidden = ranked.length > 0;
   $('empty').textContent = q ? 'Nothing matched. Try fewer or different words, or clear the filters.' : 'No objects match these filters.';
   more();
+  // scrolled down the old results? bring the new ones up to just under the sticky bar
+  const top = $('grid').getBoundingClientRect().top, bar = document.querySelector('.filters').offsetHeight;
+  if (top < bar) window.scrollBy({top: top - bar - 12});
 }
 function chips(it){
   const out = [`<span class="tag">${esc(it.category)}</span>`];
@@ -852,15 +865,22 @@ $('subcats').addEventListener('click', e => {
 $('examples').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (b){ $('q').value = b.dataset.ex; similarTo = null; loadModels(); run(); } });
 $('form').addEventListener('submit', e => { e.preventDefault(); similarTo = null; run(); });
 $('q').addEventListener('input', () => { clearTimeout(run.t); run.t = setTimeout(() => { similarTo = null; run(); }, ai.text.state === 'ready' || ai.image.state === 'ready' ? 350 : 200); });
-for (const id of ['map', 'material', 'size', 'condition']) $(id).addEventListener('change', run);
+for (const id of ['map', 'material', 'size', 'condition']) $(id).addEventListener('change', () => { countFacets(); run(); });
 $('reset').addEventListener('click', () => {
   for (const id of ['map', 'material', 'size', 'condition']) $(id).value = '';
+  countFacets();
   cat = 'All'; sub = ''; for (const x of $('cats').children) x.setAttribute('aria-pressed', x.dataset.cat === 'All');
   drawSubcats();
   similarTo = null;
   run();
 });
 $('more').addEventListener('click', more);
+// Phones: the four filter menus fold away behind a "Filters" button, which shows how many are set.
+$('facetsBtn').addEventListener('click', () => {
+  const open = $('facetsBtn').closest('.filters').classList.toggle('open');
+  $('facetsBtn').setAttribute('aria-expanded', String(open));
+});
+function countFacets(){ $('facetsBtn').dataset.n = ['map', 'material', 'size', 'condition'].filter(id => $(id).value).length; }
 // Picture size: small fits three a row on a phone. Phones start on small; the choice is remembered.
 const DKEY = 'pa-of-dense-v1';
 function setDense(on, save){
