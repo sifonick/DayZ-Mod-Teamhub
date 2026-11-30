@@ -690,10 +690,11 @@ class CustomMission: MissionGameplay
 		m_PasWall = null;
 		float needW = w * PAS_WALL_MARGIN + 0.2;
 		float needH = h * PAS_WALL_MARGIN + 0.2;
-		// true sizes of three flat walls (width, height), from the catalogue
-		TStringArray models = {"DZ\\structures_bliss\\walls\\wall_indcnc4_4.p3d", "DZ\\structures_bliss\\walls\\wall_indcnc4_8.p3d", "DZ\\structures\\walls\\wall_indcnc2_3.p3d"};
-		TFloatArray widths = {4.06, 8.04, 3.0};
-		TFloatArray heights = {3.0, 3.0, 4.0};
+		// true sizes of two plain flat walls (width, height), from the catalogue
+		// (wall_indcnc2_3 is a patterned panel on legs: not used)
+		TStringArray models = {"DZ\\structures_bliss\\walls\\wall_indcnc4_4.p3d", "DZ\\structures_bliss\\walls\\wall_indcnc4_8.p3d"};
+		TFloatArray widths = {4.06, 8.04};
+		TFloatArray heights = {3.0, 3.0};
 		int best = 0;
 		float bestScale = 1;
 		float bestWaste = 1000000;
