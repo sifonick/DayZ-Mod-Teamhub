@@ -201,21 +201,13 @@ def main():
         empty, failures = capture_history()
         entries = [e for e in entries if e["spawn"].lower() not in decal_done
                    and failures.get(e["spawn"].lower(), 0) < 2]
-        listed = decal_rules.file_decals() | decal_rules.owner_decals()
-        keep = []
         for e in entries:
             e["decal"] = True
             size = e.get("size")
             if size and len(size) == 3:
-                e["axis"] = min(range(3), key=lambda i: size[i])   # the thin side is the face
-            # flat ground decals (face pointing up) only draw lying flat: they keep the normal
-            # pictures, unless use_decal_mode.txt or the Object Finder's "Mark as decal" asks for them
-            names = {e["spawn"].lower(), re.sub(r"\.p3d$", "", e["spawn"].lower().replace("\\", "/").rsplit("/", 1)[-1]),
-                     os.path.splitext(os.path.basename(e["file"]))[0]}
-            if e.get("axis") == 1 and not (names & listed):
-                continue
-            keep.append(e)
-        entries = keep
+                # the thin side is the face; ground decals (thin upwards) are photographed lying
+                # flat on a slab, upright ones on a wall
+                e["axis"] = min(range(3), key=lambda i: size[i])
         if args.test:
             # a trial run: pictures go to a test folder (ignored by everything else) and a
             # separate log, so nothing on the website changes
