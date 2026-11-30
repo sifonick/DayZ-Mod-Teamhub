@@ -15,6 +15,14 @@ staticobj_bridge_highway2_left
 tire_repair_kit
 kicthen_desk_a_cupboards
 hippack_g
+eyemask_yellow
+eyemask_valentines
+eyemask_red
+eyemask_newyears
+eyemask_dead
+eyemask_christmas
+eyemask_blue
+eyemask_black
 tk_80a
 tk_80b
 tk_81a
