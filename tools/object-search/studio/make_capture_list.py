@@ -138,6 +138,7 @@ def main():
                     help="decals only, each turned to face the camera (retakes the edge-on ones)")
     ap.add_argument("--test", action="store_true",
                     help="with --decals: a few decals into assets/model-images-studio/_decal_test, logged separately")
+    ap.add_argument("--one-pc", action="store_true", help="this PC does everything, even with two PCs set up")
     ap.add_argument("--decals-since", type=int, default=-1,
                     help="with --decals: retake every decal, skipping only those done after this byte of the log")
     ap.add_argument("--missing-set", choices=("buildings", "loot"),
@@ -259,7 +260,7 @@ def main():
         entries.sort(key=lambda e: failures.get(e["spawn"].lower(), 0))
     # more than one PC? keep only this PC's share, so no object is photographed twice
     share = read_share()
-    if share[1] > 1 and not args.test:          # a trial tests the same decals on every PC
+    if share[1] > 1 and not args.test and not args.one_pc:   # a trial tests the same decals on every PC
         before = len(entries)
         entries = [e for e in entries if is_mine(e["spawn"], share)]
         print(f"{describe(share)[:1].upper() + describe(share)[1:]}: {len(entries)} of the {before} objects left are this PC's; "
