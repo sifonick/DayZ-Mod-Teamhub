@@ -55,6 +55,7 @@ const bool  PAS_DECAL_WALL   = true;
 const float PAS_WALL_MARGIN  = 1.25;   // wall size compared to the decal
 const float PAS_WALL_GAP     = 0.03;   // metres between the decal's back and the wall
 const float PAS_WALL_MIN_SCALE = 0.5;  // walls shrunk further than this came out dark (school sign at 0.27)
+const float PAS_WALL_MAX_SCALE = 1.0;  // bigger than this on the small 4 m wall: use the long 8 m wall instead
 
 class CustomMission: MissionGameplay
 {
@@ -697,18 +698,15 @@ class CustomMission: MissionGameplay
 		TFloatArray heights = {3.0, 3.0};
 		int best = 0;
 		float bestScale = 1;
-		float bestWaste = 1000000;
+		// the small wall, unless the decal needs it blown up past full size: then the long one
 		for (int i = 0; i < models.Count(); i++)
 		{
 			float sc = Math.Max(needW / widths[i], needH / heights[i]);
 			sc = Math.Max(sc, PAS_WALL_MIN_SCALE);
-			float waste = sc * widths[i] * sc * heights[i] - needW * needH;
-			if (waste < bestWaste)
-			{
-				bestWaste = waste;
-				best = i;
-				bestScale = sc;
-			}
+			best = i;
+			bestScale = sc;
+			if (sc <= PAS_WALL_MAX_SCALE)
+				break;
 		}
 		m_PasWall = GetGame().CreateStaticObjectUsingP3D(models[best], m_PasMid, Vector(0, 0, 0), 1.0, true);
 		if (!m_PasWall)
