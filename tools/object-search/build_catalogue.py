@@ -20,6 +20,86 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalogue.json")
 SKIP_TOP = {"images", "projects", "promos", "worlds"}
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
 
+# Sub-categories, so a big category can be narrowed down (Structures > Houses, Industrial...).
+# (label, [folder prefixes under dz/<group>/]) in the order the Finder shows them; the label
+# with "" catches everything else in that category.
+SUBCATS = {
+    "Structures": [
+        ("Houses", ["residential/houses", "residential/houseblocks", "residential/tenements",
+                    "residential/terraces", "residential/slums", "residential/sheds"]),
+        ("Town buildings", ["residential/medical", "residential/police", "residential/firedep",
+                            "residential/schools", "residential/offices", "residential/stores",
+                            "residential/bus", "residential/platforms", "specific/churches",
+                            "specific/hotel", "specific/fuelstation", "specific/institute",
+                            "specific/cultural", "specific/bazaar", "specific/mosques",
+                            "specific/minarets", "specific/villa", "specific/palace",
+                            "specific/caravanserai"]),
+        ("Industrial", ["industrial"]),
+        ("Military", ["military", "props/military", "specific/airfields", "specific/airport",
+                      "specific/bordercrossing", "specific/prison"]),
+        ("Roads & bridges", ["roads"]),
+        ("Rail", ["rail"]),
+        ("Walls & fences", ["walls"]),
+        ("Signs", ["signs"]),
+        ("Ruins", ["ruins", "proxy_buildingparts"]),
+        ("Props & furniture", ["furniture", "props", "residential/misc"]),
+        ("Underground", ["underground"]),
+        ("Landmarks & other", [""]),
+    ],
+    "Plants": [
+        ("Trees", ["tree"]), ("Bushes", ["bush"]), ("Grass & clutter", ["clutter"]),
+        ("Fallen trees & stumps", []), ("Ivy & creepers", ["building"]), ("Other plants", [""]),
+    ],
+    "Vehicles": [
+        ("Cars & trucks", ["wheeled"]), ("Wrecks", ["wrecks"]), ("Bikes", ["singletrack"]),
+        ("Boats", ["water"]), ("Parts", ["parts"]), ("Other vehicles", [""]),
+    ],
+    "Weapons": [
+        ("Rifles & shotguns", ["firearms", "shotguns", "launchers"]), ("Pistols", ["pistols"]),
+        ("Melee", ["melee"]), ("Bows", ["archery"]), ("Explosives", ["explosives"]),
+        ("Attachments", ["attachments"]), ("Ammo", ["ammunition", "projectiles"]),
+        ("Other weapons", [""]),
+    ],
+    "Gear": [
+        ("Food & drink", ["food", "drinks"]), ("Medical", ["medical"]), ("Tools", ["tools"]),
+        ("Camping", ["camping"]), ("Cooking", ["cooking"]), ("Containers", ["containers"]),
+        ("Farming", ["cultivation"]), ("Crafting", ["crafting"]), ("Consumables", ["consumables"]),
+        ("Other gear", [""]),
+    ],
+    "Characters": [
+        ("Tops", ["tops"]), ("Trousers", ["pants"]), ("Shoes", ["shoes"]), ("Headgear", ["headgear"]),
+        ("Gloves", ["gloves"]), ("Vests", ["vests"]), ("Backpacks", ["backpacks"]),
+        ("Glasses & masks", ["glasses", "masks"]), ("Belts & holsters", ["belts"]), ("Zombies", ["zombies"]),
+        ("Bodies", ["bodies"]), ("Other characters", [""]),
+    ],
+}
+# DayZ names plants by kind: t_ tree, b_ bush, c_ clutter (grass), d_ dead (fallen trunk, stump)
+PLANT_PREFIX = {"t_": "Trees", "b_": "Bushes", "c_": "Grass & clutter", "d_": "Fallen trees & stumps"}
+
+
+def sub_category(it):
+    """Which sub-category an object goes in, from the game folder its model is in."""
+    groups = SUBCATS.get(it["category"])
+    if not groups:
+        return None
+    if it["category"] == "Plants":
+        for pre, label in PLANT_PREFIX.items():
+            if it["name"].lower().startswith(pre):
+                return label
+    path = (it.get("model") or "").lower().replace("\\", "/")
+    parts = path.split("/")
+    if len(parts) > 2 and parts[0] == "dz":
+        rest = "/".join(parts[2:])                     # e.g. residential/houses/house_1w01.p3d
+    else:                                              # no model: use the picture's folders
+        rest = "/".join(it["img"].lower().split("/")[3:])
+    best, blen = None, -1
+    for label, prefixes in groups:
+        for p in prefixes:
+            if (p == "" or rest == p or rest.startswith(p + "/")) and len(p) > blen:
+                best, blen = label, len(p)
+    return best
+
+
 MAP_IDS = {"chernarusplus": "Chernarus", "enoch": "Livonia", "sakhal": "Sakhal", "nasdara": "Nasdara"}
 TREE_FILES = {"chernarusplus": "chernarus", "enoch": "livonia", "sakhal": "sakhal", "nasdara": "nasdara"}
 # Asset-set suffix on the top folder -> the map it was made for.
@@ -399,10 +479,19 @@ def main():
 
     enrich(items, os.path.dirname(OUT))
     attach_studio(items, os.path.dirname(OUT))
+    used = {}
+    for it in items:
+        sub = sub_category(it)
+        if sub:
+            it["sub"] = sub
+            used.setdefault(it["category"], set()).add(sub)
     out = {
         "version": 2,
         "imageBase": "https://raw.githubusercontent.com/sifonick/DayZ-Mod-Teamhub/main/",
         "count": len(items),
+        # sub-categories in the order to show them, only those that have objects
+        "subcats": {cat: [label for label, _ in groups if label in used.get(cat, ())]
+                    for cat, groups in SUBCATS.items() if cat in used},
         "items": items,
     }
     with open(OUT, "w", encoding="utf-8") as fh:
