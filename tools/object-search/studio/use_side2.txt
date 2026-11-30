@@ -23,6 +23,7 @@ eyemask_dead
 eyemask_christmas
 eyemask_blue
 eyemask_black
+land_wreck_c130j_cargo
 tk_80a
 tk_80b
 tk_81a
