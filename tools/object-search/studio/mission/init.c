@@ -18,7 +18,7 @@
 // ---- settings you can change ----
 const int   PAS_HOUR       = 13;      // time of day for lighting
 const float PAS_OVERCAST   = 0.2;     // 0 = clear sky, 1 = fully overcast (softer shadows, more haze)
-const float PAS_DECAL_OVERCAST = 0.7; // decal mode: decals face the camera head-on and washed out in full sun
+const float PAS_DECAL_OVERCAST = 0.45; // decal mode: softer light so signs facing the camera aren't washed out (0.7 turned the background grey)
 const float PAS_YAW        = 215.0;   // camera angle around the object, degrees (215 = front-left; 35 = back-right)
 const int   PAS_VIEWS      = 2;       // pictures per object, spread evenly around it (2 = front-left and back-right)
 const float PAS_PITCH      = 22.0;    // camera height angle, degrees above the object
