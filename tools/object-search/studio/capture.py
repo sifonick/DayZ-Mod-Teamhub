@@ -204,7 +204,7 @@ def read_ready(path):
     if len(parts) < 4 or not parts[0].isdigit():
         return None
     view = int(parts[5]) if len(parts) > 5 and parts[5].isdigit() else 0
-    kind = parts[6] if len(parts) > 6 else ""     # decal on a wall: wall / side1 / side2 / both
+    kind = parts[6] if len(parts) > 6 else ""     # decal on a wall: wall / side1 / side2
     return {"seq": int(parts[0]), "id": parts[1], "spawn": parts[2], "status": parts[3], "view": view,
             "kind": kind, "key": (int(parts[0]), stamp)}
 
@@ -239,6 +239,45 @@ def is_mirror(side1, side2, bare_wall):
     if where.sum() < 20:
         return True
     return float(np.abs(a - b)[where].mean()) < 14
+
+
+def centre_on_paint(frame):
+    """A wall with graffiti painted off to one side: cut the wall down so the paint is in the
+    middle (the cut-off part is painted over with the sky). Returns the frame unchanged if no
+    paint stands out."""
+    try:
+        import numpy as np
+    except ImportError:
+        return frame
+    a = np.asarray(frame, dtype=np.int16).copy()
+    h, w, _ = a.shape
+    edge = max(3, w // 40)
+    bg = np.median(np.concatenate([a[:, :edge], a[:, -edge:]], axis=1), axis=1)       # sky, per row
+    wall = np.sqrt(((a - bg[:, None, :]) ** 2).sum(axis=2)) > 28
+    rows = np.where(wall.sum(axis=1) > w * 0.2)[0]
+    cols = np.where(wall[rows].sum(axis=0) > len(rows) * 0.5)[0] if len(rows) else []
+    if len(rows) < 10 or len(cols) < 10:
+        return frame
+    top, bottom, left, right = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
+    part = a[top:bottom, left:right]
+    plain = np.median(part, axis=1)                                                    # concrete, per row
+    paint = np.sqrt(((part - plain[:, None, :]) ** 2).sum(axis=2)) > 45
+    pc = np.where(paint.sum(axis=0) > (bottom - top) * 0.03)[0]
+    if len(pc) < 5:
+        return frame
+    p0, p1 = np.percentile(pc, 2), np.percentile(pc, 98)
+    cx = (p0 + p1) / 2 + left
+    half = min(cx - left, right - cx)
+    if half < (p1 - p0) / 2 or abs(cx - (left + right) / 2) < (right - left) * 0.05:
+        return frame                      # already about central, or the paint fills the wall
+    cut = np.zeros(w, dtype=bool)
+    cut[: int(cx - half)] = True
+    cut[int(cx + half) + 1:] = True
+    region = np.zeros((h, w), dtype=bool)
+    region[top:bottom] = cut[None, :]
+    region &= wall
+    a[region] = np.broadcast_to(bg[:, None, :], a.shape)[region]
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 
 
 def view_file(path, view):
@@ -370,32 +409,29 @@ def _capture(args):
                 continue
             frame = wait_stable(box, args.min_wait, args.max_wait)
             frame = hide_sky_bottom(frame)
-            if msg["kind"] in ("wall", "side1", "side2"):
-                # decal on a wall: keep these frames and decide on the last one ("both")
+            if msg["kind"] in ("wall", "side1"):
+                # decal on a wall: keep these frames and decide on the last one ("side2")
                 wall_frames.setdefault(msg["id"], {})[msg["kind"]] = frame
                 say_done(args.profile, msg["seq"])
                 continue
-            if msg["kind"] == "both":
+            if msg["kind"] == "side2":
                 shots = wall_frames.pop(msg["id"], {})
+                shots["side2"] = frame
                 bare = shots.get("wall")
                 s1 = bare is not None and "side1" in shots and decal_shows(shots["side1"], bare)
-                s2 = bare is not None and "side2" in shots and decal_shows(shots["side2"], bare)
+                s2 = bare is not None and decal_shows(frame, bare)
                 if args.test_log:
-                    # trial: keep every version to look at
-                    for name, shot in (("side1", shots.get("side1")), ("side2", shots.get("side2")), ("both", frame)):
-                        if shot is not None:
-                            t = trim_to_object(shot, args.size)
+                    # trial: keep both sides to look at
+                    for name in ("side1", "side2"):
+                        if shots.get(name) is not None:
+                            t = trim_to_object(shots[name], args.size)
                             if t is not None:
                                 root, ext = os.path.splitext(entry["file"])
                                 os.makedirs(os.path.dirname(root), exist_ok=True)
                                 t.save(f"{root}_{name}{ext}", "JPEG", quality=92)
-                if s1 and s2 and is_mirror(shots["side1"], shots["side2"], bare):
-                    s2 = False                    # the back is only the front in reverse
                 print(f"\n  {entry['spawn']}: side 1 {'shows' if s1 else 'blank'}, side 2 {'shows' if s2 else 'blank'}")
-                if s1 and s2:
-                    pass                          # both sides next to each other: this frame
-                elif s1:
-                    frame = shots["side1"]
+                if s1:
+                    frame = shots["side1"]        # side 1 whenever it shows
                 elif s2:
                     frame = shots["side2"]
                 else:
@@ -404,6 +440,8 @@ def _capture(args):
                     say_done(args.profile, msg["seq"])
                     continue
                 msg = {**msg, "view": 0}          # one picture per decal, under its plain name
+            if entry.get("decal") and not msg["kind"] and "wall" in entry["spawn"].lower():
+                frame = centre_on_paint(frame)    # graffiti wall: paint in the middle
             img = square_crop(frame, args.size) if args.no_trim else trim_to_object(frame, args.size)
             if img is None and not args.no_trim:
                 img = trim_to_object(frame, args.size, sensitive=True)

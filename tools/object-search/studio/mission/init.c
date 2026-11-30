@@ -48,9 +48,8 @@ const int   PAS_LEVELS       = 6;
 // show from one side only, so each one is turned to face the camera, first one face then the
 // other; whichever face is see-through comes back blank and is dropped.
 // Decals that aren't walls themselves are photographed on a plain concrete wall sized to fit
-// (see-through paint only shows up on a surface). Four pictures each: the wall alone, side 1,
-// side 2, and both sides next to each other on a double-width wall; capture.py compares them
-// with the bare wall and keeps the right one (both sides only if both actually show).
+// (see-through paint only shows up on a surface). Three pictures each: the wall alone, side 1 and
+// side 2; capture.py compares them with the bare wall and keeps side 1, or side 2 if only that shows.
 const bool  PAS_DECAL_WALL   = true;
 const float PAS_WALL_MARGIN  = 1.25;   // wall size compared to the decal
 const float PAS_WALL_GAP     = 0.03;   // metres between the decal's back and the wall
@@ -614,7 +613,7 @@ class CustomMission: MissionGameplay
 	int PasViews()
 	{
 		if (m_PasDecal && m_PasBackdrop)
-			return 4;
+			return 3;
 		return PAS_VIEWS;
 	}
 
@@ -627,9 +626,7 @@ class CustomMission: MissionGameplay
 			return "wall";
 		if (m_PasView == 1)
 			return "side1";
-		if (m_PasView == 2)
-			return "side2";
-		return "both";
+		return "side2";
 	}
 
 	bool PasWantsWall(string spawn)
@@ -772,37 +769,9 @@ class CustomMission: MissionGameplay
 		}
 		m_PasShift = Vector(0, 0, 0);
 		if (view == 1)
-		{
 			PasFaceCamera(1);
-		}
-		else if (view == 2)
-		{
-			PasFaceCamera(-1);
-		}
 		else
-		{
-			// both sides next to each other on a wall twice as wide
-			float gap = Math.Max(0.15, m_PasDecalW * 0.15);
-			vector shift = m_PasCamR * ((m_PasDecalW + gap) * 0.5);
-			vector spare = m_PasMid + Vector(0, 3000, 0);
-			m_PasTwin = PasSpawnModel(m_PasSpawns[m_PasIndex], spare);
-			if (m_PasTwin)
-			{
-				Object first = m_PasObject;
-				m_PasObject = m_PasTwin;
-				m_PasShift = shift;
-				PasFaceCamera(-1);
-				m_PasObject = first;
-				m_PasShift = shift * -1.0;
-				PasFaceCamera(1);
-				m_PasShift = Vector(0, 0, 0);
-				PasPlaceWall(m_PasDecalW * 2 + gap, m_PasDecalH);
-			}
-			else
-			{
-				PasFaceCamera(1);
-			}
-		}
+			PasFaceCamera(-1);
 		PasFrame(PAS_DECAL_YAW);
 	}
 

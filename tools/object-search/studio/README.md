@@ -116,14 +116,14 @@ just stops; to have it help with the rest afterwards, run `Set_Up_This_PC.bat` a
 ## Decals
 
 `Batch_Decals.bat` photographs every upright decal (sign decals, graffiti, painted numbers) turned
-to face the camera. Decals that aren't walls themselves are put on a plain concrete wall sized to
-fit, because see-through paint barely shows against the sky. The studio takes four shots of each:
-the wall alone, side 1, side 2, and both sides next to each other on a double-width wall. The
-capture tool compares them with the bare wall and keeps one picture: both sides if both really
-show (and side 2 isn't just side 1 in reverse), otherwise whichever side shows.
-`Batch_Decals_Test.bat` does 6 of them and keeps every version (`_side1`, `_side2`, `_both`) in
-`assets/model-images-studio/_decal_test` to look at. Set `PAS_DECAL_WALL` to false in
-`mission/init.c` to go back to decals on their own.
+to face the camera. Decals that aren't walls themselves are put in the middle of a plain concrete
+wall (the long 8 m one, scaled to fit), because see-through paint barely shows against the sky.
+The studio takes three shots of each: the wall alone, side 1 and side 2. The capture tool compares
+them with the bare wall and keeps side 1, or side 2 if only that one shows. Graffiti that is part
+of a wall model is cut down so the paint sits in the middle.
+`Batch_Decals_Test.bat` does 6 of them and also keeps `_side1` and `_side2` in
+`assets/model-images-studio/_decal_test` to look at. In `mission/init.c`, `PAS_DECAL_WALL` = false
+goes back to decals on their own, and `PAS_WALL_LONG_ONLY` = false uses the 4 m wall when it fits.
 
 ## The studio's mission script
 
