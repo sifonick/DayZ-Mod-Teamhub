@@ -18,6 +18,7 @@
 // ---- settings you can change ----
 const int   PAS_HOUR       = 13;      // time of day for lighting
 const float PAS_OVERCAST   = 0.2;     // 0 = clear sky, 1 = fully overcast (softer shadows, more haze)
+const float PAS_DECAL_OVERCAST = 0.7; // decal mode: decals face the camera head-on and washed out in full sun
 const float PAS_YAW        = 215.0;   // camera angle around the object, degrees (215 = front-left; 35 = back-right)
 const int   PAS_VIEWS      = 2;       // pictures per object, spread evenly around it (2 = front-left and back-right)
 const float PAS_PITCH      = 22.0;    // camera height angle, degrees above the object
@@ -52,6 +53,7 @@ class CustomMission: MissionGameplay
 	protected ref array<string> m_PasIds;
 	protected ref array<string> m_PasSpawns;
 	protected ref array<string> m_PasAlt;
+	protected ref array<int> m_PasAxis;   // decal mode: which model axis is the face (from the catalogue), -1 = work it out
 	protected ref map<string, string> m_PasModelClasses;
 	protected int m_PasIndex;
 	protected int m_PasSeq;
@@ -76,6 +78,7 @@ class CustomMission: MissionGameplay
 		m_PasIds = new array<string>;
 		m_PasSpawns = new array<string>;
 		m_PasAlt = new array<string>;
+		m_PasAxis = new array<int>;
 		m_PasState = 0;
 	}
 
@@ -124,7 +127,10 @@ class CustomMission: MissionGameplay
 	{
 		Weather weather = GetGame().GetWeather();
 		weather.MissionWeather(true);
-		weather.GetOvercast().Set(PAS_OVERCAST, 0, 0);
+		float overcast = PAS_OVERCAST;
+		if (m_PasDecal)
+			overcast = PAS_DECAL_OVERCAST;
+		weather.GetOvercast().Set(overcast, 0, 0);
 		weather.GetRain().Set(0, 0, 0);
 		weather.GetFog().Set(0, 0, 0);
 		weather.GetSnowfall().Set(0, 0, 0);
@@ -246,6 +252,16 @@ class CustomMission: MissionGameplay
                     alt = sp.Substring(sep + 1, sp.Length() - sep - 1);
                     sp = sp.Substring(0, sep);
                 }
+                // optional 4th field: id|spawn|alt|face axis (decal mode)
+                int faceAxis = -1;
+                int sep2 = alt.IndexOf("|");
+                if (sep2 >= 0)
+                {
+                    string axisText = alt.Substring(sep2 + 1, alt.Length() - sep2 - 1);
+                    alt = alt.Substring(0, sep2);
+                    if (axisText != "")
+                        faceAxis = axisText.ToInt();
+                }
                 string key = sp;
 				key.ToLower();
 				if (crashed.Contains(key))
@@ -256,6 +272,7 @@ class CustomMission: MissionGameplay
 				m_PasIds.Insert(line.Substring(0, bar));
 				m_PasSpawns.Insert(sp);
 				m_PasAlt.Insert(alt);
+				m_PasAxis.Insert(faceAxis);
 			}
 		}
 		CloseFile(fh);
@@ -596,61 +613,76 @@ class CustomMission: MissionGameplay
 	{
 		if (!m_PasObject)
 			return;
-		float s0 = m_PasMax[0] - m_PasMin[0];
-		float s1 = m_PasMax[1] - m_PasMin[1];
-		float s2 = m_PasMax[2] - m_PasMin[2];
-		int k = 1;
-		if (s0 <= s1 && s0 <= s2)
-			k = 0;
-		else if (s2 <= s0 && s2 <= s1)
-			k = 2;
+		// which model axis is the decal's face: from the catalogue (the game's box is padded for
+		// flat decals), else the thinnest side of the box
+		int k = m_PasAxis[m_PasIndex];
+		if (k < 0 || k > 2)
+		{
+			float s0 = m_PasMax[0] - m_PasMin[0];
+			float s1 = m_PasMax[1] - m_PasMin[1];
+			float s2 = m_PasMax[2] - m_PasMin[2];
+			k = 1;
+			if (s0 <= s1 && s0 <= s2)
+				k = 0;
+			else if (s2 <= s0 && s2 <= s1)
+				k = 2;
+		}
+		// the camera's own directions: f forward (camera to object), rr screen right, su screen up
 		float yaw = PAS_YAW * Math.DEG2RAD;
 		float pitch = PAS_PITCH * Math.DEG2RAD;
 		vector toCam = Vector(Math.Sin(yaw) * Math.Cos(pitch), Math.Sin(pitch), Math.Cos(yaw) * Math.Cos(pitch));
+		vector f = toCam * -1.0;
+		float rl = Math.Sqrt(f[2] * f[2] + f[0] * f[0]);
+		vector rr = Vector(f[2] / rl, 0, -f[0] / rl);
+		vector su = PasCross(f, rr);
 		float sgn = side;
-		vector n = toCam * sgn;
-		vector across = Vector(Math.Cos(yaw), 0, -Math.Sin(yaw));   // level, square to the view
-		// (indexes worked out first: DayZ's script parser can't take a sum inside [] here)
-		int k1 = k + 1;
-		if (k1 > 2)
-			k1 = k1 - 3;
-		int k2 = k + 2;
-		if (k2 > 2)
-			k2 = k2 - 3;
+		// Lay the decal's own axes on the camera's (DayZ models are read from their -Z side with
+		// +X to the right and +Y up): signs (face Z) read normally; wall decals (face X) the same
+		// way round; ground decals (face Y) as if looking down from above, +Z up.
+		// Side -1 shows the other face. Every case is a proper turn, never a mirror image.
 		vector mat[4];
-		mat[k] = n;
-		mat[k1] = across;
-		mat[k2] = PasCross(n, across);
+		if (k == 2)
+		{
+			mat[0] = rr * sgn;
+			mat[1] = su;
+			mat[2] = f * sgn;
+		}
+		else if (k == 0)
+		{
+			mat[0] = f * sgn;
+			mat[1] = su;
+			mat[2] = rr * (-sgn);
+		}
+		else
+		{
+			mat[0] = rr * sgn;
+			mat[1] = toCam * sgn;
+			mat[2] = su;
+		}
 		vector bm = (m_PasMin + m_PasMax) * 0.5;
 		mat[3] = m_PasMid - (mat[0] * bm[0] + mat[1] * bm[1] + mat[2] * bm[2]);
 		m_PasObject.SetTransform(mat);
 		vector axis = Vector(0, 1, 0);
+		vector want = mat[1];
 		if (k == 0)
+		{
 			axis = Vector(1, 0, 0);
-		if (k == 2)
-			axis = Vector(0, 0, 1);
-		// Check which way the face really points now (the game's own idea of the turn). If it's
-		// not at the camera, the game reads the turn the other way round: use the reverse turn.
-		float firstDot = PasFaceDot(bm, axis, n);
-		float reverseDot = -2;
-		if (firstDot < 0.9)
-		{
-			vector rev[4];
-			rev[0] = Vector(mat[0][0], mat[1][0], mat[2][0]);
-			rev[1] = Vector(mat[0][1], mat[1][1], mat[2][1]);
-			rev[2] = Vector(mat[0][2], mat[1][2], mat[2][2]);
-			rev[3] = mat[3];
-			m_PasObject.SetTransform(rev);
-			reverseDot = PasFaceDot(bm, axis, n);
+			want = mat[0];
 		}
-		PasLog("Decal mode: " + m_PasSpawns[m_PasIndex] + " side " + side.ToString() + ", face axis " + k.ToString() + " (box " + s0.ToString() + " x " + s1.ToString() + " x " + s2.ToString() + "), turn " + firstDot.ToString() + ", reverse turn " + reverseDot.ToString());
-		if (PasFaceDot(bm, axis, n) < 0.9)
+		if (k == 2)
 		{
-			// still not facing the camera: photograph it the normal way, lying flat
+			axis = Vector(0, 0, 1);
+			want = mat[2];
+		}
+		float faceDot = PasFaceDot(bm, axis, want);
+		PasLog("Decal mode: " + m_PasSpawns[m_PasIndex] + " side " + side.ToString() + ", face axis " + k.ToString() + ", turn " + faceDot.ToString());
+		if (faceDot < 0.9)
+		{
+			// the game didn't take the turn: photograph it the normal way, lying flat
 			PasLog("Decal mode: couldn't turn " + m_PasSpawns[m_PasIndex] + " to face the camera; photographing it flat.");
 			m_PasObject.SetOrientation(Vector(0, 0, 0));
 		}
-		// put its box centre back on m_PasMid, whichever turn it ended up with
+		// put its box centre back on m_PasMid, whichever way it ended up
 		vector c = m_PasObject.ModelToWorld(bm);
 		m_PasObject.SetPosition(m_PasObject.GetPosition() + m_PasMid - c);
 		m_PasTarget = m_PasMid;

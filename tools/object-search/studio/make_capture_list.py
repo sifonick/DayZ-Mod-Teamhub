@@ -194,6 +194,8 @@ def main():
             category = "Vehicles" if "wreck" in where else it["category"]
             plan[key] = {"spawn": spawn, "file": out_name(it.get("class") or spawn, category), "imgs": []}
         plan[key]["imgs"].append(it["img"])
+        if it.get("size") and "size" not in plan[key]:
+            plan[key]["size"] = it["size"]      # true model size: tells decal mode which way the face points
         if spawn.lower().endswith(".p3d") and it.get("class"):
             plan[key].setdefault("fallback", it["class"])
 
@@ -206,6 +208,9 @@ def main():
                    and failures.get(e["spawn"].lower(), 0) < 2]
         for e in entries:
             e["decal"] = True
+            size = e.get("size")
+            if size and len(size) == 3:
+                e["axis"] = min(range(3), key=lambda i: size[i])   # the thin side is the face
         if args.test:
             # a trial run: pictures go to a test folder (ignored by everything else) and a
             # separate log, so nothing on the website changes
@@ -255,7 +260,7 @@ def main():
         entries.sort(key=lambda e: failures.get(e["spawn"].lower(), 0))
     # more than one PC? keep only this PC's share, so no object is photographed twice
     share = read_share()
-    if share[1] > 1:
+    if share[1] > 1 and not args.test:          # a trial tests the same decals on every PC
         before = len(entries)
         entries = [e for e in entries if is_mine(e["spawn"], share)]
         print(f"{describe(share)[:1].upper() + describe(share)[1:]}: {len(entries)} of the {before} objects left are this PC's; "
@@ -280,7 +285,8 @@ def main():
     with open(os.path.join(args.profile, "pa_studio_list.txt"), "w", encoding="utf-8", newline="\r\n") as fh:
         for e in entries:
             alt = "|" + e["fallback"] if e.get("fallback") else ""
-            fh.write(f"{e['id']}|{e['spawn']}{alt}\n")
+            axis = f"{'' if alt else '|'}|{e['axis']}" if "axis" in e else ""
+            fh.write(f"{e['id']}|{e['spawn']}{alt}{axis}\n")
     # tells the studio mission to turn each object to face the camera (decal mode) or not
     mode_path = os.path.join(args.profile, "pa_studio_mode.txt")
     if args.decals:
