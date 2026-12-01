@@ -35719,3 +35719,233 @@
 {"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_flare_red.p3d", "file": "assets/model-images-studio/weapons/fxcartridge_flare_red_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/FxCartridge_Flare_Red/FxCartridge_Flare_Red.jpg"]}
 {"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound/FxRound.jpg"]}
 {"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\gear\\tools\\pen_green.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/pen_green/pen_green.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\tools\\pen_green.p3d", "file": "assets/model-images-studio/gear/pen_green_2.jpg", "view": 1, "imgs": ["assets/model-images/gear/tools/pen_green/pen_green.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\tools\\pen_red.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/pen_red/pen_red.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\tools\\pen_red.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/gear/tools/pen_red/pen_red.jpg"]}
+{"sens": 2, "spawn": "StaticObj_Cableway_Base_Rope2", "empty": true, "view": 0, "imgs": ["assets/model-images/structures/specific/cableway/staticobj_cableway_base_rope2.jpg"]}
+{"sens": 2, "spawn": "StaticObj_Cableway_Base_Rope2", "file": "assets/model-images-studio/structures/staticobj_cableway_base_rope2_2.jpg", "view": 1, "imgs": ["assets/model-images/structures/specific/cableway/staticobj_cableway_base_rope2.jpg"]}
+{"sens": 2, "spawn": "StaticObj_Poster_01", "empty": true, "view": 0, "imgs": ["assets/model-images/structures_takistan/props/posters/staticobj_poster_01/staticobj_poster_01.jpg"]}
+{"sens": 2, "spawn": "StaticObj_Poster_01", "file": "assets/model-images-studio/structures/staticobj_poster_01_2.jpg", "view": 1, "imgs": ["assets/model-images/structures_takistan/props/posters/staticobj_poster_01/staticobj_poster_01.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\ammunition\\ammo_762x54tracer.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/ammunition/Ammo_762x54Tracer/Ammo_762x54Tracer.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\ammunition\\ammo_762x54tracer.p3d", "file": "assets/model-images-studio/weapons/ammo_762x54tracer_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/ammunition/Ammo_762x54Tracer/Ammo_762x54Tracer.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\magazine\\mag_clip762x39_10rnd.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/magazine/mag_clip762x39_10rnd/mag_clip762x39_10rnd.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\magazine\\mag_clip762x39_10rnd.p3d", "file": "assets/model-images-studio/weapons/mag_clip762x39_10rnd_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/attachments/magazine/mag_clip762x39_10rnd/mag_clip762x39_10rnd.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\1pn51_cover_opticview.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/optics/1pn51_cover_opticview.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\1pn51_cover_opticview.p3d", "file": "assets/model-images-studio/weapons/1pn51_cover_opticview_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/attachments/optics/1pn51_cover_opticview.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\1pn51_opticview.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/optics/1pn51_opticview.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\1pn51_opticview.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/weapons/attachments/optics/1pn51_opticview.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\opticview_longrange.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/optics/opticview_longrange.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\opticview_longrange.p3d", "file": "assets/model-images-studio/weapons/opticview_longrange_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/attachments/optics/opticview_longrange.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\opticview_mark4.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/optics/opticview_mark4.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\opticview_mark4.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/weapons/attachments/optics/opticview_mark4.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\opticview_mark4_off.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/optics/opticview_mark4_off.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\opticview_mark4_off.p3d", "file": "assets/model-images-studio/weapons/opticview_mark4_off_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/attachments/optics/opticview_mark4_off.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\opticview_pso1_vss.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/optics/opticview_pso1_vss.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\opticview_pso1_vss.p3d", "file": "assets/model-images-studio/weapons/opticview_pso1_vss_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/attachments/optics/opticview_pso1_vss.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\starlightscope_cover_opticview.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/optics/starlightscope_cover_opticview.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\starlightscope_cover_opticview.p3d", "file": "assets/model-images-studio/weapons/starlightscope_cover_opticview_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/attachments/optics/starlightscope_cover_opticview.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\starlightscope_opticview.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/optics/starlightscope_opticview.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\attachments\\optics\\starlightscope_opticview.p3d", "file": "assets/model-images-studio/weapons/starlightscope_opticview_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/attachments/optics/starlightscope_opticview.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ak101\\ak101.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/firearms/ak101/ak101/ak101.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ak101\\ak101.p3d", "file": "assets/model-images-studio/weapons/ak101_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/firearms/ak101/ak101/ak101.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ak101\\ak101_black.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/firearms/ak101/ak101_black/ak101_black.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ak101\\ak101_black.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/weapons/firearms/ak101/ak101_black/ak101_black.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ak101\\ak101_green.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/firearms/ak101/ak101_green/ak101_green.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ak101\\ak101_green.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/weapons/firearms/ak101/ak101_green/ak101_green.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ak101\\ak74_green.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/firearms/ak101/AK74_Green/AK74_Green.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ak101\\ak74_green.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/weapons/firearms/ak101/AK74_Green/AK74_Green.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\akm\\akm_gold.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/firearms/akm/akm_gold/akm_gold.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\akm\\akm_gold.p3d", "file": "assets/model-images-studio/weapons/akm_gold_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/firearms/akm/akm_gold/akm_gold.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\izh18\\sawedoffizh18.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/firearms/izh18/sawedoffizh18/sawedoffizh18.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\izh18\\sawedoffizh18.p3d", "file": "assets/model-images-studio/weapons/sawedoffizh18_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/firearms/izh18/sawedoffizh18/sawedoffizh18.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\308win_singleround.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/308win_singleround/308win_singleround.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\308win_singleround.p3d", "file": "assets/model-images-studio/weapons/308win_singleround_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/308win_singleround/308win_singleround.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12pellet.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_12Pellet/FxRound_12Pellet.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12pellet.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12rubberslug.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_12RubberSlug/FxRound_12RubberSlug.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12rubberslug.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12slug.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_12Slug/FxRound_12Slug.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12slug.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_357.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_357/FxRound_357.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_357.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_40mmred.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_40mmRed/FxRound_40mmRed.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_40mmred.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_40mmwhite.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_40mmWhite/FxRound_40mmWhite.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_40mmwhite.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_cupidsbolt.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_CupidsBolt/FxRound_CupidsBolt.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_cupidsbolt.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_flare.p3d", "file": "assets/model-images-studio/weapons/fxround_flare.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_Flare/FxRound_Flare.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_flare.p3d", "file": "assets/model-images-studio/weapons/fxround_flare_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/FxRound_Flare/FxRound_Flare.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_flare_blue.p3d", "file": "assets/model-images-studio/weapons/fxround_flare_blue.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_Flare_Blue/FxRound_Flare_Blue.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_flare_blue.p3d", "file": "assets/model-images-studio/weapons/fxround_flare_blue_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/FxRound_Flare_Blue/FxRound_Flare_Blue.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_flare_red.p3d", "file": "assets/model-images-studio/weapons/fxround_flare_red.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_Flare_Red/FxRound_Flare_Red.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_flare_red.p3d", "file": "assets/model-images-studio/weapons/fxround_flare_red_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/FxRound_Flare_Red/FxRound_Flare_Red.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_improvisedbolt_1.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_ImprovisedBolt_1/FxRound_ImprovisedBolt_1.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_improvisedbolt_1.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\m203_grenade.p3d", "file": "assets/model-images-studio/weapons/m203_grenade.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/m203_grenade.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\m203_grenade.p3d", "file": "assets/model-images-studio/weapons/m203_grenade_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/m203_grenade.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\nabojnice_22.p3d", "file": "assets/model-images-studio/weapons/nabojnice_22.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/nabojnice_22/nabojnice_22.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\nabojnice_22.p3d", "file": "assets/model-images-studio/weapons/nabojnice_22_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/nabojnice_22/nabojnice_22.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\nabojnice_357.p3d", "file": "assets/model-images-studio/weapons/nabojnice_357.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/nabojnice_357/nabojnice_357.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\nabojnice_357.p3d", "file": "assets/model-images-studio/weapons/nabojnice_357_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/nabojnice_357/nabojnice_357.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\nabojnice_556.p3d", "file": "assets/model-images-studio/weapons/nabojnice_556.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/nabojnice_556/nabojnice_556.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\nabojnice_556.p3d", "file": "assets/model-images-studio/weapons/nabojnice_556_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/nabojnice_556/nabojnice_556.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\nabojnice_762.p3d", "file": "assets/model-images-studio/weapons/nabojnice_762.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/nabojnice_762/nabojnice_762.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\nabojnice_762.p3d", "file": "assets/model-images-studio/weapons/nabojnice_762_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/nabojnice_762/nabojnice_762.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\shotgunshell_beanbag.p3d", "file": "assets/model-images-studio/weapons/shotgunshell_beanbag.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/shotgunshell_beanbag/shotgunshell_beanbag.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\shotgunshell_beanbag.p3d", "file": "assets/model-images-studio/weapons/shotgunshell_beanbag_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/shotgunshell_beanbag/shotgunshell_beanbag.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\shotgunshell_pellets.p3d", "file": "assets/model-images-studio/weapons/shotgunshell_pellets.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/shotgunshell_pellets/shotgunshell_pellets.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\shotgunshell_pellets.p3d", "file": "assets/model-images-studio/weapons/shotgunshell_pellets_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/shotgunshell_pellets/shotgunshell_pellets.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\shotgunshell_slug.p3d", "file": "assets/model-images-studio/weapons/shotgunshell_slug.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/shotgunshell_slug/shotgunshell_slug.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\shotgunshell_slug.p3d", "file": "assets/model-images-studio/weapons/shotgunshell_slug_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/shotgunshell_slug/shotgunshell_slug.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\speargun_spear.p3d", "file": "assets/model-images-studio/weapons/speargun_spear.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/speargun_spear.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\speargun_spear.p3d", "file": "assets/model-images-studio/weapons/speargun_spear_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/speargun_spear.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_40mm_grenade.p3d", "file": "assets/model-images-studio/weapons/tracer_40mm_grenade.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/tracer_40mm_grenade.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_40mm_grenade.p3d", "file": "assets/model-images-studio/weapons/tracer_40mm_grenade_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/tracer_40mm_grenade.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_40mm_grenade_smoke_w.p3d", "file": "assets/model-images-studio/weapons/tracer_40mm_grenade_smoke_w.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/tracer_40mm_grenade_smoke_w.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_40mm_grenade_smoke_w.p3d", "file": "assets/model-images-studio/weapons/tracer_40mm_grenade_smoke_w_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/tracer_40mm_grenade_smoke_w.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_beanbag.p3d", "file": "assets/model-images-studio/weapons/tracer_beanbag.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/tracer_beanbag.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_beanbag.p3d", "file": "assets/model-images-studio/weapons/tracer_beanbag_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/tracer_beanbag.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_green.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/tracer_green.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_green.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/weapons/projectiles/tracer_green.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_green_wide.p3d", "file": "assets/model-images-studio/weapons/tracer_green_wide.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/tracer_green_wide.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_green_wide.p3d", "file": "assets/model-images-studio/weapons/tracer_green_wide_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/tracer_green_wide.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_red.p3d", "file": "assets/model-images-studio/weapons/tracer_red.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/tracer_red.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_red.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/weapons/projectiles/tracer_red.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_rubberslug.p3d", "file": "assets/model-images-studio/weapons/tracer_rubberslug.jpg", "view": 0, "imgs": ["assets/model-images/weapons/projectiles/tracer_rubberslug.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_rubberslug.p3d", "file": "assets/model-images-studio/weapons/tracer_rubberslug_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/projectiles/tracer_rubberslug.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\shotguns\\izh18shotgun\\sawedoffizh18shotgun.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/shotguns/izh18shotgun/sawedoffizh18shotgun/sawedoffizh18shotgun.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\shotguns\\izh18shotgun\\sawedoffizh18shotgun.p3d", "file": "assets/model-images-studio/weapons/sawedoffizh18shotgun_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/shotguns/izh18shotgun/sawedoffizh18shotgun/sawedoffizh18shotgun.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\shotguns\\mp133\\mp133shotgun_pistolgrip.p3d", "file": "assets/model-images-studio/weapons/mp133shotgun_pistolgrip.jpg", "view": 0, "imgs": ["assets/model-images/weapons/shotguns/mp133/mp133shotgun_pistolgrip/mp133shotgun_pistolgrip.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\shotguns\\mp133\\mp133shotgun_pistolgrip.p3d", "file": "assets/model-images-studio/weapons/mp133shotgun_pistolgrip_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/shotguns/mp133/mp133shotgun_pistolgrip/mp133shotgun_pistolgrip.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons_takistan\\attachments\\magazine\\mag_leeenfield_10rnd.p3d", "file": "assets/model-images-studio/weapons/mag_leeenfield_10rnd.jpg", "view": 0, "imgs": ["assets/model-images/weapons_takistan/attachments/magazine/mag_leeenfield_10rnd/mag_leeenfield_10rnd.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons_takistan\\attachments\\magazine\\mag_leeenfield_10rnd.p3d", "file": "assets/model-images-studio/weapons/mag_leeenfield_10rnd_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons_takistan/attachments/magazine/mag_leeenfield_10rnd/mag_leeenfield_10rnd.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons_takistan\\melee\\blade\\akinaka.p3d", "file": "assets/model-images-studio/weapons/akinaka.jpg", "view": 0, "imgs": ["assets/model-images/weapons_takistan/melee/blade/akinaka/akinaka.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons_takistan\\melee\\blade\\akinaka.p3d", "file": "assets/model-images-studio/weapons/akinaka_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons_takistan/melee/blade/akinaka/akinaka.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons_takistan\\pistols\\luger\\luger.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons_takistan/pistols/luger/luger/luger.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons_takistan\\pistols\\luger\\luger.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/weapons_takistan/pistols/luger/luger/luger.jpg"]}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\alice_bag_camo.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\alice_bag_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\army_pouch_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\assault_bag_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\combat_backpack_winter.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\coyote_brown.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\coyote_winter.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\drysack_bag_yellow.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\duffel_bag_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\ghillie_mossy.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\ghillie_winter.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\ghillie_woodland.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\hiking_backpack_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\hiking_backpack_orange.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\hiking_backpack_violet.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\hunting_bag_hannah.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\school_backpack_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\school_backpack_red.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\sling_bag_brown.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\backpacks\\utility_buttpack.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\bare_hands.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\leather_gloves_natural.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\omno_gloves_brown.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\omno_gloves_gray.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\padded_gloves_beige.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\padded_gloves_threat.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\ski_gloves_red.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\surgical_gloves_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\surgical_gloves_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\surgical_gloves_white.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\tactical_gloves_beige.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\tactical_gloves_black.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_christmas_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_black.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_christmas_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_christmas_red.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_tan.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_white.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_tan.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\working_gloves_black.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\working_gloves_brown.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\characters\\gloves\\working_gloves_yellow.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\plants\\tree\\christmas_tree.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\rocks\\snow_rocks\\snow_rockssnow_rock_bright_monolith1.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\bathroom\\basin_a.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\bathroom\\sink.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\almara.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\case_a.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\case_cans_b.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\case_d.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\library_a.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\lobby_case.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\metalcrate.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\metalcrate_02.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\sarcophagus.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\cases\\skrin_bar.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\airport_bench.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\ch_mod_c.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\church_chair.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\hospital_bench.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\lobby_chair.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\office_chair.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\postel_panelak1.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\sofacorner.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\chairs\\vojenska_palanda.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\decoration\\box_c.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\decoration\\bucket.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\decoration\\piano.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\decoration\\wallboards\\picture_a_02.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\decoration\\wallboards\\picture_a_04.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\decoration\\wallboards\\picture_e_02.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\decoration\\wallboards\\wall_board_02.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\decoration\\wallboards\\wall_board_03.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\eletrical_appliances\\pokladna.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\eletrical_appliances\\tv_a.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\eletrical_appliances\\washing_machine.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\hospital_transport_bed.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\kitchen\\dkamna_uhli.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\kitchen\\fireplace_grill.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\lighting\\hangar_lamp.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\medical\\medical_table.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\medical\\patient_monitor.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\tables\\office_table_a.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\tables\\stul_kuch1.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\tables\\table_drawer.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\furniture\\tables\\table_umakart.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\residential\\misc\\staticobj_garbage_ground_6mnolc.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\residential\\misc\\staticobj_ladder_half.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\signs\\settlements\\sign_mamino_start\\sign_mamino_start .p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\signs\\settlements\\sign_svergino_start.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\specific\\airfields\\staticobj_airfield_light_hangar.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\walls\\dzrocksrock_wallh3.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\walls\\screenshot 2025-09-16 225710.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\walls\\screenshot 2025-09-16 225746.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures\\walls\\screenshot 2025-09-16 225833.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_bliss\\ruins\\proxy\\staticobj_furniture_tools_racking\\tools_racking.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_bliss\\ruins\\proxy\\staticobj_furniture_wardrobe_a\\wardrobe_a.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_bliss\\ruins\\proxy\\staticobj_furniture_wardrobe_b\\wardrobe_b.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_bliss\\underground\\terrain\\staticobj_terrain_livoniaa_grasspatch.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_takistan\\roads\\parts\\asf3takistan_10_100.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_takistan\\roads\\parts\\asf3takistan_10_50.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_takistan\\roads\\parts\\asf3takistan_1_1000.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_takistan\\roads\\parts\\dirt3takistan_0_2000.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_takistan\\roads\\parts\\dirt3takistan_10_100.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_takistan\\roads\\parts\\dirt3takistan_10_50.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_takistan\\roads\\parts\\dirt3takistan_30_25.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\structures_takistan\\roads\\parts\\dirt3takistan_60_10.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\tree\\christmas_tree_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\archery\\bow_quickie.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\mini_uzi.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\ots14.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\pkm.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\firearms\\speargun.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\1911.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\de.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_12gaugebeanbag.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_12gaugerubberslug.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_308wintracer.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_40mm_base.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_40mm_chemgas.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_40mm_smoke_red.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_40mm_smoke_white.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_cupidsbolt.p3d", "spawn_failed": true, "classFallbackChecked": true}
