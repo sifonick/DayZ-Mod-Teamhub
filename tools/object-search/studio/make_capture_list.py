@@ -102,6 +102,11 @@ def is_decal(it):
     if decal_rules.listed(it):
         return True
     where = " ".join(str(it.get(k) or "") for k in ("class", "model", "name")).lower()
+    # sign plates (sign_decal_gov1, _pubcz1, _postoffice...) are solid signs: they look best
+    # photographed the normal way, at an angle on the plain background. Only the painted ones
+    # (the afs_ numbers and the klen_ lettering) need the wall.
+    if "sign_decal_" in where and not re.search(r"sign_decal_(afs|klen)", where):
+        return False
     # "nolc" = no land contact: still decals (they go on any surface), so included too
     return "decal" in where or "graffiti" in where
 
