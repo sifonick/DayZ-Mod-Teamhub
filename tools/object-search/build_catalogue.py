@@ -80,6 +80,28 @@ SUBCATS = {
 PLANT_PREFIX = {"t_": "Trees", "b_": "Bushes", "c_": "Grass & clutter", "d_": "Fallen trees & stumps"}
 
 
+# Loose rounds and their box are one Finder entry: the loose round's card, with "Loose rounds" and
+# "Box" buttons in its details. ammobox_<calibre>_<n>rnd goes with ammo_<calibre>.
+AMMO_BOX_FOR = {"00buck": "12gapellets"}
+
+
+def pair_ammo(items):
+    loose = {}
+    for it in items:
+        n = it["name"].lower()
+        if n.startswith("ammo_") and "pair" not in it:
+            loose.setdefault(n[5:], it)
+    for it in items:
+        m = re.match(r"ammobox_(.+?)_\d+rnd$", it["name"].lower())
+        if not m:
+            continue
+        cal = AMMO_BOX_FOR.get(m.group(1), m.group(1))
+        mate = loose.get(cal)
+        if mate and "pair" not in mate:
+            mate["pair"] = it["id"]
+            it["pairOf"] = mate["id"]
+
+
 def sub_category(it):
     """Which sub-category an object goes in, from the game folder its model is in."""
     groups = SUBCATS.get(it["category"])
@@ -482,6 +504,7 @@ def main():
 
     enrich(items, os.path.dirname(OUT))
     attach_studio(items, os.path.dirname(OUT))
+    pair_ammo(items)
     used = {}
     for it in items:
         # Decals get their own section on the Finder (road markings, painted signs, graffiti,

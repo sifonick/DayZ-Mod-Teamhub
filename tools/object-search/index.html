@@ -320,6 +320,8 @@ async function loadData(){
     it.materials = it.materials || [];
     it._cat0 = it.category; it._sub0 = it.sub;   // its game-folder category, for when it isn't a decal
   }
+  // a box of ammo shares its loose rounds' entry: found by either name, shown once
+  for (const it of items) if (it.pair !== undefined && items[it.pair]) it._text += ' ' + items[it.pair]._text;
   SUBCATS.Decals = DECAL_SUBS;
   applyDecals();
   const hash = await sha1Short(items.map(i => i.img).join('\n'));
@@ -398,6 +400,7 @@ function keywordScore(it, ws){
 }
 function passes(it){
   if (blocked(it)) return false;
+  if (it.pairOf !== undefined) return false;   // shown under its loose rounds (Box button)
   if (cat !== 'All' && it.category !== cat) return false;
   if (sub && it.sub !== sub) return false;
   const m = $('map').value;
@@ -654,6 +657,12 @@ function openItem(id, keepFocus){
   if (it.class) acts.push(`<button class="btn primary" data-copy="class">Copy class name</button>`);
   if (it.model) acts.push(`<button class="btn${it.class ? '' : ' primary'}" data-copy="model">Copy model path</button>`);
   if (shownPic(it)) acts.push(`<button class="btn" data-copy="img">Copy image link</button>`);
+  // loose rounds and their box: one entry, a button for each
+  const loose = it.pairOf !== undefined ? items[it.pairOf] : it, box = loose && loose.pair !== undefined ? items[loose.pair] : null;
+  if (box){
+    acts.push(`<button class="btn" data-goto="${loose.id}" aria-pressed="${it === loose}">Loose rounds</button>`);
+    acts.push(`<button class="btn" data-goto="${box.id}" aria-pressed="${it === box}">Box</button>`);
+  }
   if (studioOn(it) && it.studioImgs?.length > 1) it.studioImgs.forEach((src, n) => {
     if (!studioPath(src)) return;
     const label = /_2\.(webp|jpg)$/.test(src) ? 'Side 2' : 'Side 1';
@@ -880,7 +889,7 @@ $('cats').addEventListener('click', e => {
 function drawSubcats(){
   const box = $('subcats'), labels = SUBCATS[cat] || [];
   const n = {};
-  for (const it of items) if (it.category === cat && !blocked(it)) n[it.sub] = (n[it.sub] || 0) + 1;
+  for (const it of items) if (it.category === cat && !blocked(it) && it.pairOf === undefined) n[it.sub] = (n[it.sub] || 0) + 1;
   const shown = labels.filter(l => n[l]);
   box.hidden = shown.length < 2;
   box.innerHTML = box.hidden ? '' : [`<button class="cat" aria-pressed="${!sub}" data-sub="">All ${esc(cat.toLowerCase())}</button>`]
@@ -946,6 +955,7 @@ $('dActions').addEventListener('click', e => {
     setRule(decalKey(it), on);
     if (RULES.has(decalKey(it)) === on){ toast(on ? 'Marked as a decal' : 'No longer a decal'); openItem(it.id, true); }
   }
+  else if ('goto' in b.dataset){ openItem(+b.dataset.goto, true); }
   else if ('side' in b.dataset){
     $('dPhoto').innerHTML = photoMarkup(it, it.studioImgs[+b.dataset.side]);
     for (const x of $('dActions').querySelectorAll('[data-side]')) x.setAttribute('aria-pressed', x === b);
