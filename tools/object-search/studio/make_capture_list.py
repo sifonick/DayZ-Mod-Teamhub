@@ -151,6 +151,8 @@ def main():
     ap.add_argument("--one-pc", action="store_true", help="this PC does everything, even with two PCs set up")
     ap.add_argument("--decals-since", type=int, default=-1,
                     help="with --decals: retake every decal, skipping only those done after this byte of the log")
+    ap.add_argument("--redo-since", type=int, default=-1,
+                    help="with --redo: skip only the objects photographed after this byte of the log (so a restart carries on)")
     ap.add_argument("--missing-set", choices=("buildings", "loot"),
                     help="give objects with neither studio angle one recovery attempt")
     args = ap.parse_args()
@@ -249,6 +251,23 @@ def main():
             seen_files.add(key)
             missing.append(entry)
         entries = missing
+    elif args.redo and args.redo_since >= 0 and not args.decals:
+        # photographing everything in the selection again: skip what this run has done already
+        done = set()
+        history = os.path.join(HERE, "studio_captures.jsonl")
+        if os.path.isfile(history):
+            with open(history, encoding="utf-8", errors="replace") as log:
+                log.seek(args.redo_since)
+                if args.redo_since:
+                    log.readline()
+                for line in log:
+                    try:
+                        record = json.loads(line)
+                    except ValueError:
+                        continue
+                    if record.get("file") or record.get("empty") or record.get("spawn_failed"):
+                        done.add(record.get("spawn", "").lower())
+        entries = [e for e in entries if e["spawn"].lower() not in done]
     elif not args.redo and not args.decals:
         # skip objects already photographed, and ones that showed nothing last time
         empty, failures = capture_history()

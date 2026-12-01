@@ -99,6 +99,8 @@ class CustomMission: MissionGameplay
 	protected vector m_PasCamF;          // decal camera: forward, screen right, screen up
 	protected vector m_PasCamR;
 	protected vector m_PasCamU;
+	protected float m_PasZoom;           // how much the camera is zoomed in on the current view (1 = not)
+	protected float m_PasZoomAsk;        // zoom the capture tool asked for (small objects)
 	protected bool m_PasFlat;            // decal mode: this decal lies on the ground (face up)
 	protected bool m_PasGround;          // decal mode: a ground decal without "nolc": only draws on real terrain, so it's
 	                                     // laid on the studio map's ground instead of on a wall
@@ -447,6 +449,8 @@ class CustomMission: MissionGameplay
 			PasKeepTime();
 			PasHideHud();
 			m_PasView = 0;
+			m_PasZoom = 1;
+			m_PasZoomAsk = 0;
 			if (m_PasIndex < 3)
 				PasLog("step: showing " + m_PasSpawns[m_PasIndex]);
 			PasMarkCurrent(m_PasSpawns[m_PasIndex]);
@@ -479,6 +483,18 @@ class CustomMission: MissionGameplay
 			{
 				if (m_PasTimer > PAS_TIMEOUT)
 					PasLog("Timed out waiting for the capture tool on " + m_PasSpawns[m_PasIndex]);
+				if (m_PasObject && m_PasZoomAsk > 1 && m_PasZoom <= 1 && m_PasTimer <= PAS_TIMEOUT)
+				{
+					// small object: zoom in and take this view again
+					m_PasZoom = Math.Min(m_PasZoomAsk, 6.0);
+					m_PasZoomAsk = 0;
+					m_PasCamera.SetFOV(PasZoomFov());
+					m_PasTimer = 0;
+					m_PasState = 2;
+					return;
+				}
+				m_PasZoomAsk = 0;
+				m_PasZoom = 1;
 				if (m_PasObject && m_PasView + 1 < PasViews())
 				{
 					// same object from the next side
@@ -1050,8 +1066,16 @@ class CustomMission: MissionGameplay
 
 		m_PasCamera.SetPosition(camPos);
 		m_PasCamera.LookAt(target);
-		m_PasCamera.SetFOV(PAS_FOV);
+		m_PasCamera.SetFOV(PasZoomFov());
 		m_PasLastDistance = dist;
+	}
+
+	// The camera's field of view, narrowed by the zoom the capture tool asked for.
+	float PasZoomFov()
+	{
+		if (m_PasZoom <= 1)
+			return PAS_FOV;
+		return 2.0 * Math.Atan(Math.Tan(PAS_FOV * 0.5) / m_PasZoom);
 	}
 
 	void PasSignalReady()
@@ -1085,8 +1109,15 @@ class CustomMission: MissionGameplay
 		FGets(fh, line);
 		CloseFile(fh);
 		line.TrimInPlace();
-		if (line.ToInt() != m_PasSeq)
+		// "<number>" or "<number>|zoom|<factor>": the object came out small, so the capture
+		// tool wants the camera zoomed in and the picture taken again
+		TStringArray parts = new TStringArray;
+		line.Split("|", parts);
+		if (parts.Count() == 0 || parts[0].ToInt() != m_PasSeq)
 			return false;
+		m_PasZoomAsk = 0;
+		if (parts.Count() > 2 && parts[1] == "zoom")
+			m_PasZoomAsk = parts[2].ToFloat();
 		DeleteFile(path);
 		return true;
 	}

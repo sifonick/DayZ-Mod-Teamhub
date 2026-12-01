@@ -146,6 +146,7 @@ def main():
     ap.add_argument("--retry-failed", action="store_true", help="also include missing objects that failed to spawn twice")
     ap.add_argument("--missing-set", choices=("buildings", "loot"))
     ap.add_argument("--decals", action="store_true", help="decals only, each turned to face the camera")
+    ap.add_argument("--redo", action="store_true", help="photograph the selection again, even objects that already have a picture")
     ap.add_argument("--one-pc", action="store_true", help="this PC does everything, even with two PCs set up")
     ap.add_argument("--all-decals", action="store_true", help="with --decals: photograph every decal again, even ones already done")
     ap.add_argument("--test", action="store_true", help="with --decals: a trial of a few decals into a test folder; nothing uploaded")
@@ -168,6 +169,9 @@ def main():
     log_start = os.path.getsize(log_path) if os.path.exists(log_path) else 0
     if args.one_pc:
         list_args.append("--one-pc")
+    if args.redo and not args.decals:
+        # everything again; after a crash, carry on with what this run hasn't done yet
+        list_args.extend(["--redo", "--redo-since", str(log_start)])
     if args.decals and args.all_decals:
         # everything again; after a crash, carry on with the ones this run hasn't done yet
         list_args.extend(["--decals-since", str(log_start)])

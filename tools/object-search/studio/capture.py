@@ -183,6 +183,39 @@ def trim_to_object(img, size, pad=1.15, sensitive=False):
     return out.resize((size, size), Image.LANCZOS)
 
 
+def object_reach(img):
+    """How far the object reaches from the middle of the picture, as a share of half the
+    picture's height (the camera frames a square that tall): 1 = it touches the top or bottom.
+    None if nothing stands out from the background."""
+    try:
+        import numpy as np
+    except ImportError:
+        return None
+    from PIL import ImageFilter
+    w, h = img.size
+    k = 4
+    a = np.asarray(img.resize((w // k, h // k), Image.BOX).filter(ImageFilter.GaussianBlur(1.5)), dtype=np.float32)
+    sh, sw, _ = a.shape
+    edge = max(3, sw // 20)
+    bg = np.median(np.concatenate([a[:, :edge], a[:, -edge:]], axis=1), axis=1)
+    mask = np.sqrt(((a - bg[:, None, :]) ** 2).sum(axis=2)) > 28
+    mask[: int(sh * 0.03)] = False
+    mask[int(sh * 0.91):] = False
+    rows = np.where(mask.sum(axis=1) >= 2)[0]
+    cols = np.where(mask.sum(axis=0) >= 2)[0]
+    if len(rows) < 2 or len(cols) < 2:
+        return None
+    cy, cx, half = sh / 2, sw / 2, sh / 2
+    return max(abs(rows[0] - cy), abs(rows[-1] + 1 - cy), abs(cols[0] - cx), abs(cols[-1] + 1 - cx)) / half
+
+
+# Small objects (a 9V battery, a bandage) fill only a little of the game window, so the saved
+# picture was a blurry blow-up. When the object reaches less than ZOOM_BELOW of the way to the
+# edge, the camera is asked to zoom in (once per view) so it fills about ZOOM_FILL of it.
+ZOOM_BELOW = 0.55
+ZOOM_FILL = 0.85
+
+
 def square_crop(img, size):
     w, h = img.size
     s = min(w, h)
@@ -312,10 +345,11 @@ def drop_derived(studio_file):
             os.remove(old)
 
 
-def say_done(profile, seq):
+def say_done(profile, seq, zoom=0):
+    """Tell the game the picture is taken; with zoom, to zoom in that much and show it again."""
     tmp = os.path.join(profile, "pa_studio_done.tmp")
     with open(tmp, "w") as fh:
-        fh.write(str(seq))
+        fh.write(f"{seq}|zoom|{zoom:.2f}" if zoom else str(seq))
     os.replace(tmp, os.path.join(profile, "pa_studio_done.txt"))
 
 
@@ -370,6 +404,7 @@ def _capture(args):
     last_saved_img = None   # the last picture we actually wrote to disk, for the stuck-frame check below
     decal_front = set()     # decal mode: objects whose first side gave a picture
     wall_frames = {}        # decal on a wall: the pictures so far, by object
+    zoomed = set()          # (object, view) already zoomed in on
     stuck_run = 0
     with open(LOG, "a", encoding="utf-8") as log:
         while True:
@@ -412,6 +447,13 @@ def _capture(args):
                 continue
             frame = wait_stable(box, args.min_wait, args.max_wait)
             frame = hide_sky_bottom(frame)
+            view_key = (msg["id"], msg["view"])
+            if not msg["kind"] and view_key not in zoomed:
+                reach = object_reach(frame)
+                if reach and reach < ZOOM_BELOW:
+                    zoomed.add(view_key)          # once: the zoomed picture comes back as a new message
+                    say_done(args.profile, msg["seq"], min(6.0, ZOOM_FILL / reach))
+                    continue
             if msg["kind"] in ("side1", "side2"):
                 # decal on a wall: keep these frames and decide on the last one ("wall")
                 wall_frames.setdefault(msg["id"], {})[msg["kind"]] = frame
