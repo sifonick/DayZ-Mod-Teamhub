@@ -374,7 +374,10 @@ def _capture(args):
     with open(LOG, "a", encoding="utf-8") as log:
         while True:
             msg = read_ready(ready_path)
-            if not msg or msg["key"] == last_key or msg["key"][1] <= stale_before:
+            # one message per object view: the game can touch the file twice while writing it (the
+            # time changes, the number doesn't), and by the second time it may already be showing
+            # the next object - which then got saved under this one's name
+            if not msg or (last_key and msg["key"][0] == last_key[0]) or msg["key"][1] <= stale_before:
                 time.sleep(0.1)
                 if not user32.IsWindow(hwnd):
                     print(f"\nThe game closed (or crashed) after {n_ok} pictures.")
