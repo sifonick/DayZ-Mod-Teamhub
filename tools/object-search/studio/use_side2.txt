@@ -4,7 +4,10 @@
 # PA_sign_20a
 rock_wallh7_tall_painting1
 kicthen_desk_a
+kicthen_desk_b
 kicthen_desk_c
+kicthen_desk_single_cupboard_closed
+kicthen_desk_single_cupboard_open
 lab_cylinder_beaker
 lightningconductormiddle
 toilet_b_02_scaled
