@@ -660,10 +660,11 @@ function openItem(id, keepFocus){
   // loose rounds and their box: one entry, a button for each
   const loose = it.pairOf !== undefined ? items[it.pairOf] : it, box = loose && loose.pair !== undefined ? items[loose.pair] : null;
   if (box){
-    acts.push(`<button class="btn" data-goto="${loose.id}" aria-pressed="${it === loose}">Loose rounds</button>`);
-    acts.push(`<button class="btn" data-goto="${box.id}" aria-pressed="${it === box}">Box</button>`);
+    // Side 1 = the loose rounds, Side 2 = the box (instead of the two camera angles)
+    acts.push(`<button class="btn" data-goto="${loose.id}" aria-pressed="${it === loose}" title="Loose rounds">Side 1</button>`);
+    acts.push(`<button class="btn" data-goto="${box.id}" aria-pressed="${it === box}" title="Box">Side 2</button>`);
   }
-  if (studioOn(it) && it.studioImgs?.length > 1) it.studioImgs.forEach((src, n) => {
+  else if (studioOn(it) && it.studioImgs?.length > 1) it.studioImgs.forEach((src, n) => {
     if (!studioPath(src)) return;
     const label = /_2\.(webp|jpg)$/.test(src) ? 'Side 2' : 'Side 1';
     acts.push(`<button class="btn" data-side="${n}" aria-pressed="${n === 0}">${label}</button>`);
