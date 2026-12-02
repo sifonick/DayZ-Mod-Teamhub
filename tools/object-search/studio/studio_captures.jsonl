@@ -41020,3 +41020,127 @@
 {"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19.p3d", "file": "assets/model-images-studio/weapons/glock19_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/pistols/glock/glock19/glock19.jpg"]}
 {"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19_tan.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/glock/glock19_tan/glock19_tan.jpg"]}
 {"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19_tan.p3d", "file": "assets/model-images-studio/weapons/glock19_tan_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/pistols/glock/glock19_tan/glock19_tan.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\alice_bag_camo.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\alice_bag_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\army_pouch_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\assault_bag_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\combat_backpack_winter.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\coyote_brown.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\coyote_winter.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\drysack_bag_yellow.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\duffel_bag_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\ghillie_mossy.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\ghillie_winter.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\ghillie_woodland.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\hiking_backpack_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\hiking_backpack_orange.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\hiking_backpack_violet.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\hunting_bag_hannah.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\school_backpack_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\school_backpack_red.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\sling_bag_brown.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\backpacks\\utility_buttpack.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\bare_hands.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\leather_gloves_natural.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\omno_gloves_brown.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\omno_gloves_gray.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\padded_gloves_beige.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\padded_gloves_threat.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\ski_gloves_red.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\surgical_gloves_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\surgical_gloves_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\surgical_gloves_white.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\tactical_gloves_beige.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\tactical_gloves_black.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_christmas_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_black.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_christmas_blue.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_christmas_red.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_green.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_tan.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_fingerless_white.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\wool_gloves_tan.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\working_gloves_black.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\working_gloves_brown.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\characters\\gloves\\working_gloves_yellow.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\fence.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/camping/fence/fence.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\fence.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/camping/fence/fence.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\sheltersite.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/camping/sheltersite/sheltersite.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\sheltersite.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/camping/sheltersite/sheltersite.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\staticflagpole.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/camping/staticflagpole/staticflagpole.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\staticflagpole.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/camping/staticflagpole/staticflagpole.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\territoryflag.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/camping/territoryflag/territoryflag.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\territoryflag.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/camping/territoryflag/territoryflag.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\territoryflagkitplacing.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/camping/territoryflagkitplacing.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\territoryflagkitplacing.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/camping/territoryflagkitplacing.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\watchtower.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/camping/watchtower/watchtower.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\camping\\watchtower.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/camping/watchtower/watchtower.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\cooking\\portablegasstove.p3d", "file": "assets/model-images-studio/gear/portablegasstove.jpg", "view": 0, "imgs": ["assets/model-images/gear/cooking/portablegasstove/portablegasstove.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\cooking\\portablegasstove.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/cooking/portablegasstove/portablegasstove.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\cultivation\\clutter_cutter_2m_x_2m.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/cultivation/clutter_cutter_2m_x_2m.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\cultivation\\clutter_cutter_2m_x_2m.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/cultivation/clutter_cutter_2m_x_2m.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\cultivation\\clutter_cutter_6m_x_6m.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/cultivation/clutter_cutter_6m_x_6m.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\cultivation\\clutter_cutter_6m_x_6m.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/cultivation/clutter_cutter_6m_x_6m.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\food\\food_can_proxied.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/food/food_can_proxied.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\food\\food_can_proxied.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/food/food_can_proxied.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\tools\\handcuffkeys.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/handcuffkeys/handcuffkeys.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\tools\\handcuffkeys.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/tools/handcuffkeys/handcuffkeys.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\tools\\scientificbriefcasekeys.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/scientificbriefcasekeys/scientificbriefcasekeys.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\tools\\scientificbriefcasekeys.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/tools/scientificbriefcasekeys/scientificbriefcasekeys.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\tools\\shippingcontainerkeys_red.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/shippingcontainerkeys_red/shippingcontainerkeys_red.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\tools\\shippingcontainerkeys_red.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/tools/shippingcontainerkeys_red/shippingcontainerkeys_red.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\tools\\shippingcontainerkeys_yellow.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/shippingcontainerkeys_yellow/shippingcontainerkeys_yellow.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\gear\\tools\\shippingcontainerkeys_yellow.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/gear/tools/shippingcontainerkeys_yellow/shippingcontainerkeys_yellow.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\archery\\bow_quickie.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\attachments\\light\\weaponlight_tlr_mich2001_slothelper.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/attachments/light/weaponlight_tlr_mich2001_slothelper.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\attachments\\light\\weaponlight_tlr_mich2001_slothelper.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/weapons/attachments/light/weaponlight_tlr_mich2001_slothelper.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\firearms\\mini_uzi.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\firearms\\ots14.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\firearms\\pkm.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\firearms\\speargun.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\pistols\\1911.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\pistols\\de.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnx45.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnx45/fnx45.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnx45.p3d", "file": "assets/model-images-studio/weapons/fnx45_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnx45/fnx45.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnx45_arrow.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnx45_arrow/fnx45_arrow.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnx45_arrow.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnx45_arrow/fnx45_arrow.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_12gaugebeanbag.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_12gaugerubberslug.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_308wintracer.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_40mm_base.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_40mm_chemgas.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_40mm_smoke_red.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_40mm_smoke_white.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\bullet_cupidsbolt.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_12pellet.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxCartridge_12Pellet/FxCartridge_12Pellet.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_12pellet.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_12rubberslug.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxCartridge_12RubberSlug/FxCartridge_12RubberSlug.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_12rubberslug.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_12slug.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxCartridge_12Slug/FxCartridge_12Slug.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_12slug.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_22.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxCartridge_22/FxCartridge_22.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_22.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_40mm.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxCartridge_40mm/FxCartridge_40mm.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxcartridge_40mm.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound/FxRound.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12pellet.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_12Pellet/FxRound_12Pellet.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12pellet.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12rubberslug.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_12RubberSlug/FxRound_12RubberSlug.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12rubberslug.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12slug.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_12Slug/FxRound_12Slug.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_12slug.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_357.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_357/FxRound_357.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_357.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_40mmred.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_40mmRed/FxRound_40mmRed.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_40mmred.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/weapons/projectiles/FxRound_40mmRed/FxRound_40mmRed.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_40mmwhite.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_40mmWhite/FxRound_40mmWhite.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_40mmwhite.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_cupidsbolt.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_CupidsBolt/FxRound_CupidsBolt.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_cupidsbolt.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_improvisedbolt_1.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/FxRound_ImprovisedBolt_1/FxRound_ImprovisedBolt_1.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\fxround_improvisedbolt_1.p3d", "spawn_failed": true, "classFallbackChecked": true}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_green.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/projectiles/tracer_green.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons\\projectiles\\tracer_green.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/weapons/projectiles/tracer_green.p3d.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons_takistan\\pistols\\luger\\luger.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons_takistan/pistols/luger/luger/luger.jpg"]}
+{"recovery": true, "sens": 2, "spawn": "DZ\\weapons_takistan\\pistols\\luger\\luger.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/weapons_takistan/pistols/luger/luger/luger.jpg"]}
