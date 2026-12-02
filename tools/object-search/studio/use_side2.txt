@@ -33,6 +33,8 @@ tenement_big_entry
 tenement_small_entry
 staticobj_misc_satdish
 misc_satdish
+mag_akm_drum75rnd_gold
+mag_akm_drum75rnd
 tk_80a
 tk_80b
 tk_81a
