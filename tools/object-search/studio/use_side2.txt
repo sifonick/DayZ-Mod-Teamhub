@@ -27,6 +27,11 @@ eyemask_christmas
 eyemask_blue
 eyemask_black
 land_wreck_c130j_cargo
+prison_sink
+tenement_big_entry
+tenement_small_entry
+staticobj_misc_satdish
+misc_satdish
 tk_80a
 tk_80b
 tk_81a
