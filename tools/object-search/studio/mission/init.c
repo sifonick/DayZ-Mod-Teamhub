@@ -28,6 +28,8 @@ const float PAS_FLAT_PITCH = 26.0;    // angle for flat pieces (roads, decals, w
 const float PAS_FOV        = 0.60;    // camera field of view, radians
 const float PAS_MARGIN     = 1.10;    // space around the object (1 = touching the edges)
 const float PAS_SETTLE     = 1.2;     // seconds to let the object load before signalling
+const float PAS_ZOOM_SETTLE = 3.0;    // after zooming in on a small object: time for its sharper textures to load
+const float PAS_MIN_CAM_DIST = 0.35;  // closest the camera goes when zooming in
 const float PAS_DECAL_SETTLE = 3.0;   // decal mode: longer, slower PCs were photographing decals before their paint loaded
 const float PAS_TIMEOUT    = 90.0;    // seconds to wait for the capture tool before moving on
 const float PAS_CENTRE     = 2560.0;  // middle of the 5120 m world
@@ -101,6 +103,8 @@ class CustomMission: MissionGameplay
 	protected vector m_PasCamU;
 	protected float m_PasZoom;           // how much the camera is zoomed in on the current view (1 = not)
 	protected float m_PasZoomAsk;        // zoom the capture tool asked for (small objects)
+	protected float m_PasFovZoom;        // the part of the zoom done by narrowing the view (the rest: moving closer)
+	protected float m_PasLastYaw;        // the angle the current view was framed from
 	protected bool m_PasFlat;            // decal mode: this decal lies on the ground (face up)
 	protected bool m_PasGround;          // decal mode: a ground decal without "nolc": only draws on real terrain, so it's
 	                                     // laid on the studio map's ground instead of on a wall
@@ -488,8 +492,9 @@ class CustomMission: MissionGameplay
 					// small object: zoom in and take this view again
 					m_PasZoom = Math.Min(m_PasZoomAsk, 8.0);
 					m_PasZoomAsk = 0;
-					m_PasCamera.SetFOV(PasZoomFov());
-					m_PasTimer = 0;
+					PasFrame(m_PasLastYaw);
+					PasLog("Zoom x" + m_PasZoom.ToString() + " on " + m_PasSpawns[m_PasIndex] + " (camera " + m_PasLastDistance.ToString() + " m away)");
+					m_PasTimer = PAS_SETTLE - PAS_ZOOM_SETTLE;   // longer: let the sharper textures load
 					m_PasState = 2;
 					return;
 				}
@@ -1048,6 +1053,7 @@ class CustomMission: MissionGameplay
 		// Distance at which all 8 corners of the box fit in a square view.
 		float tanHalf = Math.Tan(PAS_FOV * 0.5);
 		float dist = 0.3;
+		float front = 0;      // how far the box reaches towards the camera
 		for (int ix = 0; ix < 2; ix++)
 		{
 			for (int iy = 0; iy < 2; iy++)
@@ -1061,10 +1067,26 @@ class CustomMission: MissionGameplay
 					float need = Math.Max(px, py) / tanHalf - pz;
 					if (need > dist)
 						dist = need;
+					if (-pz > front)
+						front = -pz;
 				}
 			}
 		}
 		dist = dist * PAS_MARGIN;
+
+		// Zoomed in on a small object: move the camera closer first (the game loads sharper
+		// textures for things near the camera), as far as staying outside the object allows,
+		// and narrow the view for the rest.
+		m_PasLastYaw = yawDeg;
+		m_PasFovZoom = 1;
+		if (m_PasZoom > 1)
+		{
+			float closeDist = Math.Max(dist / m_PasZoom, Math.Max(front + 0.25, PAS_MIN_CAM_DIST));
+			if (closeDist > dist)
+				closeDist = dist;
+			m_PasFovZoom = m_PasZoom * closeDist / dist;
+			dist = closeDist;
+		}
 
 		vector camPos = target + offset * dist;
 		if (camPos[1] < groundY + 0.3)
@@ -1079,9 +1101,9 @@ class CustomMission: MissionGameplay
 	// The camera's field of view, narrowed by the zoom the capture tool asked for.
 	float PasZoomFov()
 	{
-		if (m_PasZoom <= 1)
+		if (m_PasZoom <= 1 || m_PasFovZoom <= 1)
 			return PAS_FOV;
-		return 2.0 * Math.Atan(Math.Tan(PAS_FOV * 0.5) / m_PasZoom);
+		return 2.0 * Math.Atan(Math.Tan(PAS_FOV * 0.5) / m_PasFovZoom);
 	}
 
 	void PasSignalReady()
