@@ -1,0 +1,66 @@
+# Publishes only the folders the website loads through GitHub Pages
+# (https://sifonick.github.io/DayZ-Mod-Teamhub/...): the per-map tiles in maps/<map>/
+# and data/. Everything else in the repo (model images, maps/atlas, capture results,
+# tools) is served from raw.githubusercontent.com or jsDelivr, or not used by the site,
+# so it stays out of the Pages upload. The whole repo is ~5 GB and 190,000 files, which
+# is over the 1 GB Pages limit and made the old deploy time out.
+#
+# For this to take over from the automatic "pages build and deployment" run:
+# repo Settings > Pages > Build and deployment > Source = "GitHub Actions".
+name: Publish map files to Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['maps/**', 'data/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out only the website folders
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            maps
+            data
+          sparse-checkout-cone-mode: true
+
+      - name: Build the site folder
+        run: |
+          mkdir -p _site
+          cp -r data _site/data
+          mkdir -p _site/maps
+          for d in maps/*/; do
+            name=$(basename "$d")
+            [ "$name" = "atlas" ] && continue   # served through jsDelivr, too big for Pages
+            cp -r "$d" "_site/maps/$name"
+          done
+          touch _site/.nojekyll
+          echo "Site size:"; du -sh _site; find _site -type f | wc -l
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1800000
