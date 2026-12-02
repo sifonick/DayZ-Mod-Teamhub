@@ -40832,3 +40832,7 @@
 {"sens": 2, "spawn": "DZ\\gear\\cultivation\\cannabisseeds.p3d", "file": "assets/model-images-studio/gear/cannabisseeds_2.jpg", "view": 1, "imgs": ["assets/model-images/gear/cultivation/cannabisseeds/cannabisseeds.jpg"]}
 {"sens": 2, "spawn": "DZ\\gear\\tools\\obsoletefishingrod.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/obsoletefishingrod/obsoletefishingrod.jpg"]}
 {"sens": 2, "spawn": "DZ\\gear\\tools\\obsoletefishingrod.p3d", "file": "assets/model-images-studio/gear/obsoletefishingrod_2.jpg", "view": 1, "imgs": ["assets/model-images/gear/tools/obsoletefishingrod/obsoletefishingrod.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\cultivation\\cannabisseeds.p3d", "file": "assets/model-images-studio/gear/cannabisseeds.jpg", "view": 0, "imgs": ["assets/model-images/gear/cultivation/cannabisseeds/cannabisseeds.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\cultivation\\cannabisseeds.p3d", "file": "assets/model-images-studio/gear/cannabisseeds_2.jpg", "view": 1, "imgs": ["assets/model-images/gear/cultivation/cannabisseeds/cannabisseeds.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\tools\\obsoletefishingrod.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/obsoletefishingrod/obsoletefishingrod.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\tools\\obsoletefishingrod.p3d", "file": "assets/model-images-studio/gear/obsoletefishingrod_2.jpg", "view": 1, "imgs": ["assets/model-images/gear/tools/obsoletefishingrod/obsoletefishingrod.jpg"]}
