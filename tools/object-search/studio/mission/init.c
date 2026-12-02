@@ -864,9 +864,8 @@ class CustomMission: MissionGameplay
 			ent.SetAllowDamage(false);
 			if (obj.IsInherited(DayZCreature))
 			{
-				// animals and zombies: no physics and no simulation (no falling, no wandering
-				// off), the way the game's own item preview shows things
-				dBodyDestroy(obj);
+				// animals and zombies: simulation off, so they don't fall or wander off.
+				// (Don't dBodyDestroy them: creatures have no physics body and it crashed the game.)
 				ent.DisableSimulation(true);
 			}
 		}
