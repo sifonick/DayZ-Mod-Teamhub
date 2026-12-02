@@ -28,6 +28,7 @@ const float PAS_FLAT_PITCH = 26.0;    // angle for flat pieces (roads, decals, w
 const float PAS_FOV        = 0.60;    // camera field of view, radians
 const float PAS_MARGIN     = 1.10;    // space around the object (1 = touching the edges)
 const float PAS_SETTLE     = 1.2;     // seconds to let the object load before signalling
+const float PAS_CREATURE_FREEZE = 0.6; // seconds an animal moves before it's frozen (its pose has to be set first)
 const float PAS_ZOOM_SETTLE = 3.0;    // after zooming in on a small object: time for its sharper textures to load
 const float PAS_MIN_CAM_DIST = 0.35;  // closest the camera goes when zooming in
 const float PAS_DECAL_SETTLE = 3.0;   // decal mode: longer, slower PCs were photographing decals before their paint loaded
@@ -105,6 +106,8 @@ class CustomMission: MissionGameplay
 	protected float m_PasZoomAsk;        // zoom the capture tool asked for (small objects)
 	protected float m_PasFovZoom;        // the part of the zoom done by narrowing the view (the rest: moving closer)
 	protected float m_PasLastYaw;        // the angle the current view was framed from
+	protected bool m_PasCreature;        // an animal or zombie: stood on the ground, frozen once its pose is set
+	protected bool m_PasFrozen;
 	protected bool m_PasFlat;            // decal mode: this decal lies on the ground (face up)
 	protected bool m_PasGround;          // decal mode: a ground decal without "nolc": only draws on real terrain, so it's
 	                                     // laid on the studio map's ground instead of on a wall
@@ -471,6 +474,15 @@ class CustomMission: MissionGameplay
 			float settle = PAS_SETTLE;
 			if (m_PasDecal)
 				settle = PAS_DECAL_SETTLE;
+			// animals and zombies: frozen once the game has worked out their pose (switching the
+			// simulation off at once left their body parts scattered), so they don't wander off
+			if (m_PasCreature && !m_PasFrozen && m_PasTimer >= PAS_CREATURE_FREEZE && m_PasObject)
+			{
+				EntityAI creature = EntityAI.Cast(m_PasObject);
+				if (creature)
+					creature.DisableSimulation(true);
+				m_PasFrozen = true;
+			}
 			if (m_PasTimer >= settle)
 			{
 				m_PasSeq++;
@@ -639,6 +651,27 @@ class CustomMission: MissionGameplay
 		{
 			m_PasObject.SetPosition(mid - boxMid);
 			m_PasTarget = m_PasObject.ModelToWorld((mm[0] + mm[1]) * 0.5);
+		}
+		m_PasCreature = !m_PasDecal && m_PasObject.IsInherited(DayZCreature);
+		m_PasFrozen = false;
+		if (m_PasCreature)
+		{
+			// animals and zombies stand on the studio's ground (in mid-air they fell out of shot);
+			// framed on their collision box when it's sensible (the drawing box is metres too big)
+			float cgx = mid[0];
+			float cgz = mid[2];
+			groundY = GetGame().SurfaceY(cgx, cgz);
+			m_PasObject.SetPosition(Vector(cgx, groundY, cgz));
+			vector cb[2];
+			m_PasObject.GetCollisionBox(cb);
+			float cbSize = vector.Distance(cb[0], cb[1]);
+			if (cbSize > 0.05 && cbSize < vector.Distance(mm[0], mm[1]))
+			{
+				m_PasFrameMin = cb[0];
+				m_PasFrameMax = cb[1];
+			}
+			m_PasTarget = m_PasObject.ModelToWorld((m_PasFrameMin + m_PasFrameMax) * 0.5);
+			PasLog("Creature " + spawn + ": on the ground, drawing box " + vector.Distance(mm[0], mm[1]).ToString() + " m, collision box " + cbSize.ToString() + " m");
 		}
 		m_PasGroundY = groundY;
 		if (m_PasGround)
@@ -867,12 +900,6 @@ class CustomMission: MissionGameplay
 		{
 			EntityAI ent = EntityAI.Cast(obj);
 			ent.SetAllowDamage(false);
-			if (obj.IsInherited(DayZCreature))
-			{
-				// animals and zombies: simulation off, so they don't fall or wander off.
-				// (Don't dBodyDestroy them: creatures have no physics body and it crashed the game.)
-				ent.DisableSimulation(true);
-			}
 		}
 		return obj;
 	}
