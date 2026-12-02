@@ -3,3 +3,5 @@ studio/capture_plan.json
 studio/this_pc.txt
 studio/STOP.txt
 studio/studio_captures_test.jsonl
+describe_forever.log
+STOP_DESCRIBE.txt
