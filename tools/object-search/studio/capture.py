@@ -186,11 +186,13 @@ def trim_to_object(img, size, pad=1.15, sensitive=False):
 def object_reach(img):
     """How far the object reaches from the middle of the picture, as a share of half the
     picture's height (the camera frames a square that tall): 1 = it touches the top or bottom.
-    None if nothing stands out from the background."""
+    Only the patch in the middle counts, so the dark edge of the sky or anything else in view
+    doesn't make a small object look big. None if nothing stands out from the background."""
     try:
         import numpy as np
     except ImportError:
         return None
+    from collections import deque
     from PIL import ImageFilter
     w, h = img.size
     k = 4
@@ -201,19 +203,39 @@ def object_reach(img):
     mask = np.sqrt(((a - bg[:, None, :]) ** 2).sum(axis=2)) > 28
     mask[: int(sh * 0.03)] = False
     mask[int(sh * 0.91):] = False
-    rows = np.where(mask.sum(axis=1) >= 2)[0]
-    cols = np.where(mask.sum(axis=0) >= 2)[0]
+    if mask.sum() < 4:
+        return None
+    # join nearby bits (feathers, legs, gaps) then keep the patch nearest the middle
+    grown = mask.copy()
+    for dy in (-2, -1, 0, 1, 2):
+        for dx in (-2, -1, 0, 1, 2):
+            grown |= np.roll(np.roll(mask, dy, axis=0), dx, axis=1)
+    ys, xs = np.nonzero(grown)
+    cy, cx = sh / 2, sw / 2
+    start = int(np.argmin((ys - cy) ** 2 + (xs - cx) ** 2))
+    seen = np.zeros_like(grown)
+    queue = deque([(ys[start], xs[start])])
+    seen[ys[start], xs[start]] = True
+    while queue:
+        y, x = queue.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < sh and 0 <= nx < sw and grown[ny, nx] and not seen[ny, nx]:
+                seen[ny, nx] = True
+                queue.append((ny, nx))
+    part = seen & mask
+    rows = np.where(part.any(axis=1))[0]
+    cols = np.where(part.any(axis=0))[0]
     if len(rows) < 2 or len(cols) < 2:
         return None
-    cy, cx, half = sh / 2, sw / 2, sh / 2
+    half = sh / 2
     return max(abs(rows[0] - cy), abs(rows[-1] + 1 - cy), abs(cols[0] - cx), abs(cols[-1] + 1 - cx)) / half
 
 
 # Small objects (a 9V battery, a bandage) fill only a little of the game window, so the saved
 # picture was a blurry blow-up. When the object reaches less than ZOOM_BELOW of the way to the
 # edge, the camera is asked to zoom in (once per view) so it fills about ZOOM_FILL of it.
-ZOOM_BELOW = 0.55
-ZOOM_FILL = 0.85
+ZOOM_BELOW = 0.7
+ZOOM_FILL = 0.9
 
 
 def square_crop(img, size):
@@ -452,7 +474,7 @@ def _capture(args):
                 reach = object_reach(frame)
                 if reach and reach < ZOOM_BELOW:
                     zoomed.add(view_key)          # once: the zoomed picture comes back as a new message
-                    say_done(args.profile, msg["seq"], min(6.0, ZOOM_FILL / reach))
+                    say_done(args.profile, msg["seq"], min(8.0, ZOOM_FILL / reach))
                     continue
             if msg["kind"] in ("side1", "side2"):
                 # decal on a wall: keep these frames and decide on the last one ("wall")

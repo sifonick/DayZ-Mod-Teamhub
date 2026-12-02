@@ -486,7 +486,7 @@ class CustomMission: MissionGameplay
 				if (m_PasObject && m_PasZoomAsk > 1 && m_PasZoom <= 1 && m_PasTimer <= PAS_TIMEOUT)
 				{
 					// small object: zoom in and take this view again
-					m_PasZoom = Math.Min(m_PasZoomAsk, 6.0);
+					m_PasZoom = Math.Min(m_PasZoomAsk, 8.0);
 					m_PasZoomAsk = 0;
 					m_PasCamera.SetFOV(PasZoomFov());
 					m_PasTimer = 0;

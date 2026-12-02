@@ -117,8 +117,8 @@ just stops; to have it help with the rest afterwards, run `Set_Up_This_PC.bat` a
 
 Small objects (a 9V battery, a bandage, ammo) only fill a little of the game window, so their
 pictures used to be blurry blow-ups. The capture tool now measures how far the object reaches from
-the middle of the picture; if it's under `ZOOM_BELOW` (55%) of the way to the edge, it asks the game
-to zoom the camera in (up to 6x) and takes that view again, so the object fills about 85% of it.
+the middle of the picture; if it's under `ZOOM_BELOW` (70%) of the way to the edge, it asks the game
+to zoom the camera in (up to 8x) and takes that view again, so the object fills about 90% of it.
 Big objects are untouched. `Batch_Redo_Small_Objects.bat` photographs all gear, weapons and clothing
 again to get the sharper pictures (several hours; carries on after a crash).
 
