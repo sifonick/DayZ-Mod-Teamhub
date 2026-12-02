@@ -383,10 +383,13 @@ def attach_studio(items, folder):
         return
     side2_path = os.path.join(folder, "studio", "use_side2.txt")
     side2 = set()
+    side2_cats = set()      # "category: Animals" = every object in that category
     if os.path.exists(side2_path):
         for line in open(side2_path, encoding="utf-8"):
             line = line.split("#")[0].strip().lower()
-            if line:
+            if line.startswith("category:"):
+                side2_cats.add(line.split(":", 1)[1].strip())
+            elif line:
                 side2.add(re.sub(r"\.(p3d|jpg|webp|png)$", "", line.replace("\\", "/").rsplit("/", 1)[-1]))
 
     views = {}   # catalogue img -> {view: file}
@@ -410,7 +413,7 @@ def attach_studio(items, folder):
         keys = {(it.get("class") or "").lower(), it["name"].lower(),
                 spawn_of.get(it["img"], "").replace("\\", "/").rsplit("/", 1)[-1].lower().removesuffix(".p3d"),
                 os.path.splitext(os.path.basename(v[order[0]]))[0].lower().removesuffix("_2")}
-        if keys & side2 and 1 in v:
+        if (keys & side2 or it.get("category", "").lower() in side2_cats) and 1 in v:
             order = [1] + [k for k in order if k != 1]
         it["studioImgs"] = [v[k] for k in order]
         it["studioImg"] = it["studioImgs"][0]

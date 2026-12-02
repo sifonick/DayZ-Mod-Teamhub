@@ -1,7 +1,8 @@
 # Objects whose Object Finder picture should be side 2 (back-right) instead of side 1.
 # One per line: class name, model file name or picture name. Text after # is ignored.
-# Example:
+# A whole category: "category: Animals". Example:
 # PA_sign_20a
+category: Animals
 rock_wallh7_tall_painting1
 kicthen_desk_a
 kicthen_desk_b
