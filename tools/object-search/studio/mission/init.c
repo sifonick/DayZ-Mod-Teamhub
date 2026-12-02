@@ -1074,14 +1074,15 @@ class CustomMission: MissionGameplay
 		}
 		dist = dist * PAS_MARGIN;
 
-		// Zoomed in on a small object: move the camera closer first (the game loads sharper
-		// textures for things near the camera), as far as staying outside the object allows,
-		// and narrow the view for the rest.
+		// Zoomed in on a small object: move the camera closer (the game loads sharper textures
+		// for things near the camera) and narrow the view only for what's left. The zoom comes
+		// from the object's real outline on screen; the game's box around animals is several
+		// times their size, so keeping outside that box left the camera metres away.
 		m_PasLastYaw = yawDeg;
 		m_PasFovZoom = 1;
 		if (m_PasZoom > 1)
 		{
-			float closeDist = Math.Max(dist / m_PasZoom, Math.Max(front + 0.25, PAS_MIN_CAM_DIST));
+			float closeDist = Math.Max(dist / m_PasZoom, PAS_MIN_CAM_DIST);
 			if (closeDist > dist)
 				closeDist = dist;
 			m_PasFovZoom = m_PasZoom * closeDist / dist;
