@@ -1,0 +1,39 @@
+# Hourly DZE location sync for Patch Atlas, from .dze files committed to this repo.
+# Put .dze files in the dze/ folder at the repo root (sub-folders are fine).
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   PATCH_ATLAS_KEY        your community's DZE sync key
+#   PATCH_ATLAS_COMMUNITY  your community ID
+# Both are on Patch Atlas > Settings > Sheets > DZE build sync.
+# Change PATCH_ATLAS_VERSION to "live" once you've checked it on Main.
+name: DZE location sync
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    paths: ["dze/**"]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      PATCH_ATLAS_KEY: ${{ secrets.PATCH_ATLAS_KEY }}
+      PATCH_ATLAS_COMMUNITY: ${{ secrets.PATCH_ATLAS_COMMUNITY }}
+      PATCH_ATLAS_VERSION: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: tools/dze-sync/state.json
+          key: dze-sync-state-${{ github.run_id }}
+          restore-keys: dze-sync-state-
+      - run: |
+          [ -d dze ] || { echo "No dze/ folder in the repo yet, nothing to do."; exit 0; }
+          printf '{"version":"%s"}' "$PATCH_ATLAS_VERSION" > tools/dze-sync/config.json
+          python tools/dze-sync/dze_sync.py --folder dze
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: tools/dze-sync/state.json
+          key: dze-sync-state-${{ github.run_id }}

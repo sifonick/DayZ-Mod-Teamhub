@@ -1,0 +1,93 @@
+# DZE location sync
+
+Puts each build, prefab or event from the build tracker on the Patch Atlas map,
+using its `.dze` file. The tracker row (Map task) whose name matches the file
+name (with or without `.dze`) gets one pin at the centre of the file's objects.
+
+- Only rows still unplaced, or placed by this sync before, are moved. Pins
+  placed by hand stay put (`--force` moves them too).
+- Each moved row records the file in **DZE file** and the time in **DZE synced**.
+- Only new or changed files are sent each hour.
+- Files outside the map edge, with no objects or an unknown map are listed and skipped.
+
+Patch Atlas side: backend workflow `dze_set_location`. Each community uses its
+own **DZE sync key**, so any community owner can run this for their own
+community, and a key only ever changes that community's rows. The owner
+creates the key on **Settings > Sheets > DZE build sync**, where the community
+ID is shown too. Replacing the key stops the old one straight away. A wrong
+key changes nothing (the request still returns OK, so check the map if pins
+don't appear).
+
+## Option 1: a folder on this PC
+
+1. Double-click `Setup-Hourly-Sync.cmd`.
+2. Add each folder with `.dze` files (builds, prefabs, roadblocks and so on),
+   then your community ID and your DZE sync key (both on Settings > Sheets >
+   DZE build sync). To change folders later, run it again or edit the
+   `"folders"` list in `config.json`.
+3. It saves `config.json` (never committed) and adds an hourly Windows task,
+   **Patch Atlas DZE sync**. Results are written to `sync.log`.
+
+Run by hand any time:
+
+```
+python tools/dze-sync/dze_sync.py --dry-run   # see what would be sent
+python tools/dze-sync/dze_sync.py             # send new or changed files
+python tools/dze-sync/dze_sync.py --all       # send everything again
+```
+
+## Option 2: a folder in this GitHub repo
+
+1. Copy `dze-sync.yml` to `.github/workflows/dze-sync.yml`.
+2. Add repository secrets `PATCH_ATLAS_KEY` (DZE sync key) and
+   `PATCH_ATLAS_COMMUNITY` (community ID).
+3. Commit `.dze` files into a `dze/` folder at the repo root. The workflow runs
+   every hour, and straight away when files in `dze/` change.
+
+## Test version or live
+
+`version` in `config.json` (or `PATCH_ATLAS_VERSION` in the workflow) is `test`
+(Main, the development version) at first. Check the pins there, then deploy
+Patch Atlas to live and switch it to `live`.
+
+## Maps
+
+| .dze world | Patch Atlas map | Size |
+| --- | --- | --- |
+| chernarusplus | Chernarus | 15360 m |
+| enoch | Livonia | 12800 m |
+| sakhal | Sakhal | 15360 m |
+| nasdara | Nasdara | 16384 m |
+
+Map X = x / size × 1000, Map Y = (size − z) / size × 1000, the same units the map
+uses for pins placed by hand.
+
+## Object counts and the Prefabs button
+
+Every sync also sends each file's object count, which is saved on the tracker row as **DZE objects**.
+On the map page, the **Prefabs** button (top left) lists every tracker row whose name matches a building class on the current map (for example `Land_Shed_W1.dze`). Each entry shows how many times that building appears, the objects per copy, and the total, so you can see the performance cost at a glance. Click a row to circle every place it will spawn. If you click a prefab's own pin, the button changes to "Show all N places".
+
+Prefabs saved away from the map (out at sea, for example) still send their object count. They keep their pin position and are never moved off the map.
+
+## Build types on the map
+
+Each folder is a build type, and the map's **Layers** tab gets a switch for
+each one under **BUILD TYPES** (with how many tracker rows it has), so you can
+show or hide them. Your choice is saved to your account.
+
+The type is the folder's name with a capital first letter (`prefabs` becomes
+**Prefabs**). To call it something else, or to add another type, give the
+folder a `type` in `config.json`:
+
+```json
+"folders": [
+  {"path": "C:/.../Builds", "type": "Builds"},
+  {"path": "C:/.../prefabs", "type": "Prefabs"},
+  {"path": "C:/.../roadblocks", "type": "Roadblocks"},
+  {"path": "C:/.../events", "type": "Events"}
+]
+```
+
+Running `Setup-Hourly-Sync.cmd` again also asks for a type when you add a
+folder. A new type appears on the map after its first sync. Hiding the
+Prefabs type also takes those rows out of the Prefabs button's list.

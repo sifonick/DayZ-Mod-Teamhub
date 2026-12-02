@@ -1,0 +1,13 @@
+{
+  "folders": [
+    "C:/Users/you/Documents/DayZ Editor/Builds",
+    "C:/Users/you/Documents/DayZ Editor/Prefabs"
+  ],
+  "app": "dayz-mod-hq",
+  "version": "test",
+  "base_url": "",
+  "community": "your community ID from Settings > Sheets > DZE build sync",
+  "sync_key": "your DZE sync key from the same card",
+  "default_map": "",
+  "recursive": true
+}
