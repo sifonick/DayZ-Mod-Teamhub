@@ -862,6 +862,13 @@ class CustomMission: MissionGameplay
 		{
 			EntityAI ent = EntityAI.Cast(obj);
 			ent.SetAllowDamage(false);
+			if (obj.IsInherited(DayZCreature))
+			{
+				// animals and zombies: no physics and no simulation (no falling, no wandering
+				// off), the way the game's own item preview shows things
+				dBodyDestroy(obj);
+				ent.DisableSimulation(true);
+			}
 		}
 		return obj;
 	}
