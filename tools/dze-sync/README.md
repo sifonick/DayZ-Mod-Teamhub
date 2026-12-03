@@ -18,6 +18,26 @@ ID is shown too. Replacing the key stops the old one straight away. A wrong
 key changes nothing (the request still returns OK, so check the map if pins
 don't appear).
 
+## The easy way: the Patch Atlas DZE Sync app
+
+`PatchAtlasDzeSync.exe` does everything below without a command window:
+
+1. Double-click it. Enter your **community ID** and **DZE sync key** (Patch Atlas > Settings >
+   Sheets > DZE build sync), choose Live or Development, and **Add folder** for each folder of
+   .dze files, giving each a build type (Builds, Prefabs, Roadblocks...).
+2. Press **Save**. It copies itself to `%LOCALAPPDATA%\Programs\Patch Atlas DZE Sync`, adds a Start
+   menu shortcut and syncs in the background every hour (or whatever you set). No window opens.
+3. Open it again from the Start menu any time to change settings, **Sync now**, **Check files**
+   (shows what would be sent, sends nothing) or **Open log**.
+
+Settings, the list of sent files and the log are in `%APPDATA%\Patch Atlas DZE Sync`.
+Untick "Sync automatically" and Save to stop the background sync.
+
+Get the .exe from the `dze-sync` release on GitHub (built automatically by
+`build-dze-sync-exe.yml` once it's in `.github/workflows/`), or build it yourself with
+`Build-Exe.cmd`. Windows may say "Windows protected your PC" the first time because the
+file isn't signed: click **More info**, then **Run anyway**.
+
 ## Option 1: a folder on this PC
 
 1. Double-click `Setup-Hourly-Sync.cmd`.

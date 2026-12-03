@@ -89,7 +89,24 @@ def ollama_exe():
     return None
 
 
+def stop_ollama():
+    """Close any Ollama already running (e.g. the tray app started at sign-in without Vulkan),
+    so the copy started below is guaranteed to use the graphics chip."""
+    if os.name != "nt":
+        return
+    was_up = ollama_up()
+    for name in ("ollama app.exe", "ollama.exe"):
+        subprocess.run(["taskkill", "/F", "/IM", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if was_up:
+        log("Closed the Ollama that was already running, to restart it with the graphics chip on.")
+        for _ in range(15):
+            if not ollama_up():
+                break
+            time.sleep(1)
+
+
 def start_ollama():
+    stop_ollama()
     if ollama_up():
         return True
     exe = ollama_exe()

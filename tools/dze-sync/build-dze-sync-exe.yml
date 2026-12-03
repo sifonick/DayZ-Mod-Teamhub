@@ -1,0 +1,52 @@
+# Builds PatchAtlasDzeSync.exe on GitHub (Windows) whenever tools/dze-sync changes, and puts it on
+# the "dze-sync" release, so anyone can download the latest copy from:
+#   https://github.com/sifonick/DayZ-Mod-Teamhub/releases/download/dze-sync/PatchAtlasDzeSync.exe
+# Move this file to .github/workflows/ to switch it on.
+name: Build DZE Sync app
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/dze-sync/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/dze-sync
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the .exe
+        shell: pwsh
+        run: |
+          python -m pip install pyinstaller Pillow
+          python tools/dze-sync/make_brand.py
+          $brand = @()
+          if (Test-Path tools/dze-sync/brand/app.ico) { $brand = @('--icon', "$PWD/tools/dze-sync/brand/app.ico", '--add-data', "$PWD/tools/dze-sync/brand;brand") }
+          python -m PyInstaller --noconfirm --onefile --windowed --name PatchAtlasDzeSync @brand --distpath dist --workpath build --specpath build tools/dze-sync/dze_sync_app.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PatchAtlasDzeSync
+          path: dist/PatchAtlasDzeSync.exe
+
+      - name: Publish to the dze-sync release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dze-sync
+          name: Patch Atlas DZE Sync
+          body: |
+            Download **PatchAtlasDzeSync.exe**, double-click it, enter your community ID and DZE sync key
+            (Patch Atlas > Settings > Sheets > DZE build sync), add your .dze folders and press Save.
+            It then syncs in the background on a schedule.
+          files: dist/PatchAtlasDzeSync.exe
+          make_latest: false

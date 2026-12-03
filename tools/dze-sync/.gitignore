@@ -1,4 +1,6 @@
-# holds your API token: never commit it
 config.json
 state.json
 sync.log
+PatchAtlasDzeSync.exe
+__pycache__/
+brand/

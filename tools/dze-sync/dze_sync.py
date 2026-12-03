@@ -284,6 +284,99 @@ def setup(config_path):
 
 
 # ---------------------------------------------------------------- main
+def run_sync(cfg, state_path, all_files=False, force=False, dry_run=False, out=print):
+    """Send new or changed .dze files to Patch Atlas. `out` receives each line of the report.
+    Returns {"sent", "unchanged", "empty", "problems", "error"}; "error" is a reason the run
+    couldn't start at all (bad settings), else empty."""
+    res = {"sent": 0, "unchanged": 0, "empty": 0, "problems": 0, "error": ""}
+    token = os.environ.get("PATCH_ATLAS_KEY") or cfg.get("sync_key", "")
+    community = os.environ.get("PATCH_ATLAS_COMMUNITY") or cfg.get("community", "")
+    if cfg.get("version") not in ("test", "live"):
+        res["error"] = f"version is '{cfg.get('version')}': use test (Main) or live."
+        return res
+    entries = folder_entries(cfg)
+    if not entries:
+        res["error"] = "No folders set. Add at least one folder of .dze files."
+        return res
+    for f, _ in entries:
+        if not f.is_dir():
+            out(f"  ! Folder not found, skipped: {f}")
+    entries = [(f, t) for f, t in entries if f.is_dir()]
+    if not entries:
+        res["error"] = "None of the folders exist."
+        return res
+    if not dry_run and (not token or not community):
+        res["error"] = ("The sync key or community ID is missing. Both are on Patch Atlas > Settings > Sheets > "
+                        "DZE build sync.")
+        return res
+
+    state_path = Path(state_path)
+    state = {}
+    if state_path.exists():
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+        except ValueError:
+            state = {}
+
+    files = []
+    for folder, ftype in entries:
+        found = sorted(folder.rglob("*.dze") if cfg.get("recursive", True) else folder.glob("*.dze"))
+        out(f"{time.strftime('%Y-%m-%d %H:%M')}  {len(found)} .dze files in {folder}  ({ftype})")
+        files += [(folder, ftype, f) for f in found]
+    for folder, ftype, f in files:
+        rel = f.relative_to(folder).as_posix()
+        skey = f"{folder.name}/{rel}"
+        try:
+            loc, err = locate(f, cfg.get("default_map"))
+        except Exception as e:  # unreadable file
+            loc, err = None, f"could not read ({e})"
+        if err:
+            res["problems"] += 1
+            out(f"  ! {rel}: {err}")
+            continue
+        if loc.get("empty"):
+            res["empty"] += 1
+            out(f"  - {rel}: empty save (no objects), skipped")
+            continue
+        body = {"community": community, "names": names_for(f), "file": rel, "map": loc["map"],
+                "map_x": loc["map_x"], "map_y": loc["map_y"], "objects": loc["objects"], "type": ftype}
+        if force:
+            body["force"] = True
+        digest = hashlib.sha1(json.dumps([body["names"], loc, ftype], sort_keys=True).encode()).hexdigest()
+        if not all_files and state.get(skey) == digest:
+            res["unchanged"] += 1
+            continue
+        if loc["map_x"] is None:   # outside the map: send the object count only, no position
+            body.pop("map_x"); body.pop("map_y"); body.pop("map")
+            why = "prefab, placed per building" if loc.get("relative") else "centre is off the map, position not sent"
+            line = f"  {rel} -> {loc['objects']} objects ({why})"
+        else:
+            line = f"  {rel} -> {loc['map']} X {loc['map_x']} Y {loc['map_y']} ({loc['objects']} objects)"
+        if dry_run:
+            out(line + "  [check only]")
+            continue
+        try:
+            send(cfg, token, body)
+            state[skey] = digest
+            res["sent"] += 1
+            out(line)
+        except urllib.error.HTTPError as e:
+            res["problems"] += 1
+            out(f"  ! {rel}: Patch Atlas answered {e.code} {e.read()[:200].decode('utf-8', 'replace')}")
+            if e.code in (401, 403):
+                break
+        except urllib.error.URLError as e:
+            res["problems"] += 1
+            out(f"  ! {rel}: could not reach Patch Atlas ({e.reason})")
+            break
+
+    if not dry_run:
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        state_path.write_text(json.dumps(state, indent=1, sort_keys=True), encoding="utf-8")
+    out(f"Sent {res['sent']}, unchanged {res['unchanged']}, empty {res['empty']}, problems {res['problems']}.")
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser(description="Send .dze build locations to Patch Atlas.")
     ap.add_argument("--config", type=Path, default=HERE / "config.json")
@@ -297,92 +390,13 @@ def main():
     if args.setup:
         setup(args.config)
         return 0
-
     cfg = load_config(args.config)
     if args.folder:
         cfg["folders"] = [{"path": f.split("=", 1)[0], "type": f.split("=", 1)[1]} if "=" in f else f for f in args.folder]
-    token = os.environ.get("PATCH_ATLAS_KEY") or cfg.get("sync_key", "")
-    community = os.environ.get("PATCH_ATLAS_COMMUNITY") or cfg["community"]
-
-    if cfg["version"] not in ("test", "live"):
-        sys.exit(f"version is '{cfg['version']}' in {args.config.name}: use test (Main) or live.")
-    entries = folder_entries(cfg)
-    if not entries:
-        sys.exit(f"No folders set. Run Setup-Hourly-Sync.cmd, add \"folders\" to {args.config.name}, or use --folder.")
-    for f, _ in entries:
-        if not f.is_dir():
-            print(f"  ! Folder not found, skipped: {f}")
-    entries = [(f, t) for f, t in entries if f.is_dir()]
-    if not entries:
-        sys.exit("None of the folders exist.")
-    if not args.dry_run and (not token or not community):
-        sys.exit("Missing sync_key or community in config.json (or PATCH_ATLAS_KEY / PATCH_ATLAS_COMMUNITY).\n"
-                 "Both are on Patch Atlas > Settings > Sheets > DZE build sync.")
-
-    state = {}
-    if args.state.exists():
-        try:
-            state = json.loads(args.state.read_text(encoding="utf-8"))
-        except ValueError:
-            state = {}
-
-    files = []
-    for folder, ftype in entries:
-        found = sorted(folder.rglob("*.dze") if cfg.get("recursive", True) else folder.glob("*.dze"))
-        print(f"{time.strftime('%Y-%m-%d %H:%M')}  {len(found)} .dze files in {folder}  ({ftype})")
-        files += [(folder, ftype, f) for f in found]
-    sent = skipped = problems = empty = 0
-    for folder, ftype, f in files:
-        rel = f.relative_to(folder).as_posix()
-        skey = f"{folder.name}/{rel}"
-        try:
-            loc, err = locate(f, cfg.get("default_map"))
-        except Exception as e:  # unreadable file
-            loc, err = None, f"could not read ({e})"
-        if err:
-            problems += 1
-            print(f"  ! {rel}: {err}")
-            continue
-        if loc.get("empty"):
-            empty += 1
-            print(f"  - {rel}: empty save (no objects), skipped")
-            continue
-        body = {"community": community, "names": names_for(f), "file": rel, "map": loc["map"],
-                "map_x": loc["map_x"], "map_y": loc["map_y"], "objects": loc["objects"], "type": ftype}
-        if args.force:
-            body["force"] = True
-        digest = hashlib.sha1(json.dumps([body["names"], loc, ftype], sort_keys=True).encode()).hexdigest()
-        if not args.all and state.get(skey) == digest:
-            skipped += 1
-            continue
-        if loc["map_x"] is None:   # outside the map: send the object count only, no position
-            body.pop("map_x"); body.pop("map_y"); body.pop("map")
-            why = "prefab, placed per building" if loc.get("relative") else "centre is off the map, position not sent"
-            line = f"  {rel} -> {loc['objects']} objects ({why})"
-        else:
-            line = f"  {rel} -> {loc['map']} X {loc['map_x']} Y {loc['map_y']} ({loc['objects']} objects)"
-        if args.dry_run:
-            print(line + "  [dry run]")
-            continue
-        try:
-            send(cfg, token, body)
-            state[skey] = digest
-            sent += 1
-            print(line)
-        except urllib.error.HTTPError as e:
-            problems += 1
-            print(f"  ! {rel}: Patch Atlas answered {e.code} {e.read()[:200].decode('utf-8', 'replace')}")
-            if e.code in (401, 403):
-                break
-        except urllib.error.URLError as e:
-            problems += 1
-            print(f"  ! {rel}: could not reach Patch Atlas ({e.reason})")
-            break
-
-    if not args.dry_run:
-        args.state.write_text(json.dumps(state, indent=1, sort_keys=True), encoding="utf-8")
-    print(f"Sent {sent}, unchanged {skipped}, empty {empty}, problems {problems}.")
-    return 1 if problems and not sent else 0
+    res = run_sync(cfg, args.state, args.all, args.force, args.dry_run)
+    if res["error"]:
+        sys.exit(res["error"])
+    return 1 if res["problems"] and not res["sent"] else 0
 
 
 if __name__ == "__main__":
