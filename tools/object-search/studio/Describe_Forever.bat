@@ -42,6 +42,12 @@ python -c "import PIL, numpy, torch, transformers" 2>NUL || (
   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 )
 
+where git >NUL 2>NUL && (
+  echo Getting the latest version of the scripts...
+  git pull --rebase --autostash || echo Couldn't update, carrying on with this version.
+  echo.
+)
+
 python tools\object-search\describe_forever.py
 echo.
 pause
