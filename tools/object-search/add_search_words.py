@@ -38,7 +38,8 @@ SCHEMA = {
     "type": "object",
     "properties": {"objects": {"type": "array", "items": {
         "type": "object",
-        "properties": {"id": {"type": "integer"}, "words": {"type": "array", "items": {"type": "string"}}},
+        "properties": {"id": {"type": "integer"}, "words": {"type": "array", "maxItems": 15,
+                                                  "items": {"type": "string", "maxLength": 40}}},
         "required": ["id", "words"]}}},
     "required": ["objects"],
 }
@@ -126,9 +127,13 @@ def load_descriptions():
     return desc
 
 
-def ask(host, model, prompt, num_ctx, timeout=600):
+def ask(host, model, prompt, num_ctx, size, timeout=600):
+    # num_predict caps the reply: sometimes the AI gets stuck repeating words and never closes the
+    # JSON, which used to run on for thousands of words and then fail anyway.
     body = {"model": model, "messages": [{"role": "user", "content": prompt}], "format": SCHEMA,
-            "stream": False, "options": {"temperature": 0.3, "num_ctx": num_ctx}, "keep_alive": "30m"}
+            "stream": False, "keep_alive": "30m",
+            "options": {"temperature": 0.3, "num_ctx": num_ctx, "num_predict": 120 + 110 * size,
+                        "repeat_penalty": 1.05}}
     if model.startswith("qwen3"):
         body["think"] = False
     req = urllib.request.Request(host.rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
@@ -171,26 +176,34 @@ def main():
     except (urllib.error.URLError, OSError):
         sys.exit(f"Can't reach Ollama at {args.host}. Start the Ollama app, then run this again.")
 
+    def run(batch):
+        """Ask about a batch. If the reply is broken, ask about each half, down to single objects.
+        Returns {position in batch: words}."""
+        listing = "\n".join(f"{i + 1}. {text}" for i, (_, _, text, _) in enumerate(batch))
+        try:
+            res = ask(args.host, args.model, PROMPT.format(objects=listing), args.ctx, len(batch))
+            return {int(o["id"]) - 1: o.get("words", []) for o in res.get("objects", []) if "id" in o}
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                sys.exit(f'Model "{args.model}" isn\'t installed. Run:  ollama pull {args.model}')
+            err = e
+        except Exception as e:  # timeout, broken JSON
+            err = e
+        if len(batch) == 1:
+            print(f"\n  skipped {batch[0][0]['name']}: {err}")
+            return {}
+        half = len(batch) // 2
+        got = run(batch[:half])
+        got.update({k + half: v for k, v in run(batch[half:]).items()})
+        return got
+
     start, failed, n = time.time(), 0, 0
     with open(OUT, "a", encoding="utf-8") as out:
         for s in range(0, len(todo), args.batch):
             batch = todo[s:s + args.batch]
-            listing = "\n".join(f"{i + 1}. {text}" for i, (_, _, text, _) in enumerate(batch))
-            try:
-                res = ask(args.host, args.model, PROMPT.format(objects=listing), args.ctx)
-                got = {int(o["id"]): o.get("words", []) for o in res.get("objects", []) if "id" in o}
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    sys.exit(f'Model "{args.model}" isn\'t installed. Run:  ollama pull {args.model}')
-                failed += len(batch)
-                print(f"\n  skipped a batch: {e}")
-                continue
-            except Exception as e:  # timeout, odd reply: skip, a re-run retries
-                failed += len(batch)
-                print(f"\n  skipped a batch: {e}")
-                continue
+            got = run(batch)
             for i, (it, d, _, fp) in enumerate(batch):
-                words = clean(got.get(i + 1, []), it, d)
+                words = clean(got.get(i, []), it, d)
                 if len(words) < 3:
                     failed += 1
                     continue
