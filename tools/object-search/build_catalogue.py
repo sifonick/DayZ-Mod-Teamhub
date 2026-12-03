@@ -325,8 +325,20 @@ def enrich(items, folder):
                     desc[r["img"]] = r  # later lines win
             except (json.JSONDecodeError, KeyError):
                 pass
-    nf = nd = 0
+    words = {}
+    wpath = os.path.join(folder, "search_words.jsonl")
+    if os.path.exists(wpath):
+        for line in open(wpath, encoding="utf-8"):
+            try:
+                r = json.loads(line)
+                words[r["img"]] = r.get("words") or []  # later lines win
+            except (json.JSONDecodeError, KeyError):
+                pass
+    nf = nd = nw = 0
     for it in items:
+        if words.get(it["img"]):
+            nw += 1
+            it["alsoCalled"] = words[it["img"]]  # add_search_words.py: other names people search for
         f = find_facts(it, facts, by_base) if facts else None
         d = desc.get(it["img"])
         mats = []
@@ -365,7 +377,7 @@ def enrich(items, folder):
         if it.get("condition") and it["condition"] != "not applicable" and it["condition"] not in it["tags"]:
             it["tags"].append(it["condition"])
     if facts or desc:
-        print(f"Game-file facts for {nf} objects, AI descriptions for {nd}.")
+        print(f"Game-file facts for {nf} objects, AI descriptions for {nd}, extra search words for {nw}.")
 
 
 def attach_studio(items, folder):

@@ -5,3 +5,4 @@ studio/STOP.txt
 studio/studio_captures_test.jsonl
 describe_forever.log
 STOP_DESCRIBE.txt
+add_search_words.log

@@ -34,6 +34,8 @@ def document(it):
         parts.append(it["objectType"] + ".")
     if it.get("description"):
         parts.append(it["description"])
+    if it.get("alsoCalled"):  # early, so the 256-token limit never cuts it off
+        parts.append("Also called: " + ", ".join(it["alsoCalled"]) + ".")
     mats = it.get("materials") or []
     if mats:
         parts.append("Made of " + ", ".join(mats[:4]) + ".")

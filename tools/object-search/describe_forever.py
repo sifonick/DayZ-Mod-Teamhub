@@ -14,6 +14,9 @@ runs, and writes everything it does to describe_forever.log (next to this file).
 
 To stop: create a file called STOP_DESCRIBE.txt in this folder. It uploads what it has and stops.
 Run it again to carry on; finished pictures are never redone.
+
+With JOB=words (studio/Add_Search_Words.bat) it does the same with add_search_words.py instead:
+extra search words for every described object, saved to search_words.jsonl.
 """
 import ctypes
 import json
@@ -29,8 +32,13 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))           # tools/object-search
 ROOT = os.path.dirname(os.path.dirname(HERE))                 # repo root
 PY = sys.executable
-OUT = os.path.join(HERE, "descriptions.jsonl")
-LOG = os.path.join(HERE, "describe_forever.log")
+JOB = os.environ.get("JOB", "describe").strip().lower()
+WORDS = JOB == "words"
+SCRIPT = "add_search_words.py" if WORDS else "describe_images.py"
+OUT = os.path.join(HERE, "search_words.jsonl" if WORDS else "descriptions.jsonl")
+OUT_REL = "tools/object-search/" + os.path.basename(OUT)
+LOG = os.path.join(HERE, "add_search_words.log" if WORDS else "describe_forever.log")
+WHAT = "search words" if WORDS else "descriptions"
 STOP = os.path.join(HERE, "STOP_DESCRIBE.txt")
 
 MODEL = os.environ.get("MODEL", "qwen2.5vl:7b")
@@ -114,7 +122,7 @@ def start_ollama():
         log("Ollama isn't installed. Install it from https://ollama.com, then run this again.")
         return False
     log("Starting Ollama...")
-    env = dict(os.environ, OLLAMA_VULKAN="1")    # use the Radeon graphics through Vulkan
+    env = dict(os.environ, OLLAMA_VULKAN="1", OLLAMA_IGPU_ENABLE="1")  # use the built-in Radeon through Vulkan
     flags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
     subprocess.Popen([exe, "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      creationflags=flags)
@@ -167,10 +175,10 @@ def repair_tail():
 
 
 def describe_for(seconds):
-    """Run describe_images.py for up to `seconds`. Returns (exit code or None if paused, pictures left at start)."""
+    """Run SCRIPT (describe_images.py or add_search_words.py) for up to `seconds`. Returns (exit code or None if paused, pictures left at start)."""
     repair_tail()
     env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
-    p = subprocess.Popen([PY, os.path.join(HERE, "describe_images.py"), "--model", MODEL], cwd=ROOT, env=env,
+    p = subprocess.Popen([PY, os.path.join(HERE, SCRIPT), "--model", MODEL], cwd=ROOT, env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     left = [None]
 
@@ -232,16 +240,16 @@ def rebuild():
 def update():
     """Rebuild the catalogue and description search data and upload them, safely alongside
     another PC uploading pictures at the same time (same steps as studio/run_batch.py)."""
-    log("Updating the Object Finder with the new descriptions...")
+    log(f"Updating the Object Finder with the new {WHAT}...")
     if not PUSH or not shutil.which("git"):
         if PUSH:
             log("Git isn't installed for the command line, so this only rebuilds locally. Install Git for "
                 "Windows (https://git-scm.com/download/win) to upload automatically.")
         rebuild()
         return
-    git("add", "--", "tools/object-search/descriptions.jsonl")
+    git("add", "--", OUT_REL)
     if git("diff", "--cached", "--quiet"):
-        git("commit", "-q", "-m", "Object Finder: AI descriptions")
+        git("commit", "-q", "-m", "Object Finder: AI " + WHAT)
     for attempt in range(1, 6):
         git("checkout", "-q", "HEAD", "--", *GENERATED)
         if git("pull", "--rebase", "--autostash", "-q"):
@@ -255,7 +263,7 @@ def update():
         if made:
             git("commit", "-q", "-m", "Object Finder: catalogue and search data update")
         if git("push", "-q") == 0:
-            log("Uploaded. Patch Atlas shows the new descriptions within a few minutes.")
+            log(f"Uploaded. Patch Atlas shows the new {WHAT} within a few minutes.")
             return
         log(f"Another PC uploaded at the same time; trying again ({attempt}/5)...")
         if made:
@@ -271,7 +279,7 @@ def main():
     if os.path.exists(STOP):
         os.remove(STOP)
     keep_awake(True)
-    log(f"Started. Model {MODEL}; the Object Finder is updated every {UPDATE_HOURS:g} hours.")
+    log(f"Started ({WHAT}). Model {MODEL}; the Object Finder is updated every {UPDATE_HOURS:g} hours.")
     if PUSH and shutil.which("git"):
         log("Getting the latest from GitHub...")
         git("pull", "--rebase", "--autostash", "-q")
@@ -288,7 +296,7 @@ def main():
         rc, left = describe_for(UPDATE_HOURS * 3600 - since_update)
         since_update += time.time() - started
         if left == 0:
-            log("Every picture is described.")
+            log("Every object has search words." if WORDS else "Every picture is described.")
             update()
             break
         if rc is None:                       # paused for the regular update (or STOP_DESCRIBE.txt)
@@ -296,12 +304,12 @@ def main():
             since_update, fails = 0.0, 0
             if os.path.exists(STOP):
                 os.remove(STOP)
-                log("Stopped because STOP_DESCRIBE.txt was found. Run Describe_Forever.bat to carry on.")
+                log("Stopped because STOP_DESCRIBE.txt was found. Run the batch file again to carry on.")
                 break
             continue
         if rc == 0:                          # went through the whole list; some may have been skipped
             if last_left is not None and left is not None and left >= last_left:
-                log(f"{left} pictures keep failing, so they've been left out. Everything else is described.")
+                log(f"{left} objects keep failing, so they've been left out. Everything else is described.")
                 update()
                 break
             last_left = left
@@ -320,4 +328,4 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         keep_awake(False)
-        log("Stopped (window closed or Ctrl+C). Run Describe_Forever.bat to carry on.")
+        log("Stopped (window closed or Ctrl+C). Run the batch file again to carry on.")

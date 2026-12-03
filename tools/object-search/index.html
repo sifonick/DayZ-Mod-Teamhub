@@ -316,7 +316,9 @@ async function loadData(){
   items = catData.items;
   SUBCATS = catData.subcats || {};
   for (const it of items){
-    it._text = (it.name + ' ' + (it.class || '') + ' ' + it.tags.join(' ') + ' ' + (it.description || '')).toLowerCase();
+    it.alsoCalled = it.alsoCalled || [];
+    it._also = ' ' + it.alsoCalled.join(' ') + ' ';
+    it._text = (it.name + ' ' + (it.class || '') + ' ' + it.tags.join(' ') + ' ' + (it.description || '') + it._also).toLowerCase();
     it.materials = it.materials || [];
     it._cat0 = it.category; it._sub0 = it.sub;   // its game-folder category, for when it isn't a decal
   }
@@ -393,6 +395,7 @@ function keywordScore(it, ws){
     else if (mi > 0) s += 0.8;
     else if (w === 'rusty' && it.rusty) s += 1;
     else if (it.tags.includes(w)) s += 1;
+    else if (it._also.includes(' ' + w + ' ')) s += 0.9;   // one of its other names (add_search_words.py)
     else if (it._text.includes(w)) s += 0.6;
     else if (w.length > 3 && w.endsWith('s') && it._text.includes(w.slice(0, -1))) s += 0.5;
   }
@@ -645,6 +648,7 @@ function openItem(id, keepFocus){
   if (it.description) rows.push(['About', it.description]);
   rows.push(['Class', it.class ? dispClass(it.class) + src : 'Not known'], ['Model', it.model || 'Not known']);
   if (it.objectType) rows.push(['Type', it.objectType]);
+  if (it.alsoCalled.length) rows.push(['Also called', it.alsoCalled.join(', ')]);
   if (it.materials.length) rows.push(['Made of', it.materials.join(', ') + (it.rusty ? ' (rusty)' : '')]);
   if (it.size){ const [w, h, d] = it.size; rows.push(['Size', `${w} × ${d} m, ${h} m tall (${it.sizeClass})`]); }
   if (it.colours?.length) rows.push(['Colours', it.colours.join(', ')]);

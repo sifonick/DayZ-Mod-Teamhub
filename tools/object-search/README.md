@@ -10,6 +10,7 @@ A search page for every object image in `assets/model-images`. You can search by
 | Map data and the in-game class scan | class name, maps it's placed on | `class-pack/make_class_pack.py` |
 | **Game files** (the PBOs) | **size in metres, what it's made of, map legend type** | `facts/extract_model_facts.py` |
 | **Local AI model** (Ollama) | **a one-line description, object type, colours, condition, more tags** | `describe_images.py` |
+| **Local AI model**, text only | **10-15 other names people search for ("Also called")** | `add_search_words.py` |
 | CLIP image model | picture vectors, for search by look and Find similar | `build_embeddings.py` |
 | MiniLM text model | description vectors, for search by meaning | `build_text_index.py` |
 
@@ -51,6 +52,7 @@ Water, Characters, Weapons, Gear and Effects are skipped by default, because the
 | `catalogue.json` | One entry per object, with everything above merged in. |
 | `model_facts.json` | Size, materials and map type for each model, read from the game files. |
 | `descriptions.jsonl` | The AI descriptions, one line per image. Kept so re-runs skip finished images. |
+| `search_words.jsonl` | The extra search words, one line per object (`studio/Add_Search_Words.bat`). |
 | `classes.json` | Class names (see `class-pack/README.md`). |
 | `embeddings.*`, `text_embeddings.*` | Search data. |
 
