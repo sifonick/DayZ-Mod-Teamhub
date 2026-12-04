@@ -4,3 +4,4 @@ sync.log
 PatchAtlasDzeSync.exe
 __pycache__/
 brand/
+build/

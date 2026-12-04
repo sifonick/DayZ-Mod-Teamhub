@@ -59,6 +59,22 @@ Pushes that don't change `VERSION` don't release anything. Discord needs the rep
 channel's webhook link; it is never stored in the repository. Windows may say "Windows protected your PC" the first time because the
 file isn't signed: click **More info**, then **Run anyway**.
 
+### Microsoft Store version (no "Windows protected your PC")
+
+The Store signs the app for free, so Store installs get no SmartScreen warning.
+
+1. In Partner Center, reserve the name, then copy the three values from **Product management >
+   Product identity** into `msix/msix.json`.
+2. Install the Windows SDK once, then double-click `Build-Msix.cmd`. It makes
+   `build/PatchAtlasDzeSync_<version>_x64.msix` (version from `VERSION`, e.g. 1.4.0 -> 1.4.0.0).
+3. Upload that file to Partner Center (unsigned; the Store signs it). For the listing, use
+   `msix/store-listing-logo-1080.png` and the Patch Atlas privacy page.
+
+The Store copy doesn't install or update itself: the Store does that, so it has no "Install new versions"
+option or "Check for updates" button. It schedules its background sync through the package's alias,
+`%LOCALAPPDATA%\Microsoft\WindowsApps\PatchAtlasDzeSync.exe --run`. For each new version, raise `VERSION`,
+run `Build-Msix.cmd` and upload the new .msix as a new submission. The GitHub .exe is unchanged.
+
 ## Option 1: a folder on this PC
 
 1. Double-click `Setup-Hourly-Sync.cmd`.

@@ -44,6 +44,25 @@ TASK = "Patch Atlas DZE sync"          # same name as the old Setup-Hourly-Sync.
 FROZEN = getattr(sys, "frozen", False)
 WINDOWS = os.name == "nt"
 
+
+def _packaged():
+    """True when running from the Microsoft Store (MSIX) package. Store copies don't install or update
+    themselves: the Store does both, and the package gives the app a fixed command to schedule."""
+    if not WINDOWS:
+        return False
+    try:
+        import ctypes
+        length = ctypes.c_uint32(0)
+        # APPMODEL_ERROR_NO_PACKAGE (15700) means an ordinary .exe; anything else means packaged
+        return ctypes.windll.kernel32.GetCurrentPackageFullName(ctypes.byref(length), None) != 15700
+    except Exception:
+        return False
+
+
+PACKAGED = _packaged()
+# The package's App Execution Alias (AppxManifest.xml): a stable path the scheduled task can run
+ALIAS = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Microsoft" / "WindowsApps" / "PatchAtlasDzeSync.exe"
+
 DATA = Path(os.environ.get("APPDATA") or Path.home()) / APP
 CFG = DATA / "config.json"
 STATE = DATA / "state.json"
@@ -176,6 +195,8 @@ def install_self():
     keeps working if the downloaded copy is moved or deleted. Returns the path to schedule."""
     if not FROZEN:
         return None
+    if PACKAGED:                 # the Store installed it and made the Start menu entry
+        return ALIAS
     me = Path(sys.executable).resolve()
     target = installed_exe()
     if me != target.resolve():
@@ -233,6 +254,8 @@ def version_tuple(v):
 
 def check_update(timeout=15):
     """The newest release's version.json if it's newer than this copy, else None. Never raises."""
+    if PACKAGED:                 # Store copies are updated by the Store
+        return None
     import urllib.request
     try:
         req = urllib.request.Request(UPDATE_URL, headers={"User-Agent": f"PatchAtlasDzeSync/{VERSION}",
@@ -320,7 +343,7 @@ def cleanup_old_versions():
 def background_update(emit):
     """Called by scheduled syncs: install a newer release quietly (it's used from the next run)."""
     cfg = load_settings()
-    if not FROZEN or not cfg.get("auto_update", True):
+    if not FROZEN or PACKAGED or not cfg.get("auto_update", True):
         return
     if time.time() - read_json(UPDATE_STATE).get("checked", 0) < CHECK_EVERY:
         return
@@ -618,7 +641,7 @@ def gui():
         cfg.update(new)
         ok, msg = set_schedule(new["auto"], new["interval"])
         toast(("Saved. " if ok else "Saved, but: ") + msg, ok)
-        if FROZEN and new["auto"] and ok and Path(sys.executable).resolve() != installed_exe().resolve():
+        if FROZEN and not PACKAGED and new["auto"] and ok and Path(sys.executable).resolve() != installed_exe().resolve():
             toast(f"Installed with a Start menu shortcut, so you can delete the downloaded copy.", True)
         refresh_dash()
         if not ok and not quiet:
@@ -1030,7 +1053,8 @@ def gui():
     check(row, "Sync automatically every", auto).pack(side="left")
     ttk.Spinbox(row, from_=15, to=1440, increment=15, textvariable=interval, width=6).pack(side="left", padx=8)
     label(row, "minutes, in the background (no window opens)", 10, SOFT).pack(side="left")
-    check(si, "Install new versions of this app automatically", auto_update).pack(anchor="w", pady=(8, 0))
+    if not PACKAGED:             # the Store keeps Store copies up to date
+        check(si, "Install new versions of this app automatically", auto_update).pack(anchor="w", pady=(8, 0))
 
     adv = card(body)
     adv.pack(fill="x", pady=(14, 0))
@@ -1124,7 +1148,10 @@ def gui():
     urow = tk.Frame(ti, bg=SURFACE)
     urow.pack(side="right", anchor="n")
     update_status = label(urow, "", 9, MUTED, bg=SURFACE)
-    button(urow, "Check for updates", lambda: look_for_update(manual=True)).pack(anchor="e")
+    if PACKAGED:
+        update_status.configure(text="Updates come from the Microsoft Store.")
+    else:
+        button(urow, "Check for updates", lambda: look_for_update(manual=True)).pack(anchor="e")
     update_status.pack(anchor="e", pady=(6, 0))
     grid = tk.Frame(body, bg=BG)
     grid.pack(fill="x", pady=(14, 0))
