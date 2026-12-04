@@ -41252,3 +41252,15 @@
 {"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19.p3d", "file": "assets/model-images-studio/weapons/glock19_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/pistols/glock/glock19/glock19.jpg"]}
 {"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19_tan.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/glock/glock19_tan/glock19_tan.jpg"]}
 {"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19_tan.p3d", "file": "assets/model-images-studio/weapons/glock19_tan_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/pistols/glock/glock19_tan/glock19_tan.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\tools\\obsoletefishingrod.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/gear/tools/obsoletefishingrod/obsoletefishingrod.jpg"]}
+{"sens": 2, "spawn": "DZ\\gear\\tools\\obsoletefishingrod.p3d", "file": "assets/model-images-studio/gear/obsoletefishingrod_2.jpg", "view": 1, "imgs": ["assets/model-images/gear/tools/obsoletefishingrod/obsoletefishingrod.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnp45.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnp45.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnp45.p3d", "file": "assets/model-images-studio/weapons/fnp45_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnp45.p3d.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnx45.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnx45/fnx45.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnx45.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnx45/fnx45.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnx45_arrow.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnx45_arrow/fnx45_arrow.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\fnx45\\fnx45_arrow.p3d", "stuck": true, "view": 1, "imgs": ["assets/model-images/weapons/pistols/fnx45/fnx45_arrow/fnx45_arrow.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/glock/glock19/glock19.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19.p3d", "file": "assets/model-images-studio/weapons/glock19_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/pistols/glock/glock19/glock19.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19_tan.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/weapons/pistols/glock/glock19_tan/glock19_tan.jpg"]}
+{"sens": 2, "spawn": "DZ\\weapons\\pistols\\glock\\glock19_tan.p3d", "file": "assets/model-images-studio/weapons/glock19_tan_2.jpg", "view": 1, "imgs": ["assets/model-images/weapons/pistols/glock/glock19_tan/glock19_tan.jpg"]}
