@@ -1,7 +1,7 @@
 {
   "_help": "Copy these three from Partner Center > your app > Product management > Product identity. They must match exactly, or the Store rejects the package.",
-  "identity_name": "Patch-Atlas.PatchAtlasDZESync",
-  "publisher": "CN=C726F936-629F-467E-84CB-255AF3A1C165",
-  "publisher_display_name": "Patch-Atlas",
+  "identity_name": "PASTE Package/Identity/Name HERE",
+  "publisher": "PASTE Package/Identity/Publisher HERE (starts with CN=)",
+  "publisher_display_name": "PASTE Package/Properties/PublisherDisplayName HERE",
   "display_name": "Patch Atlas DZE Sync"
 }

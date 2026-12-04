@@ -27,11 +27,10 @@ from pathlib import Path
 import dze_sync
 
 APP = "Patch Atlas DZE Sync"
-VERSION = "1.4.1"
+VERSION = "1.4.0"
 BUILT = "4 December 2026"
 CHANGELOG = [   # newest first. Pushing a new VERSION releases it: GitHub builds the .exe, every installed
                 # copy updates itself, and the first entry's notes are posted to Discord.
-    ("1.4.1", ["About: join the Patch Atlas Discord, or support Patch Atlas on Ko-fi"]),
     ("1.4.0", ["Updates itself: new versions install automatically as soon as they're released",
                "Sheet check flags sheets that haven't synced to Patch Atlas for over a day"]),
     ("1.3.0", ["Sheet check: your files compared with your linked Google Sheets",
@@ -84,8 +83,6 @@ OLIVE, OLIVE_HI, AMBER, AMBER_HI, AMBER_INK = "#6b7c3e", "#7d9149", "#e5a830", "
 GOOD, BAD, WARN_BG, WARN_LINE = "#8fbf5a", "#e0705c", "#2a2412", "#6b5520"
 TYPE_COLOURS = ["#e5a830", "#7d9149", "#6aa7d8", "#c78bd6", "#e0705c", "#5fc2b0"]
 SLOGAN = "Map it. Find it. Ship it."
-DISCORD_URL = "https://discord.gg/jmNDv79YG"
-COFFEE_URL = "https://ko-fi.com/sifonick"   # the "Buy me a coffee" button (Ko-fi)
 
 
 def resource(name):
@@ -601,13 +598,6 @@ def gui():
     foot = tk.Frame(nav, bg=NAV)
     foot.pack(side="bottom", fill="x", padx=18, pady=16)
     tk.Frame(nav, bg=LINE, height=1).pack(side="bottom", fill="x", padx=14)
-    links = tk.Frame(foot, bg=NAV)
-    links.pack(anchor="w", pady=(0, 8))
-    for text, url in (("Discord", DISCORD_URL), ("Buy me a coffee", COFFEE_URL)):
-        if url:
-            l_ = label(links, text, 9, AMBER, cursor="hand2")
-            l_.pack(side="left", padx=(0, 12))
-            l_.bind("<Button-1>", lambda e, u=url: webbrowser.open(u))
     label(foot, f"Version {VERSION}", 9, MUTED).pack(anchor="w")
     label(foot, SLOGAN, 9, MUTED).pack(anchor="w")
 
@@ -1189,27 +1179,6 @@ def gui():
     for item in WHATS_NEW:
         w = label(ni, "•  " + item, 9, SOFT, wraplength=360)
         w.pack(anchor="w", pady=2)
-
-    comm = card(body)
-    comm.pack(fill="x", pady=(14, 0))
-    ci = tk.Frame(comm, bg=SURFACE)
-    ci.pack(fill="x", padx=18, pady=14)
-    ct = tk.Frame(ci, bg=SURFACE)
-    ct.pack(side="left", fill="x", expand=True)
-    label(ct, "COMMUNITY", 8, AMBER, "bold").pack(anchor="w", pady=(0, 6))
-    label(ct, "Questions, ideas or a bug? Come and say hello on the Patch Atlas Discord."
-          + ("\nIf Patch Atlas saves you time, you can buy me a coffee to help keep it running." if COFFEE_URL else ""),
-          10, SOFT).pack(anchor="w")
-    cb_ = tk.Frame(ci, bg=SURFACE)
-    cb_.pack(side="right")
-    if COFFEE_URL:
-        button(cb_, "☕  Buy me a coffee", lambda: webbrowser.open(COFFEE_URL), "accent").pack(side="right")
-    discord_btn = button(cb_, "Join the Discord", lambda: webbrowser.open(DISCORD_URL))
-    discord_btn.configure(bg="#5865F2", fg="#ffffff", activebackground="#4752c4", activeforeground="#ffffff",
-                          highlightthickness=0, font=F(10, "bold"))
-    discord_btn.bind("<Enter>", lambda e: discord_btn.configure(bg="#4752c4"))
-    discord_btn.bind("<Leave>", lambda e: discord_btn.configure(bg="#5865F2"))
-    discord_btn.pack(side="right", padx=(0, 8) if COFFEE_URL else 0)
 
     def about_on_show():
         about_vals["site"].configure(text="Live site" if version.get() == "live" else "Development (Main)")
