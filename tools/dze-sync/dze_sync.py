@@ -4,7 +4,10 @@ DZE location sync for Patch Atlas.
 Reads every .dze file in a folder (DayZ Editor saves, binary or JSON), works out
 where each build sits (the median of its objects' X/Z) and how many objects it
 has, and sends both to Patch Atlas. Patch Atlas puts it on the build tracker row (Map task) whose
-name matches the file name, with or without ".dze", so it shows on the map.
+name matches the file name, so it shows on the map. Small differences are allowed: case,
+spaces, _ - . ".dze" and leading zeros (02 = 2) are ignored, and a near-identical name (a typo) still matches, but
+numbers must match exactly. If the task had no map icon yet, it gets the icon used by the other
+tasks of the same build type.
 
 Only rows that are still unplaced, or that this sync placed before, are moved:
 pins someone placed by hand stay where they are (use --force to override).
@@ -144,11 +147,185 @@ def names_for(path):
     return out
 
 
+# ---------------------------------------------------------------- matching file names to tasks
+def name_key(name):
+    """Compare names ignoring case, spaces, _ - . a .dze ending and leading zeros:
+    "Bala Kalay Car-Trader" == "bala_kalay_car_trader.dze", "Land_Border_02" == "land border 2"."""
+    n = name.strip().lower()
+    if n.endswith(".dze"):
+        n = n[:-4]
+    # numbers without leading zeros ("02" == "2"), each kept apart so "1_23" never equals "12_3"
+    n = re.sub(r"\d+", lambda m: f"#{int(m.group())}#", n)
+    return re.sub(r"[^a-z0-9#]", "", n)
+
+
+def _numbers(key):
+    return [int(x) for x in re.findall(r"\d+", key)]
+
+
+def match_tasks(path, task_names):
+    """The Patch Atlas task names that belong to this file. Exact match after ignoring case and
+    punctuation first; otherwise the closest name if it's clearly the closest and nearly the same
+    (a typo, a missing or extra letter or word). Numbers must always match exactly, so
+    096_044_roadblock never matches 097_045_roadblock."""
+    import difflib
+    want = name_key(path.name)
+    if not want:
+        return []
+    by_key = {}
+    for t in task_names:
+        k = name_key(t)
+        if k:
+            by_key.setdefault(k, []).append(t)
+    if want in by_key:
+        return by_key[want]
+    nums = _numbers(want)
+    scored = []
+    for k, names in by_key.items():
+        if _numbers(k) != nums:
+            continue
+        sm = difflib.SequenceMatcher(None, want, k)
+        if sm.real_quick_ratio() < 0.8 or sm.quick_ratio() < 0.8:
+            continue
+        ratio = sm.ratio()
+        # one name inside the other ("tajbeg_palace" / "tajbeg_palace_v2") counts as close too
+        if len(want) >= 6 and len(k) >= 6 and (want in k or k in want):
+            ratio = max(ratio, 0.9)
+        scored.append((ratio, k, names))
+    scored.sort(reverse=True)
+    if scored and scored[0][0] >= 0.85 and (len(scored) == 1 or scored[0][0] - scored[1][0] >= 0.04):
+        return scored[0][2]
+    return []
+
+
 # ---------------------------------------------------------------- Patch Atlas
-def endpoint(cfg):
+def endpoint(cfg, name="dze_set_location"):
     base = (cfg["base_url"] or f"https://{cfg['app']}.bubbleapps.io").rstrip("/")
     ver = "" if cfg["version"] == "live" else f"/version-{cfg['version']}"
-    return f"{base}{ver}/api/1.1/wf/dze_set_location"
+    return f"{base}{ver}/api/1.1/wf/{name}"
+
+
+def parse_task_info(text):
+    """Patch Atlas's reply: task rows, then "##SHEETS##", then the linked sheets.
+    Task row: name~~sheet id~~DZE file~~DZE type. Sheet: id~~name~~link~~last synced~~row count.
+    (An older site sends only names joined by ||; that still works.)"""
+    rows_part, _, sheets_part = text.partition("##SHEETS##")
+    tasks, sheets = [], []
+    for row in rows_part.split("||"):
+        f = [x.strip() for x in row.split("~~")]
+        if f and f[0]:
+            f += [""] * (4 - len(f))
+            tasks.append({"name": f[0], "sheet": f[1], "file": f[2], "type": f[3]})
+    for row in sheets_part.split("||"):
+        f = [x.strip() for x in row.split("~~")]
+        if len(f) >= 2 and f[0]:
+            f += [""] * (5 - len(f))
+            sheets.append({"id": f[0], "name": f[1] or "Sheet", "url": f[2], "synced": f[3], "rows": f[4]})
+    return {"tasks": tasks, "sheets": sheets}
+
+
+def fetch_task_info(cfg, key, community):
+    """{"tasks": [...], "sheets": [...]} for the community, or None if Patch Atlas couldn't say
+    (older site version, wrong key, offline): then files are matched by their exact name, as before."""
+    body = json.dumps({"community": community, "key": key}).encode()
+    req = urllib.request.Request(endpoint(cfg, "dze_task_names"), data=body, method="POST",
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            text = r.read().decode("utf-8", "replace").strip()
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
+    if not text or text.startswith("{"):   # a JSON reply means the key was refused or nothing came back
+        return None
+    return parse_task_info(text)
+
+
+def fetch_task_names(cfg, key, community):
+    info = fetch_task_info(cfg, key, community)
+    return None if info is None else [t["name"] for t in info["tasks"]]
+
+
+def closest_task(path, task_names):
+    """(closest task name, why it didn't match) for a file with no match, or ("", "")."""
+    import difflib
+    want = name_key(path.name)
+    words = re.sub(r"#\d+#", "", want)
+    best, best_r = "", 0.0
+    for t in task_names:
+        k = name_key(t)
+        if not k:
+            continue
+        r = difflib.SequenceMatcher(None, want, k).ratio()
+        if words and words == re.sub(r"#\d+#", "", k):
+            r = max(r, 0.95)
+        if r > best_r:
+            best, best_r = t, r
+    if best_r < 0.6:
+        return "", ""
+    k = name_key(best)
+    if _numbers(k) != _numbers(want):
+        return best, "number differs"
+    return best, "no row with this name"
+
+
+def scan_files(cfg):
+    """[(folder Path, type, file Path)] for every .dze file in the configured folders."""
+    files = []
+    for folder, ftype in folder_entries(cfg):
+        if folder.is_dir():
+            found = sorted(folder.rglob("*.dze") if cfg.get("recursive", True) else folder.glob("*.dze"))
+            files += [(folder, ftype, f) for f in found]
+    return files
+
+
+def sheet_check(cfg):
+    """Compare the .dze files with the rows in the community's linked sheets.
+    Returns {"error": ..., "sheets": [...], "no_row": [...], "no_file": [...], "renamed": [...]}."""
+    token = os.environ.get("PATCH_ATLAS_KEY") or cfg.get("sync_key", "")
+    community = os.environ.get("PATCH_ATLAS_COMMUNITY") or cfg.get("community", "")
+    out = {"error": "", "sheets": [], "no_row": [], "no_file": [], "renamed": []}
+    if not token or not community:
+        out["error"] = "Add your community ID and sync key in Settings first."
+        return out
+    info = fetch_task_info(cfg, token, community)
+    if info is None:
+        out["error"] = ("Couldn't get your sheet rows from Patch Atlas. Check the sync key and that "
+                        "you're online.")
+        return out
+    sheets = {s["id"]: s for s in info["sheets"]}
+    out["sheets"] = info["sheets"]
+    names = [t["name"] for t in info["tasks"]]
+    by_name = {}
+    for t in info["tasks"]:
+        by_name.setdefault(t["name"], t)
+    used, used_sheets = set(), set()
+    for folder, ftype, f in scan_files(cfg):
+        rel = f.relative_to(folder).as_posix()
+        try:
+            loc, _ = locate(f, cfg.get("default_map"))
+            if loc and loc.get("empty"):
+                continue                      # empty saves are never sent, so they need no row
+        except Exception:
+            pass
+        matched = match_tasks(f, names)
+        if not matched:
+            best, why = closest_task(f, names)
+            out["no_row"].append({"file": rel, "name": f.name, "type": ftype, "closest": best, "why": why})
+            continue
+        for n in matched:
+            used.add(n)
+            used_sheets.add(by_name[n]["sheet"])
+        if name_key(f.name) != name_key(matched[0]):
+            out["renamed"].append({"file": rel, "type": ftype, "task": matched[0],
+                                   "sheet": sheets.get(by_name[matched[0]]["sheet"], {}).get("name", "")})
+    # sheet rows nothing matched, from the sheets that hold .dze builds (so ordinary to-do rows in
+    # other sheets aren't listed)
+    for t in info["tasks"]:
+        if t["name"] in used or t["sheet"] not in used_sheets:
+            continue
+        out["no_file"].append({"task": t["name"], "type": t["type"],
+                               "sheet": sheets.get(t["sheet"], {}).get("name", "")})
+    return out
 
 
 def send(cfg, key, body):
@@ -318,6 +495,16 @@ def run_sync(cfg, state_path, all_files=False, force=False, dry_run=False, out=p
         except ValueError:
             state = {}
 
+    state_before = set(state)
+    tasks = None if dry_run and (not token or not community) else fetch_task_names(cfg, token, community)
+    if tasks is None and not dry_run:
+        out("  (Couldn't get the task list from Patch Atlas, so files only match tasks with exactly "
+            "the same name.)")
+    res["unmatched"] = 0
+    res["types"] = {}
+    res["changes"] = []        # what was sent, for notifications (Discord)
+    unmatched = []
+
     files = []
     for folder, ftype in entries:
         found = sorted(folder.rglob("*.dze") if cfg.get("recursive", True) else folder.glob("*.dze"))
@@ -326,6 +513,8 @@ def run_sync(cfg, state_path, all_files=False, force=False, dry_run=False, out=p
     for folder, ftype, f in files:
         rel = f.relative_to(folder).as_posix()
         skey = f"{folder.name}/{rel}"
+        ts = res["types"].setdefault(ftype, {"files": 0, "placed": 0, "unmatched": 0, "empty": 0})
+        ts["files"] += 1
         try:
             loc, err = locate(f, cfg.get("default_map"))
         except Exception as e:  # unreadable file
@@ -336,22 +525,39 @@ def run_sync(cfg, state_path, all_files=False, force=False, dry_run=False, out=p
             continue
         if loc.get("empty"):
             res["empty"] += 1
+            ts["empty"] += 1
             out(f"  - {rel}: empty save (no objects), skipped")
             continue
-        body = {"community": community, "names": names_for(f), "file": rel, "map": loc["map"],
+        names = names_for(f)
+        note = ""
+        if tasks is not None:
+            matched = match_tasks(f, tasks)
+            if not matched:
+                res["unmatched"] += 1
+                ts["unmatched"] += 1
+                unmatched.append(rel)
+                continue
+            if f.name not in matched and f.stem not in matched:
+                note = f"  (matched to task \"{matched[0]}\")"
+            names = matched + [n for n in names if n not in matched]
+        body = {"community": community, "names": names, "file": rel, "map": loc["map"],
                 "map_x": loc["map_x"], "map_y": loc["map_y"], "objects": loc["objects"], "type": ftype}
         if force:
             body["force"] = True
-        digest = hashlib.sha1(json.dumps([body["names"], loc, ftype], sort_keys=True).encode()).hexdigest()
+        # "matched" changes the fingerprint once, so files sent before tasks were matched (when a
+        # file could be "sent" without any task to land on) are sent again on the first run.
+        sig = [body["names"], loc, ftype] + (["matched"] if tasks is not None else [])
+        digest = hashlib.sha1(json.dumps(sig, sort_keys=True).encode()).hexdigest()
         if not all_files and state.get(skey) == digest:
             res["unchanged"] += 1
+            ts["placed"] += 1
             continue
         if loc["map_x"] is None:   # outside the map: send the object count only, no position
             body.pop("map_x"); body.pop("map_y"); body.pop("map")
             why = "prefab, placed per building" if loc.get("relative") else "centre is off the map, position not sent"
-            line = f"  {rel} -> {loc['objects']} objects ({why})"
+            line = f"  {rel} -> {loc['objects']} objects ({why}){note}"
         else:
-            line = f"  {rel} -> {loc['map']} X {loc['map_x']} Y {loc['map_y']} ({loc['objects']} objects)"
+            line = f"  {rel} -> {loc['map']} X {loc['map_x']} Y {loc['map_y']} ({loc['objects']} objects){note}"
         if dry_run:
             out(line + "  [check only]")
             continue
@@ -359,6 +565,10 @@ def run_sync(cfg, state_path, all_files=False, force=False, dry_run=False, out=p
             send(cfg, token, body)
             state[skey] = digest
             res["sent"] += 1
+            ts["placed"] += 1
+            res["changes"].append({"file": rel, "type": ftype, "map": loc.get("map", ""),
+                                   "map_x": loc["map_x"], "map_y": loc["map_y"], "objects": loc["objects"],
+                                   "task": names[0] if tasks is not None else "", "new": skey not in state_before})
             out(line)
         except urllib.error.HTTPError as e:
             res["problems"] += 1
@@ -370,10 +580,16 @@ def run_sync(cfg, state_path, all_files=False, force=False, dry_run=False, out=p
             out(f"  ! {rel}: could not reach Patch Atlas ({e.reason})")
             break
 
+    res["unmatched_files"] = unmatched
+    if unmatched:
+        shown = ", ".join(unmatched[:12]) + (f" and {len(unmatched) - 12} more" if len(unmatched) > 12 else "")
+        out(f"  ? No task on Patch Atlas for {len(unmatched)} file(s): {shown}. Add a row with the file's "
+            "name to your sheet and it's placed on the next sync.")
     if not dry_run:
         state_path.parent.mkdir(parents=True, exist_ok=True)
         state_path.write_text(json.dumps(state, indent=1, sort_keys=True), encoding="utf-8")
-    out(f"Sent {res['sent']}, unchanged {res['unchanged']}, empty {res['empty']}, problems {res['problems']}.")
+    out(f"Sent {res['sent']}, unchanged {res['unchanged']}, empty {res['empty']}, "
+        f"no matching task {res['unmatched']}, problems {res['problems']}.")
     return res
 
 

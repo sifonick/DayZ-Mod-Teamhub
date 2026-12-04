@@ -22,20 +22,41 @@ don't appear).
 
 `PatchAtlasDzeSync.exe` does everything below without a command window:
 
-1. Double-click it. Enter your **community ID** and **DZE sync key** (Patch Atlas > Settings >
-   Sheets > DZE build sync), choose Live or Development, and **Add folder** for each folder of
-   .dze files, giving each a build type (Builds, Prefabs, Roadblocks...).
+1. Double-click it. In **Settings**, enter your **community ID** and **DZE sync key** (Patch Atlas >
+   Settings > Sheets > DZE build sync) and choose Live or Development. In **Folders**, **Add folder**
+   for each folder of .dze files, giving each a build type (Builds, Prefabs, Roadblocks...).
 2. Press **Save**. It copies itself to `%LOCALAPPDATA%\Programs\Patch Atlas DZE Sync`, adds a Start
    menu shortcut and syncs in the background every hour (or whatever you set). No window opens.
-3. Open it again from the Start menu any time to change settings, **Sync now**, **Check files**
-   (shows what would be sent, sends nothing) or **Open log**.
+3. Open it again from the Start menu any time. The menu on the left has:
+   - **Dashboard**: last and next sync, how many builds are on the map per build type, the latest
+     sync's results, **Sync now** and **Check files** (shows what would be sent, sends nothing).
+   - **Sheet check**: your files compared with the rows in your linked Google Sheets: files with no
+     row (with the closest row and why it didn't match), rows with no file, and files matched despite
+     a different name. **Open** opens a sheet; **Copy all names** copies the missing names to paste
+     into your sheet.
+   - **Folders**, **Settings**, **Activity log**, **Help** and **About** (version number and what's new).
 
 Settings, the list of sent files and the log are in `%APPDATA%\Patch Atlas DZE Sync`.
 Untick "Sync automatically" and Save to stop the background sync.
 
-Get the .exe from the `dze-sync` release on GitHub (built automatically by
-`build-dze-sync-exe.yml` once it's in `.github/workflows/`), or build it yourself with
-`Build-Exe.cmd`. Windows may say "Windows protected your PC" the first time because the
+Get the .exe from the `dze-sync` release on GitHub
+(https://github.com/sifonick/DayZ-Mod-Teamhub/releases/download/dze-sync/PatchAtlasDzeSync.exe), or build
+it yourself with `Build-Exe.cmd`.
+
+### Releasing a new version (updates and Discord)
+
+1. In `dze_sync_app.py`, raise `VERSION` (e.g. 1.4.0 -> 1.5.0) and add an entry at the top of
+   `CHANGELOG` with what's new.
+2. Commit and push. The **Release DZE Sync app** workflow (`.github/workflows/dze-sync-release.yml`)
+   builds the .exe, makes the release `dze-sync-v1.5.0`, updates the `dze-sync` release and posts
+   the change log to Discord.
+3. Every installed copy finds the new version within a few hours (or when it's opened, with an
+   **Update and restart** button) and installs it. Untick "Install new versions of this app
+   automatically" in Settings to stop that.
+
+Pushes that don't change `VERSION` don't release anything. Discord needs the repository secret
+`DZE_SYNC_DISCORD_WEBHOOK` (GitHub > Settings > Secrets and variables > Actions) set to the
+channel's webhook link; it is never stored in the repository. Windows may say "Windows protected your PC" the first time because the
 file isn't signed: click **More info**, then **Run anyway**.
 
 ## Option 1: a folder on this PC
