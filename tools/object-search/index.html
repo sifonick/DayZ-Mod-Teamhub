@@ -159,6 +159,32 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   #sheet .detail-body{grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:14px}
 }
 @media(pointer:coarse){#sheet .btn{min-height:44px}}
+
+body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspector-width)}
+#sheet{inset:0 0 0 auto;width:var(--inspector-width);z-index:8}
+#sheet .panel{width:100%;border-inline-start:1px solid var(--line)}
+.inspector-nav{display:flex;gap:8px}
+.inspector-nav button:disabled{opacity:.45}
+#dMore summary{cursor:pointer;font-weight:600;padding:8px 0}
+#dMore[open] summary{margin-bottom:5px}
+#dMore[open] .less-label,#dMore:not([open]) .more-label{display:inline}
+#dMore[open] .more-label,#dMore:not([open]) .less-label{display:none}
+#dExtra{margin-bottom:8px}
+.pa-badge{white-space:nowrap}
+.card[aria-current="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){body{transition:padding-inline-end .18s ease-out}}
+@media(max-width:700px){
+ body.inspecting{--inspector-width:clamp(210px,68vw,410px)}
+ body.inspecting main{padding:8px 4px 30px}
+ body.inspecting .grid,body.inspecting .grid.dense{grid-template-columns:minmax(0,1fr);gap:7px}
+ body.inspecting .filters{position:static}
+ body.inspecting .band,body.inspecting .filters,body.inspecting .foot{display:none}
+ #sheet .detail-body{grid-template-columns:minmax(0,1fr)}
+ #sheet .panel{padding:8px;gap:7px}
+ #dList,#dExtra{grid-template-columns:minmax(0,1fr);gap:2px}
+ #dList dd,#dExtra dd{margin-bottom:5px}
+ #sheet h2{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -211,15 +237,15 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   <p>This website is not affiliated or authorized by Bohemia Interactive a.s. Bohemia Interactive, ARMA, DAYZ and all associated logos and designs are trademarks or registered trademarks of Bohemia Interactive a.s. Object images are screenshots of the game, shown for non-commercial use.</p>
 </footer>
 <div class="sheet" id="sheet" aria-hidden="true">
-  <div class="shade" id="shade"></div>
-  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="panel" role="region" aria-labelledby="dTitle">
     <div class="detail-head"><h2 id="dTitle"></h2><button class="close" id="close" type="button" aria-label="Close">&times;</button></div>
+    <nav class="inspector-nav" aria-label="Browse results"><button class="btn" id="dPrev" type="button">Previous</button><button class="btn" id="dNext" type="button">Next</button></nav>
     <div class="actions" id="dActions"></div>
     <div class="detail-body">
       <figure><div id="dPhoto"></div><figcaption class="srcline" id="dSrc"></figcaption></figure>
       <dl id="dList"></dl>
     </div>
-    <div class="tags" id="dTags"></div>
+    <details id="dMore"><summary><span class="more-label">See more</span><span class="less-label">See less</span></summary><dl id="dExtra"></dl><div class="tags" id="dTags"></div></details>
   </div>
 </div>
 <div class="sheet" id="vsheet" aria-hidden="true">
@@ -589,6 +615,11 @@ async function run(){
   $('empty').hidden = ranked.length > 0;
   $('empty').textContent = q ? 'Nothing matched. Try fewer or different words, or clear the filters.' : 'No objects match these filters.';
   more();
+  if ($('sheet').classList.contains('open')){
+    const current = +$('dActions').dataset.id;
+    if (!results.length) closeSheet();
+    else openItem(resultIndex(current) >= 0 ? current : results[0].id, true);
+  }
   // scrolled down the old results? bring the new ones up to just under the sticky bar
   const top = $('grid').getBoundingClientRect().top, bar = document.querySelector('.filters').offsetHeight;
   if (top < bar) window.scrollBy({top: top - bar - 12});
@@ -654,7 +685,7 @@ document.addEventListener('error', e => {
   if (e.target.matches?.('img[data-studio]')){ const it = items[+e.target.dataset.i]; e.target.outerHTML = it ? oldMarkup(it) : missingPhoto; }
   else if (e.target.matches?.('img[data-old]')) e.target.outerHTML = missingPhoto;
 }, true);
-const badge = it => studioOn(it) ? `<span class="pa-badge" title="Photographed in Patch Atlas Studio">${CAM}PA studio</span>` : '';
+const badge = it => studioOn(it) ? `<span class="pa-badge" title="Photographed in Patch Atlas Studio">${CAM}PA</span>` : '';
 function hostClick(action, img){
   try {
     const d = window.parent.document, el = d.getElementById(/^rule/.test(action) ? 'pa-of-rule' : 'pa-of-img');
@@ -758,15 +789,28 @@ setInterval(() => { if (readHost()){ refreshPics(); applyRules(); } }, 2000);
 function copy(text, what){
   navigator.clipboard.writeText(text).then(() => toast(`Copied ${what}`), () => toast('Copy failed: select the text instead'));
 }
+function resultIndex(id){
+  const index = results.findIndex(it => it.id === id);
+  return index >= 0 ? index : results.findIndex(it => it.id === items[id]?.pairOf);
+}
+function stepItem(offset){
+  const i = resultIndex(+$('dActions').dataset.id);
+  const next = results[i + offset];
+  if (i < 0 || !next) return;
+  while (shown <= i + offset) more();
+  openItem(next.id, true);
+  $('grid').querySelector('.card[aria-current]')?.scrollIntoView({block:'nearest'});
+}
 function openItem(id, keepFocus){
   const it = items[id];
   $('dPhoto').innerHTML = photoMarkup(it);
-  $('dSrc').innerHTML = studioOn(it) ? `<span class="pa-badge">${CAM}PA studio</span> Photographed in Patch Atlas Studio` : (oldPath(it.img) ? 'Older picture: not photographed in Patch Atlas Studio yet' : '');
+  $('dSrc').innerHTML = studioOn(it) ? badge(it) : (oldPath(it.img) ? 'Older picture: not photographed in Patch Atlas Studio yet' : '');
   $('dTitle').textContent = it.name;
   const src = { 'vanilla': ' (vanilla)' }[it.classSource] || '';
   const rows = [];
   if (it.description) rows.push(['About', it.description]);
   rows.push(['Editor identifier', (editorType(it) || 'Not known') + src], ['Model file', modelPath(it) || 'Not known']);
+  const primaryCount = rows.length;
   if (it.objectType) rows.push(['Type', it.objectType]);
   if (it.alsoCalled.length) rows.push(['Also called', it.alsoCalled.join(', ')]);
   if (it.materials.length) rows.push(['Made of', it.materials.join(', ') + (it.rusty ? ' (rusty)' : '')]);
@@ -775,7 +819,9 @@ function openItem(id, keepFocus){
   if (it.condition && it.condition !== 'not applicable') rows.push(['Condition', it.condition]);
   if (it.mapType) rows.push(['Map legend', it.mapType]);
   rows.push(['Category', it.category], ['Placed on', it.maps.length ? it.maps.join(', ') : 'Not in the map data'], ['Asset set', it.set]);
-  $('dList').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  const facts = list => list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('dList').innerHTML = facts(rows.slice(0, primaryCount));
+  $('dExtra').innerHTML = facts(rows.slice(primaryCount));
   const acts = [];
   acts.push(`<button class="btn" data-list aria-pressed="${inList(it)}">${inList(it) ? 'In my list �' : 'Add to my list'}</button>`);
   if (editorType(it)) acts.push(`<button class="btn primary" data-copy="class">Copy editor identifier</button>`);
@@ -802,12 +848,28 @@ function openItem(id, keepFocus){
   const canSimilar = ai.image.vecs || ai.text.vecs;
   acts.push(`<button class="btn" data-similar ${canSimilar ? '' : 'disabled title="Needs the AI search data"'}>Find similar</button>`);
   $('dActions').innerHTML = acts.join('');
+  const opening = !$('sheet').classList.contains('open');
+  const changed = opening || +$('dActions').dataset.id !== id;
   $('dActions').dataset.id = id;
+  document.body.classList.add('inspecting');
+  const index = resultIndex(id);
+  $('dPrev').disabled = index < 1;
+  $('dNext').disabled = index < 0 || index >= results.length - 1;
+  $('grid').querySelector('.card[aria-current]')?.removeAttribute('aria-current');
+  if (index >= 0) $('grid').querySelector('.card[data-id="' + results[index].id + '"]')?.setAttribute('aria-current','true');
+  if (opening) $('dMore').open = false;
+  if (changed) $('sheet').querySelector('.panel').scrollTop = 0;
   $('dTags').innerHTML = it.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('');
   $('sheet').classList.add('open'); $('sheet').setAttribute('aria-hidden', 'false');
-  if (!keepFocus) $('close').focus();
+  if (opening && !keepFocus) $('close').focus({preventScroll:true});
 }
-function closeSheet(){ $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden', 'true'); }
+function closeSheet(){
+  if (!$('sheet').classList.contains('open')) return;
+  const card = $('grid').querySelector('.card[aria-current]');
+  card?.removeAttribute('aria-current');
+  document.body.classList.remove('inspecting');
+  if ($('sheet').contains(document.activeElement)) card?.focus({preventScroll:true});
+  $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden', 'true'); }
 
 // ---------- my list: pick objects and download them for DayZ Editor ----------
 // Saved in this browser by model + class, so it survives catalogue rebuilds.
@@ -1070,9 +1132,10 @@ $('grid').addEventListener('click', e => {
   if (a){ toggleList(items[+a.dataset.add]); return; }
   const c = e.target.closest('.card'); if (c) openItem(+c.dataset.id);
 });
-$('shade').addEventListener('click', closeSheet);
+$('dPrev').addEventListener('click', () => stepItem(-1));
+$('dNext').addEventListener('click', () => stepItem(1));
 $('close').addEventListener('click', closeSheet);
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeSheet(); closeVis(); closeList(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if ($('lsheet').classList.contains('open')) closeList(); else if ($('vsheet').classList.contains('open')) closeVis(); else closeSheet(); } });
 $('dActions').addEventListener('click', e => {
   const it = items[+$('dActions').dataset.id], b = e.target.closest('button'); if (!b) return;
   if (b.dataset.copy === 'class') copy(editorType(it), 'editor identifier');
@@ -1096,7 +1159,7 @@ $('dActions').addEventListener('click', e => {
     for (const x of $('dActions').querySelectorAll('[data-side]')) x.setAttribute('aria-pressed', x === b);
   }
   else if ('list' in b.dataset){ toggleList(it); b.setAttribute('aria-pressed', inList(it)); b.textContent = inList(it) ? 'In my list �' : 'Add to my list'; }
-  else if ('similar' in b.dataset){ similarTo = it.id; $('q').value = ''; closeSheet(); run(); window.scrollTo({ top: 0 }); }
+  else if ('similar' in b.dataset){ similarTo = it.id; $('q').value = ''; run(); window.scrollTo({ top: 0 }); }
 });
 
 loadData().then(() => {
