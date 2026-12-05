@@ -90,7 +90,9 @@ main{padding:20px max(5vw,16px) 48px}
 .cw{position:relative;display:flex}.cw>.card{flex:1;min-width:0}
 .add{position:absolute;right:6px;top:6px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(10,12,8,.72);color:#f1eee4;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .add[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:17px}
-.listbtn{position:fixed;right:18px;bottom:18px;z-index:9;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.categoryrow{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:0}
+.categoryrow .cats{min-width:0;flex:1}
+.listbtn{flex:none;white-space:nowrap;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .lrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .lrow img{width:52px;height:52px;object-fit:contain;background:var(--thumb);border-radius:6px}
 .lrow .nm{font-weight:600;font-size:14px;overflow-wrap:anywhere}.lrow .sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
@@ -153,7 +155,10 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   </div>
 </header>
 <div class="filters">
-  <div class="cats" id="cats" aria-label="Category"></div>
+  <div class="categoryrow">
+    <div class="cats" id="cats" aria-label="Category"></div>
+    <button class="listbtn" id="listbtn" type="button" hidden>My list (0)</button>
+  </div>
   <div class="cats subcats" id="subcats" aria-label="Sub-category" hidden></div>
   <div class="facets" id="facets">
     <label><span class="fl">Map</span> <select id="map">
@@ -192,11 +197,11 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   <div class="shade" id="shade"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
     <button class="close" id="close" aria-label="Close">?</button>
+    <h2 id="dTitle"></h2>
+    <div class="actions" id="dActions"></div>
     <div id="dPhoto"></div>
     <div class="srcline" id="dSrc"></div>
-    <h2 id="dTitle"></h2>
     <dl id="dList"></dl>
-    <div class="actions" id="dActions"></div>
     <div class="tags" id="dTags"></div>
   </div>
 </div>
@@ -212,7 +217,6 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
     <div class="vis-tree" id="vDirs"></div>
   </div>
 </div>
-<button class="listbtn" id="listbtn" type="button" hidden>My list (0)</button>
 <div class="sheet" id="lsheet" aria-hidden="true">
   <div class="shade" id="lshade"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lTitle">
