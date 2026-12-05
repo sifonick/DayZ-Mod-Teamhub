@@ -90,6 +90,7 @@ main{padding:20px max(5vw,16px) 48px}
 .cw{position:relative;display:flex}.cw>.card{flex:1;min-width:0}
 .add{position:absolute;right:6px;top:6px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(10,12,8,.72);color:#f1eee4;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .add[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:17px}
+.list-guide{margin:0;padding:10px max(5vw,16px);font-size:14px;line-height:1.45;color:var(--ink)}
 .categoryrow{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:0}
 .categoryrow .cats{min-width:0;flex:1}
 .listbtn{flex:none;white-space:nowrap;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -151,12 +152,13 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 #sheet .btn{min-height:36px;padding:4px 10px;font-size:14px;line-height:1.2}
 #sheet .detail-body{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
 #sheet figure{margin:0;min-width:0}
-#dPhoto img,#dPhoto .studio-missing{display:grid;width:100%;height:clamp(88px,22vh,185px);height:clamp(88px,22dvh,185px);aspect-ratio:auto;object-fit:contain;border-radius:6px}
+#dPhoto img,#dPhoto .studio-missing{display:grid;width:100%;height:clamp(110px,36vh,320px);height:clamp(110px,36dvh,320px);aspect-ratio:auto;object-fit:contain;border-radius:6px}
 #dSrc{margin:4px 0 0;line-height:1.25;font-size:12px}
 #dSrc:empty,#dTags:empty{display:none}
 #dList{grid-template-columns:minmax(70px,6.4em) minmax(0,1fr);gap:4px 8px;font-size:14px;line-height:1.35}
-@media(min-width:640px),(min-width:520px) and (max-height:540px){
-  #sheet .detail-body{grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:14px}
+#sheet .panel{container-type:inline-size}
+@container (min-width:460px){
+  #sheet .detail-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 }
 @media(pointer:coarse){#sheet .btn{min-height:44px}}
 
@@ -178,7 +180,7 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
  body.inspecting main{padding:8px 4px 30px}
  body.inspecting .grid,body.inspecting .grid.dense{grid-template-columns:minmax(0,1fr);gap:7px}
  body.inspecting .filters{position:static}
- body.inspecting .band,body.inspecting .filters,body.inspecting .foot{display:none}
+ body.inspecting .band,body.inspecting .list-guide,body.inspecting .filters,body.inspecting .foot{display:none}
  #sheet .detail-body{grid-template-columns:minmax(0,1fr)}
  #sheet .panel{padding:8px;gap:7px}
  #dList,#dExtra{grid-template-columns:minmax(0,1fr);gap:2px}
@@ -197,6 +199,7 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
     <div class="examples" id="examples"><span>Try:</span></div>
   </div>
 </header>
+<p class="list-guide">Select <strong>+</strong> on an object to save it to <strong>My List</strong>. Open your list at the top to set quantities, arrange objects on the map, or export them for DayZ Editor or Object Spawner.</p>
 <div class="filters">
   <div class="categoryrow">
     <div class="cats" id="cats" aria-label="Category"></div>
@@ -245,7 +248,7 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
       <figure><div id="dPhoto"></div><figcaption class="srcline" id="dSrc"></figcaption></figure>
       <dl id="dList"></dl>
     </div>
-    <details id="dMore"><summary><span class="more-label">See more</span><span class="less-label">See less</span></summary><dl id="dExtra"></dl><div class="tags" id="dTags"></div></details>
+    <details id="dMore"><summary><span class="more-label">See more details</span><span class="less-label">See fewer details</span></summary><dl id="dExtra"></dl><div class="tags" id="dTags"></div></details>
   </div>
 </div>
 <div class="sheet" id="vsheet" aria-hidden="true">
