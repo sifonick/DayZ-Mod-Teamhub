@@ -42810,3 +42810,5 @@
 {"sens": 2, "spawn": "DZ\\structures_takistan\\specific\\villa\\proxy\\villa_r_proxy.p3d", "file": "assets/model-images-studio/structures/pa_villa_r_proxy_2.jpg", "view": 1, "imgs": ["assets/model-images/structures_takistan/specific/villa/proxy/villa_r_proxy/villa_r_proxy.jpg"]}
 {"sens": 2, "spawn": "DZ\\structures_takistan\\walls\\wall_m5_hole__nolc.p3d", "empty": true, "view": 0, "imgs": ["assets/model-images/structures_takistan/walls/wall_m5_hole__nolc/wall_m5_hole__nolc.jpg"]}
 {"sens": 2, "spawn": "DZ\\structures_takistan\\walls\\wall_m5_hole__nolc.p3d", "empty": true, "view": 1, "imgs": ["assets/model-images/structures_takistan/walls/wall_m5_hole__nolc/wall_m5_hole__nolc.jpg"]}
+{"sens": 2, "spawn": "StaticObj_MorsePoster", "empty": true, "view": 0, "imgs": ["assets/model-images/structures_takistan/props/posters/staticobj_morseposter/staticobj_morseposter.jpg"]}
+{"sens": 2, "spawn": "StaticObj_MorsePoster", "file": "assets/model-images-studio/structures/staticobj_morseposter_2.jpg", "view": 1, "imgs": ["assets/model-images/structures_takistan/props/posters/staticobj_morseposter/staticobj_morseposter.jpg"]}
