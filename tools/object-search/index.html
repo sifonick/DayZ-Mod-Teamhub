@@ -91,7 +91,7 @@ main{padding:20px max(5vw,16px) 48px}
 .add{position:absolute;right:6px;top:6px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(10,12,8,.72);color:#f1eee4;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .add[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:17px}
 .listbtn{position:fixed;right:18px;bottom:18px;z-index:9;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.lrow{display:grid;grid-template-columns:52px 1fr auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.lrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .lrow img{width:52px;height:52px;object-fit:contain;background:var(--thumb);border-radius:6px}
 .lrow .nm{font-weight:600;font-size:14px;overflow-wrap:anywhere}.lrow .sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .lrow input{width:62px;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;padding:0 8px;font:inherit}
@@ -147,7 +147,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
   <div class="wrap">
     <div class="top">
       <h1>Object Finder</h1>
-      <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Loading the object list…</span></div>
+      <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Loading the object list.</span></div>
     </div>
     <div class="examples" id="examples"><span>Try:</span></div>
   </div>
@@ -161,15 +161,15 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
     </select></label>
     <label><span class="fl">Made of</span> <select id="material"><option value="">Any material</option></select></label>
     <label><span class="fl">Size</span> <select id="size">
-      <option value="">Any size</option><option value="tiny">Tiny (under 1 m)</option><option value="small">Small (1–3 m)</option>
-      <option value="medium">Medium (3–10 m)</option><option value="large">Large (10–30 m)</option><option value="huge">Huge (30 m+)</option>
+      <option value="">Any size</option><option value="tiny">Tiny (under 1 m)</option><option value="small">Small (1-3 m)</option>
+      <option value="medium">Medium (3-10 m)</option><option value="large">Large (10-30 m)</option><option value="huge">Huge (30 m+)</option>
     </select></label>
     <label><span class="fl">Condition</span> <select id="condition"><option value="">Any condition</option></select></label>
     <button class="reset" id="reset" type="button">Clear filters</button>
-    <button class="reset" id="manage" type="button" hidden title="Owner only">What's shown…</button>
+    <button class="reset" id="manage" type="button" hidden title="Owner only">What's shown.</button>
   </div>
   <form class="searchrow" id="form" role="search">
-    <input id="q" type="search" placeholder="Describe it: metal object, wooden shed, snowy pine…" aria-label="Search objects" autocomplete="off">
+    <input id="q" type="search" placeholder="Describe it: metal object, wooden shed, snowy pine." aria-label="Search objects" autocomplete="off">
     <button type="submit">Search</button>
   </form>
   <button class="reset facetsbtn" id="facetsBtn" type="button" aria-expanded="false" aria-controls="facets">Filters</button>
@@ -191,7 +191,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 <div class="sheet" id="sheet" aria-hidden="true">
   <div class="shade" id="shade"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
-    <button class="close" id="close" aria-label="Close">✕</button>
+    <button class="close" id="close" aria-label="Close">?</button>
     <div id="dPhoto"></div>
     <div class="srcline" id="dSrc"></div>
     <h2 id="dTitle"></h2>
@@ -203,7 +203,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 <div class="sheet" id="vsheet" aria-hidden="true">
   <div class="shade" id="vshade"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="vTitle">
-    <button class="close" id="vclose" aria-label="Close">✕</button>
+    <button class="close" id="vclose" aria-label="Close">?</button>
     <h2 id="vTitle">What's shown</h2>
     <p class="why">Untick a category or folder to hide it from everyone using the Object Finder. Only you (the Patch Atlas owner) can see this panel. Changes apply straight away.</p>
     <div class="vis-h">Categories</div>
@@ -216,7 +216,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 <div class="sheet" id="lsheet" aria-hidden="true">
   <div class="shade" id="lshade"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lTitle">
-    <button class="close" id="lclose" aria-label="Close">✕</button>
+    <button class="close" id="lclose" aria-label="Close">?</button>
     <h2 id="lTitle">My list</h2>
     <p class="why">Pick objects with the + on each picture, then download them laid out in a line or grid, ready to open in DayZ Editor.</p>
     <div id="lRows"></div>
@@ -227,16 +227,17 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
       <label>Layout <select id="xLayout"><option value="grid">Grid</option><option value="line">Single line</option></select></label>
       <label>Per row (grid) <input id="xPer" type="number" min="1" max="100" value="5"></label>
       <label>Gap between objects (m) <input id="xGap" type="number" min="0" max="100" step="0.5" value="2"></label>
-      <label>Turn all objects (°) <select id="xYaw"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
-      <label class="wide">Height <select id="xH"><option value="ground">Sit on the ground (uses the map's terrain)</option><option value="fixed">All at one height (Y) …</option></select></label>
+      <label>Turn all objects (�) <select id="xYaw"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
+      <label class="wide">Height <select id="xH"><option value="ground">Sit on the ground (uses the map's terrain)</option><option value="fixed">All at one height (Y) .</option></select></label>
       <label id="xYWrap" hidden>Height Y (metres above sea level) <input id="xY" type="number" step="0.1" placeholder="e.g. 339"></label>
     </div>
     <p class="xnote" id="xNote" aria-live="polite"></p>
     <div class="actions">
-      <button class="btn primary" id="xPlace" type="button" title="Open the main map and click to put each object where you want it">Place on the map…</button>
+      <button class="btn primary" id="xPlace" type="button" title="Open the main map and click to put each object where you want it">Place on the map.</button>
       <button class="btn" id="xDze" type="button">Download .dze (DayZ Editor)</button>
       <button class="btn" id="xJson" type="button">Download Object Spawner JSON</button>
-      <button class="btn" id="xCopy" type="button">Copy class names</button>
+      <button class="btn" id="xCopy" type="button">Copy editor identifiers</button>
+      <button class="btn" id="xPaths" type="button">Copy full model paths</button>
       <button class="btn warn" id="xClear" type="button">Clear list</button>
     </div>
     <p class="xnote">Open the .dze in DayZ Editor with File, Open (put it in your Editor folder, usually Documents\DayZ\Editor). The Object Spawner JSON goes in a server's cfggameplay.json objectSpawnersArr. Heights come from the map's terrain and each object's size, so a few may sit a little high or low: nudge them in the editor.</p>
@@ -261,10 +262,94 @@ const MATERIAL_WORDS = ['metal','corrugated metal','wood','concrete','brick','mu
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// The Patch Atlas objects now also live in the default DayZ Editor, so their "PA_" class
-// prefix is no longer needed when placing them: show and copy the name without it. The
-// underlying data (it.class) keeps its real "PA_..." value for identity/lookups (keyOf).
-const dispClass = c => c ? c.replace(/^PA_/, '') : c;
+// Catalogue entries with a repeated folder verified by the game-file index.
+const nestedModels = new Set([
+  "dz/structures/furniture/bathroom/basin_a.p3d",
+  "dz/structures/furniture/bathroom/bath.p3d",
+  "dz/structures/furniture/bathroom/sink.p3d",
+  "dz/structures/furniture/bathroom/toilet_b_02.p3d",
+  "dz/structures/furniture/cases/almara.p3d",
+  "dz/structures/furniture/cases/case_a.p3d",
+  "dz/structures/furniture/cases/case_cans_b.p3d",
+  "dz/structures/furniture/cases/case_d.p3d",
+  "dz/structures/furniture/cases/library_a.p3d",
+  "dz/structures/furniture/cases/lobby_case.p3d",
+  "dz/structures/furniture/cases/metalcrate.p3d",
+  "dz/structures/furniture/cases/metalcrate_02.p3d",
+  "dz/structures/furniture/cases/sarcophagus.p3d",
+  "dz/structures/furniture/cases/skrin_bar.p3d",
+  "dz/structures/furniture/chairs/airport_bench.p3d",
+  "dz/structures/furniture/chairs/ch_mod_c.p3d",
+  "dz/structures/furniture/chairs/ch_mod_h.p3d",
+  "dz/structures/furniture/chairs/ch_office_b.p3d",
+  "dz/structures/furniture/chairs/church_chair.p3d",
+  "dz/structures/furniture/chairs/hospital_bench.p3d",
+  "dz/structures/furniture/chairs/kitchen_chair_a.p3d",
+  "dz/structures/furniture/chairs/lobby_chair.p3d",
+  "dz/structures/furniture/chairs/office_chair.p3d",
+  "dz/structures/furniture/chairs/postel_manz_kov.p3d",
+  "dz/structures/furniture/chairs/postel_panelak1.p3d",
+  "dz/structures/furniture/chairs/sofacorner.p3d",
+  "dz/structures/furniture/chairs/vojenska_palanda.p3d",
+  "dz/structures/furniture/decoration/box_c.p3d",
+  "dz/structures/furniture/decoration/bucket.p3d",
+  "dz/structures/furniture/decoration/carpet_big.p3d",
+  "dz/structures/furniture/decoration/lekarnicka.p3d",
+  "dz/structures/furniture/decoration/piano.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_a_02.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_a_03.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_a_04.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_a_05.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_b_02.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_c_02.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_d_02.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_e_02.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_f_02.p3d",
+  "dz/structures/furniture/decoration/wallboards/picture_g_02.p3d",
+  "dz/structures/furniture/decoration/wallboards/wall_board.p3d",
+  "dz/structures/furniture/decoration/wallboards/wall_board_02.p3d",
+  "dz/structures/furniture/decoration/wallboards/wall_board_03.p3d",
+  "dz/structures/furniture/eletrical_appliances/pc.p3d",
+  "dz/structures/furniture/eletrical_appliances/phonebox.p3d",
+  "dz/structures/furniture/eletrical_appliances/pokladna.p3d",
+  "dz/structures/furniture/eletrical_appliances/radio_b.p3d",
+  "dz/structures/furniture/eletrical_appliances/tv_a.p3d",
+  "dz/structures/furniture/eletrical_appliances/vending_machine.p3d",
+  "dz/structures/furniture/eletrical_appliances/washing_machine.p3d",
+  "dz/structures/furniture/hospital_transport_bed.p3d",
+  "dz/structures/furniture/kitchen/case_sink_a.p3d",
+  "dz/structures/furniture/kitchen/dkamna_uhli.p3d",
+  "dz/structures/furniture/kitchen/fireplace_grill.p3d",
+  "dz/structures/furniture/kitchen/fridge.p3d",
+  "dz/structures/furniture/kitchen/kitchenstove_elec.p3d",
+  "dz/structures/furniture/lighting/fluor_lamp.p3d",
+  "dz/structures/furniture/lighting/hangar_lamp.p3d",
+  "dz/structures/furniture/lighting/light_bathroom.p3d",
+  "dz/structures/furniture/lighting/light_kitchen_03.p3d",
+  "dz/structures/furniture/lighting/luxury_light.p3d",
+  "dz/structures/furniture/medical/medical_table.p3d",
+  "dz/structures/furniture/medical/patient_monitor.p3d",
+  "dz/structures/furniture/tables/conference_table_a.p3d",
+  "dz/structures/furniture/tables/kitchen_table_a.p3d",
+  "dz/structures/furniture/tables/lobby_counter.p3d",
+  "dz/structures/furniture/tables/office_table_a.p3d",
+  "dz/structures/furniture/tables/stul_kuch1.p3d",
+  "dz/structures/furniture/tables/table_drawer.p3d",
+  "dz/structures/furniture/tables/table_umakart.p3d"
+]);
+function modelPath(it){
+  let path = (it.model || '').replace(/\\/g, '/').replace(/^\//, '');
+  if (nestedModels.has(path.toLowerCase())) path = path.replace(/([^/]+)\.p3d$/i, '$1/$&');
+  return path.replace(/^dz\//i, 'DZ/');
+}
+function editorType(it){
+  return it.class && !/^PA_/i.test(it.class) ? it.class : modelPath(it);
+}
+function exportType(it){
+  const type = editorType(it);
+  if (!type) throw new Error('No editor class or model path for ' + it.name);
+  return type;
+}
 const imgUrl = p => IMG_BASE + p.split('/').map(encodeURIComponent).join('/');
 
 let items = [];
@@ -338,7 +423,7 @@ async function loadData(){
 async function loadModels(){
   if (!ai.image.vecs && !ai.text.vecs) return;
   if (ai.text.state !== 'off' || ai.image.state !== 'off') return;
-  setStatus('wait', 'Loading the AI search models (first visit only)…');
+  setStatus('wait', 'Loading the AI search models (first visit only).');
   try {
     T = await import(TRANSFORMERS);
     T.env.allowLocalModels = false;
@@ -364,10 +449,10 @@ function status(){
   const n = items.length.toLocaleString();
   const ready = [ai.text.state === 'ready' && 'descriptions', ai.image.state === 'ready' && 'pictures'].filter(Boolean);
   const loading = ai.text.state === 'loading' || ai.image.state === 'loading';
-  if (ready.length) setStatus(loading ? 'wait' : 'ok', `AI search ready (${ready.join(' + ')}) · ${n} objects${loading ? ' · still loading…' : ''}`);
-  else if (loading) setStatus('wait', 'Loading the AI search models (first visit only)…');
-  else if (ai.text.vecs || ai.image.vecs) setStatus(ai.text.state === 'failed' ? 'off' : 'wait', ai.text.state === 'failed' ? `Word search only · ${n} objects (AI models failed to load)` : `${n} objects · AI models load on first search`);
-  else setStatus('off', `Word search only · ${n} objects`);
+  if (ready.length) setStatus(loading ? 'wait' : 'ok', `AI search ready (${ready.join(' + ')}) � ${n} objects${loading ? ' � still loading.' : ''}`);
+  else if (loading) setStatus('wait', 'Loading the AI search models (first visit only).');
+  else if (ai.text.vecs || ai.image.vecs) setStatus(ai.text.state === 'failed' ? 'off' : 'wait', ai.text.state === 'failed' ? `Word search only � ${n} objects (AI models failed to load)` : `${n} objects � AI models load on first search`);
+  else setStatus('off', `Word search only � ${n} objects`);
 }
 function norm(v){ let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return v.map(x => x / n); }
 async function embedImageQuery(q){
@@ -619,7 +704,7 @@ function drawVis(){
   const tree = (node, path, parentOff) => Object.keys(node.kids).sort().map(name => {
     const kid = node.kids[name], p = path ? path + '/' + name : name, own = RULES.has('dir:' + p), off = parentOff || own;
     const has = Object.keys(kid.kids).length, op = visOpen.has(p);
-    const tog = has ? `<button class="vis-tog" type="button" data-tog="${esc(p)}" aria-expanded="${op}" aria-label="Show folders inside ${esc(name)}">${op ? '▾' : '▸'}</button>` : '<span class="vis-tog"></span>';
+    const tog = has ? `<button class="vis-tog" type="button" data-tog="${esc(p)}" aria-expanded="${op}" aria-label="Show folders inside ${esc(name)}">${op ? '?' : '?'}</button>` : '<span class="vis-tog"></span>';
     const row = `<div class="vis-row${off ? ' off' : ''}">${tog}<label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer"><input type="checkbox" data-rule="dir:${esc(p)}" ${own ? '' : 'checked'} ${parentOff ? 'disabled title="A folder above this one is hidden"' : ''}><span>${esc(name)}</span></label><span class="n">${kid.n.toLocaleString()}</span></div>`;
     return has && op ? row + `<div class="vis-kids">${tree(kid, p, off)}</div>` : row;
   }).join('');
@@ -646,19 +731,19 @@ function openItem(id, keepFocus){
   const src = { 'vanilla': ' (vanilla)' }[it.classSource] || '';
   const rows = [];
   if (it.description) rows.push(['About', it.description]);
-  rows.push(['Class', it.class ? dispClass(it.class) + src : 'Not known'], ['Model', it.model || 'Not known']);
+  rows.push(['Editor identifier', (editorType(it) || 'Not known') + src], ['Model file', modelPath(it) || 'Not known']);
   if (it.objectType) rows.push(['Type', it.objectType]);
   if (it.alsoCalled.length) rows.push(['Also called', it.alsoCalled.join(', ')]);
   if (it.materials.length) rows.push(['Made of', it.materials.join(', ') + (it.rusty ? ' (rusty)' : '')]);
-  if (it.size){ const [w, h, d] = it.size; rows.push(['Size', `${w} × ${d} m, ${h} m tall (${it.sizeClass})`]); }
+  if (it.size){ const [w, h, d] = it.size; rows.push(['Size', `${w} x ${d} m, ${h} m tall (${it.sizeClass})`]); }
   if (it.colours?.length) rows.push(['Colours', it.colours.join(', ')]);
   if (it.condition && it.condition !== 'not applicable') rows.push(['Condition', it.condition]);
   if (it.mapType) rows.push(['Map legend', it.mapType]);
   rows.push(['Category', it.category], ['Placed on', it.maps.length ? it.maps.join(', ') : 'Not in the map data'], ['Asset set', it.set]);
   $('dList').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   const acts = [];
-  acts.push(`<button class="btn" data-list aria-pressed="${inList(it)}">${inList(it) ? 'In my list ✓' : 'Add to my list'}</button>`);
-  if (it.class) acts.push(`<button class="btn primary" data-copy="class">Copy class name</button>`);
+  acts.push(`<button class="btn" data-list aria-pressed="${inList(it)}">${inList(it) ? 'In my list �' : 'Add to my list'}</button>`);
+  if (editorType(it)) acts.push(`<button class="btn primary" data-copy="class">Copy editor identifier</button>`);
   if (it.model) acts.push(`<button class="btn${it.class ? '' : ' primary'}" data-copy="model">Copy model path</button>`);
   if (shownPic(it)) acts.push(`<button class="btn" data-copy="img">Copy image link</button>`);
   // loose rounds and their box: one entry, a button for each
@@ -697,7 +782,7 @@ const keyOf = it => (it.model || '') + '|' + (it.class || '');
 let BYKEY = null;
 const byKey = k => { if (!items.length) return undefined; if (!BYKEY){ BYKEY = new Map(); for (const it of items) if (!BYKEY.has(keyOf(it))) BYKEY.set(keyOf(it), it); } return BYKEY.get(k); };
 const inList = it => LIST.some(r => r.k === keyOf(it));
-const addBtn = it => `<button class="add" type="button" data-add="${it.id}" aria-pressed="${inList(it)}" aria-label="${inList(it) ? 'Remove from' : 'Add to'} my list: ${esc(it.name)}">${inList(it) ? '✓' : '+'}</button>`;
+const addBtn = it => `<button class="add" type="button" data-add="${it.id}" aria-pressed="${inList(it)}" aria-label="${inList(it) ? 'Remove from' : 'Add to'} my list: ${esc(it.name)}">${inList(it) ? '�' : '+'}</button>`;
 function saveList(){ if (!listReady) return; try { localStorage.setItem(LKEY, JSON.stringify(LIST)); } catch (e) {} }
 function loadList(){
   try { LIST = JSON.parse(localStorage.getItem(LKEY) || '[]').filter(r => r && r.k); } catch (e) { LIST = []; }
@@ -715,7 +800,7 @@ function listChanged(){
   $('listbtn').hidden = !LIST.length;
   for (const b of $('grid').querySelectorAll('[data-add]')){
     const it = items[+b.dataset.add], on = inList(it);
-    b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : '+';
+    b.setAttribute('aria-pressed', on); b.textContent = on ? '�' : '+';
     b.setAttribute('aria-label', (on ? 'Remove from' : 'Add to') + ' my list: ' + it.name);
   }
   if ($('lsheet').classList.contains('open')) drawList();
@@ -730,9 +815,9 @@ function drawList(){
   const L = listed();
   $('lRows').innerHTML = L.length ? L.map(({r, it}) => `<div class="lrow">
       ${photoMarkup(it)}
-      <div><div class="nm">${esc(it.name)}</div><div class="sub">${esc(dispClass(it.class) || it.model)}${it.size ? ` · ${it.size[0]} × ${it.size[2]} m` : ' · size not known'}</div></div>
+      <div><div class="nm">${esc(it.name)}</div><div class="sub">${esc(modelPath(it) || it.class || "Model path unknown")}${it.size ? ` � ${it.size[0]} x ${it.size[2]} m` : ' � size not known'}</div></div>
       <label class="sub">How many <input type="number" min="1" max="200" value="${r.n}" data-n="${esc(r.k)}" aria-label="How many ${esc(it.name)}"></label>
-      <button class="x" type="button" data-del="${esc(r.k)}" aria-label="Remove ${esc(it.name)}">✕</button></div>`).join('')
+      <button class="x" type="button" data-del="${esc(r.k)}" aria-label="Remove ${esc(it.name)}">?</button></div>`).join('')
     : '<p class="why">Your list is empty. Use the + on any picture to add it.</p>';
   xNote('');
 }
@@ -792,7 +877,7 @@ async function layout(){
     if (!isFinite(Y)) throw new Error('Type the height (Y) to use.');
     for (const o of objs) o.y = Y;
   } else {
-    xNote('Reading the ground height…');
+    xNote('Reading the ground height.');
     const T = await terrain(map);
     for (const o of objs){
       if (o.x < 0 || o.z < 0 || o.x > T.W || o.z > T.W) throw new Error('Some objects land outside the map. Move the start position or use fewer per row.');
@@ -823,8 +908,8 @@ function writeDze(lay){
   str(author); i32(1); str(author); i32(now); i32(now);
   i32(lay.objs.length);
   for (const o of lay.objs){
-    const model = (o.it.model || '').replace(/\//g, '\\');
-    const type = dispClass(o.it.class) || model;
+    const model = modelPath(o.it).replace(/\//g, '\\');
+    const type = exportType(o.it);
     str(type); str(type); vec([o.x, o.y, o.z]); vec([o.yaw, 0, 0]); f32(1);
     [30, 0, 0, 0, 1, 0].forEach(i32);  // flags and settings exactly as DayZ Editor saves a plain placed object
     str(model); i32(0);
@@ -835,7 +920,7 @@ function writeDze(lay){
 function writeSpawner(lay){
   const r = v => Math.round(v * 1000) / 1000;
   return new Blob([JSON.stringify({Objects: lay.objs.map(o => ({
-    name: dispClass(o.it.class) || (o.it.model || '').replace(/\//g, '\\'), pos: [r(o.x), r(o.y), r(o.z)], ypr: [o.yaw, 0, 0], scale: 1, enableCEPersistency: 0
+    name: exportType(o.it), pos: [r(o.x), r(o.y), r(o.z)], ypr: [r(/\.p3d$/i.test(editorType(o.it)) ? o.yaw * Math.PI / 180 : o.yaw), 0, 0], scale: 1, enableCEPersistency: 0
   }))}, null, 2)], {type: 'application/json'});
 }
 function download(blob, name){
@@ -847,8 +932,8 @@ async function exportAs(kind){
     const lay = await layout();
     const name = `PatchAtlas_${XMAPS[lay.map]}_${Math.round(lay.X0)}_${Math.round(lay.Z0)}`;
     download(kind === 'dze' ? writeDze(lay) : writeSpawner(lay), name + (kind === 'dze' ? '.dze' : '.json'));
-    const loose = lay.objs.filter(o => !o.it.class).length, nosize = lay.objs.filter(o => !o.it.size).length;
-    xNote(`Downloaded ${lay.objs.length} objects.` + (loose ? ` ${loose} have no class name, so they're placed as plain models.` : '') + (nosize ? ` ${nosize} have no known size, so they were spaced as 2 m.` : ''));
+    const loose = lay.objs.filter(o => /\.p3d$/i.test(editorType(o.it))).length, nosize = lay.objs.filter(o => !o.it.size).length;
+    xNote(`Downloaded ${lay.objs.length} objects.` + (loose ? ` ${loose} use model paths.` : '') + (nosize ? ` ${nosize} have no known size, so they were spaced as 2 m.` : ''));
   } catch (e) { xNote(e.message || String(e)); }
 }
 $('listbtn').addEventListener('click', openList);
@@ -866,7 +951,14 @@ $('lsheet').addEventListener('change', e => {
 });
 $('xDze').addEventListener('click', () => exportAs('dze'));
 $('xJson').addEventListener('click', () => exportAs('json'));
-$('xCopy').addEventListener('click', () => copy(listed().map(({it}) => dispClass(it.class) || it.model).join('\n'), 'class names'));
+$('xCopy').addEventListener('click', () => copy(listed().map(({it}) => editorType(it)).join('\n'), 'editor identifiers'));
+$('xPaths').addEventListener('click', () => {
+  const entries = listed();
+  if (!entries.length) return xNote('Your list is empty.');
+  const missing = entries.filter(({it}) => !modelPath(it));
+  if (missing.length) return xNote('Missing model path for: ' + missing.map(({it}) => it.name).join(', '));
+  copy(entries.map(({it}) => modelPath(it)).join('\n'), 'full model paths');
+});
 $('xClear').addEventListener('click', () => { LIST = []; listChanged(); });
 // hand the list to the main Patch Atlas map, where each object is placed by clicking (map_view's "Place your objects" panel)
 $('xPlace').addEventListener('click', () => {
@@ -874,7 +966,7 @@ $('xPlace').addEventListener('click', () => {
   /* the finder runs in a blank frame inside the Patch Atlas page: use that page if we are allowed to reach it */
   let P = null; try { if (window.parent !== window && window.parent.location.href && window.parent.document) P = window.parent; } catch (e) {}
   if (!P){ xNote('Placing on the map works when the Object Finder is opened on Patch Atlas.'); return; }
-  const items = L.map(({r, it}) => ({name: it.name, cls: dispClass(it.class) || '', model: it.model || '', size: it.size || null, cat: it.category, img: shownPic(it) ? imgUrl(shownPic(it)) : '', n: Math.min(200, Math.max(1, r.n | 0))}));
+  const items = L.map(({r, it}) => ({name: it.name, cls: /^PA_/i.test(it.class || '') ? '' : it.class || '', model: modelPath(it), size: it.size || null, cat: it.category, img: shownPic(it) ? imgUrl(shownPic(it)) : '', n: Math.min(200, Math.max(1, r.n | 0))}));
   try { P.localStorage.setItem('pa-of-place-v1', JSON.stringify({items, map: $('xMap').value, t: Date.now()})); } catch (e) { xNote('Your browser would not save the list for the map.'); return; }
   P.location.href = P.location.pathname.replace(/[^\/]*$/, 'map_view') + '?place=1';
 });
@@ -945,8 +1037,8 @@ $('close').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeSheet(); closeVis(); closeList(); } });
 $('dActions').addEventListener('click', e => {
   const it = items[+$('dActions').dataset.id], b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.copy === 'class') copy(dispClass(it.class), 'class name');
-  else if (b.dataset.copy === 'model') copy(it.model, 'model path');
+  if (b.dataset.copy === 'class') copy(editorType(it), 'editor identifier');
+  else if (b.dataset.copy === 'model') copy(modelPath(it), 'model path');
   else if (b.dataset.copy === 'img' && shownPic(it)) copy($('dPhoto').querySelector('img')?.src || imgUrl(shownPic(it)), 'image link');
   else if ('hide' in b.dataset || 'unhide' in b.dataset){
     const hide = 'hide' in b.dataset;
@@ -965,7 +1057,7 @@ $('dActions').addEventListener('click', e => {
     $('dPhoto').innerHTML = photoMarkup(it, it.studioImgs[+b.dataset.side]);
     for (const x of $('dActions').querySelectorAll('[data-side]')) x.setAttribute('aria-pressed', x === b);
   }
-  else if ('list' in b.dataset){ toggleList(it); b.setAttribute('aria-pressed', inList(it)); b.textContent = inList(it) ? 'In my list ✓' : 'Add to my list'; }
+  else if ('list' in b.dataset){ toggleList(it); b.setAttribute('aria-pressed', inList(it)); b.textContent = inList(it) ? 'In my list �' : 'Add to my list'; }
   else if ('similar' in b.dataset){ similarTo = it.id; $('q').value = ''; closeSheet(); run(); window.scrollTo({ top: 0 }); }
 });
 
