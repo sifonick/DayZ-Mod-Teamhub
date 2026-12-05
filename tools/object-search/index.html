@@ -346,7 +346,7 @@ function editorType(it){
   return it.class && !/^PA_/i.test(it.class) ? it.class : modelPath(it);
 }
 function exportType(it){
-  const type = editorType(it);
+  const type = modelPath(it) || editorType(it);
   if (!type) throw new Error('No editor class or model path for ' + it.name);
   return type;
 }
@@ -919,9 +919,12 @@ function writeDze(lay){
 }
 function writeSpawner(lay){
   const r = v => Math.round(v * 1000) / 1000;
-  return new Blob([JSON.stringify({Objects: lay.objs.map(o => ({
-    name: exportType(o.it), pos: [r(o.x), r(o.y), r(o.z)], ypr: [r(/\.p3d$/i.test(editorType(o.it)) ? o.yaw * Math.PI / 180 : o.yaw), 0, 0], scale: 1, enableCEPersistency: 0
-  }))}, null, 2)], {type: 'application/json'});
+  const Objects = lay.objs.map(o => {
+    const name = exportType(o.it);
+    const yaw = /\.p3d$/i.test(name) ? o.yaw * Math.PI / 180 : o.yaw;
+    return {name, pos: [r(o.x), r(o.y), r(o.z)], ypr: [yaw, 0, 0], scale: 1, enableCEPersistency: 0};
+  });
+  return new Blob([JSON.stringify({Objects}, null, 2)], {type: 'application/json'});
 }
 function download(blob, name){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -932,8 +935,8 @@ async function exportAs(kind){
     const lay = await layout();
     const name = `PatchAtlas_${XMAPS[lay.map]}_${Math.round(lay.X0)}_${Math.round(lay.Z0)}`;
     download(kind === 'dze' ? writeDze(lay) : writeSpawner(lay), name + (kind === 'dze' ? '.dze' : '.json'));
-    const loose = lay.objs.filter(o => /\.p3d$/i.test(editorType(o.it))).length, nosize = lay.objs.filter(o => !o.it.size).length;
-    xNote(`Downloaded ${lay.objs.length} objects.` + (loose ? ` ${loose} use model paths.` : '') + (nosize ? ` ${nosize} have no known size, so they were spaced as 2 m.` : ''));
+    const classOnly = lay.objs.filter(o => !modelPath(o.it)).length, nosize = lay.objs.filter(o => !o.it.size).length;
+    xNote(`Downloaded ${lay.objs.length} objects.` + (classOnly ? ` ${classOnly} used class names because their model paths are unknown.` : '') + (nosize ? ` ${nosize} have no known size, so they were spaced as 2 m.` : ''));
   } catch (e) { xNote(e.message || String(e)); }
 }
 $('listbtn').addEventListener('click', openList);
