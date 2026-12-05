@@ -205,12 +205,14 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
 #filterOptions{display:none;flex:1 0 100%;min-width:0}
 .finder-toolbar.open #filterOptions{display:grid;gap:8px}
 @media(min-width:601px){
-  .finder-toolbar.open #filterOptions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-  #filterOptions .categoryrow,#filterOptions .cats,#filterOptions .facets{display:contents}
+  .finder-toolbar.open #filterOptions{display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;gap:6px 8px;max-width:100%}
+  .finder-toolbar.open .searchrow{flex-basis:18rem}
+  #filterOptions > .cats:not([hidden]),#filterOptions > .facets{display:contents}
   #filterOptions button,#filterOptions label{flex:none;white-space:nowrap}
 }
 .finder-toolbar + .resbar{margin:0;padding:6px max(5vw,16px);justify-content:flex-end}
 @media(max-width:600px){.finder-toolbar .searchrow{order:1;flex-basis:100%}.finder-toolbar #filterOptions{order:2}.finder-toolbar .facetsbtn{margin-inline-start:auto}}
+.finder-toolbar, .finder-toolbar + .resbar, main, .foot{padding-inline:8px}
 </style>
 </head>
 <body>
@@ -224,9 +226,8 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
   <button class="reset facetsbtn" id="facetsBtn" type="button" aria-expanded="false" aria-controls="filterOptions">Filters</button>
   <button class="listbtn" id="listbtn" type="button">My List (0)</button>
   <details class="list-help"><summary aria-label="How My List works" title="How My List works">?</summary><p>Select <strong>+</strong> on an object to save it to <strong>My List</strong>. Open your list to set quantities, arrange objects on the map, or export them for DayZ Editor or Object Spawner.</p></details>
-  <div id="filterOptions">  <div class="categoryrow">
-    <div class="cats" id="cats" aria-label="Category"></div>
-  </div>
+  <div id="filterOptions">
+  <div class="cats" id="cats" aria-label="Category"></div>
   <div class="cats subcats" id="subcats" aria-label="Sub-category" hidden></div>
   <div class="facets" id="facets">
     <label><span class="fl">Map</span> <select id="map">
