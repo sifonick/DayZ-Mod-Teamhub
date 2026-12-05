@@ -13,7 +13,7 @@
    PICTURE: the image grid itself, large thumbnails filling the screen under the search.
    COLOUR and TYPE: field-olive ground, bone paper cards, blood-red accent; Barlow Condensed titles, Barlow body.
    LAYOUT: search band full width, filter row, responsive card grid, slide-in detail sheet. */
-:root{overscroll-behavior-y:contain;color-scheme:light dark;
+:root{color-scheme:light dark;
   --bg:light-dark(#e9e6db,#151811);--band:light-dark(#3d4a2f,#232a1b);--bandink:#f1eee4;
   --card:light-dark(#faf8f2,#1f241a);--ink:light-dark(#1c2016,#e7e4d8);--muted:light-dark(#5d6152,#a3a593);
   --line:light-dark(#d3cfc0,#343b2b);--accent:#b3261e;--accent-ink:#fff;--thumb:light-dark(#e3e0d4,#2a3022);
@@ -125,7 +125,7 @@ main{padding:20px max(5vw,16px) 48px}
 .sheet{position:fixed;inset:0;display:none;z-index:10}
 .sheet.open{display:block}
 .shade{position:absolute;inset:0;background:rgba(10,12,8,.55)}
-.panel{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);overflow-y:auto;overscroll-behavior-y:contain;padding:20px;display:grid;gap:14px;align-content:start;box-shadow:-10px 0 40px rgba(0,0,0,.3)}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);overflow-y:auto;padding:20px;display:grid;gap:14px;align-content:start;box-shadow:-10px 0 40px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:no-preference){.sheet.open .panel{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(30px);opacity:.4}}}
 .panel img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--thumb);border-radius:8px}
 .panel h2{font-size:30px;overflow-wrap:anywhere}
@@ -348,10 +348,11 @@ function scrollFilterStrip(event){
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.deltaX || !event.deltaY ||
       strip.scrollWidth <= strip.clientWidth || getComputedStyle(strip).overflowX !== 'auto') return;
   if (!event.cancelable) return;
-  event.preventDefault();
+  const start = strip.scrollLeft;
   const unit = event.deltaMode === 1 ? parseFloat(getComputedStyle(strip).lineHeight) || 16
              : event.deltaMode === 2 ? strip.clientWidth : 1;
-  strip.scrollLeft += event.deltaY * unit;
+  strip.scrollLeft = start + event.deltaY * unit;
+  if (strip.scrollLeft !== start) event.preventDefault();
 }
 for (const strip of document.querySelectorAll('.cats, .examples')){
   strip.addEventListener('wheel', scrollFilterStrip, {passive:false});
