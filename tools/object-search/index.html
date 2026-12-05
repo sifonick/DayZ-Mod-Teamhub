@@ -189,6 +189,13 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
 }
 
 .finder-toolbar{display:flex;align-items:center;gap:8px 12px}
+.finder-fields{display:contents}
+.finder-actions{display:flex;align-items:center;gap:8px 12px;margin-inline-start:auto;flex:none}
+@media(min-width:601px){
+  .finder-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .finder-fields{display:flex;flex-wrap:wrap;align-items:center;align-content:start;gap:8px 12px;min-width:0}
+  .finder-actions{justify-self:end}
+}
 .finder-title{margin:0;font-size:clamp(19px,2vw,28px);line-height:1.15}
 .embedded-finder .finder-title{display:none}
 .finder-toolbar .searchrow{order:0;display:flex;align-items:center;gap:0;overflow:hidden;flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -217,15 +224,13 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
 </head>
 <body>
 <header class="filters finder-toolbar">
+  <div class="finder-fields">
   <h1 class="finder-title">Object Finder</h1>
   <form class="searchrow" id="form" role="search">
     <button type="submit" class="search-icon" aria-label="Search objects"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button>
     <input id="q" type="search" placeholder="Describe a DayZ object…" aria-label="Search objects" autocomplete="off">
     <button id="clearQuery" type="button" aria-label="Clear search" hidden>Clear</button>
   </form>
-  <button class="reset facetsbtn" id="facetsBtn" type="button" aria-expanded="false" aria-controls="filterOptions">Filters</button>
-  <button class="listbtn" id="listbtn" type="button">My List (0)</button>
-  <details class="list-help"><summary aria-label="How My List works" title="How My List works">?</summary><p>Select <strong>+</strong> on an object to save it to <strong>My List</strong>. Open your list to set quantities, arrange objects on the map, or export them for DayZ Editor or Object Spawner.</p></details>
   <div id="filterOptions">
   <div class="cats" id="cats" aria-label="Category"></div>
   <div class="cats subcats" id="subcats" aria-label="Sub-category" hidden></div>
@@ -243,6 +248,12 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
     <button class="reset" id="manage" type="button" hidden title="Owner only">What's shown.</button>
   </div>
 </div>
+  </div>
+  <div class="finder-actions">
+  <button class="reset facetsbtn" id="facetsBtn" type="button" aria-expanded="false" aria-controls="filterOptions">Filters</button>
+  <button class="listbtn" id="listbtn" type="button">My List (0)</button>
+  <details class="list-help"><summary aria-label="How My List works" title="How My List works">?</summary><p>Select <strong>+</strong> on an object to save it to <strong>My List</strong>. Open your list to set quantities, arrange objects on the map, or export them for DayZ Editor or Object Spawner.</p></details>
+  </div>
 </header>
   <div class="resbar"><span class="count" id="count"></span>
   <div class="density" role="group" aria-label="Picture size">
