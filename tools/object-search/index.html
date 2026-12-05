@@ -13,7 +13,7 @@
    PICTURE: the image grid itself, large thumbnails filling the screen under the search.
    COLOUR and TYPE: field-olive ground, bone paper cards, blood-red accent; Barlow Condensed titles, Barlow body.
    LAYOUT: search band full width, filter row, responsive card grid, slide-in detail sheet. */
-:root{color-scheme:light dark;
+:root{overscroll-behavior-y:contain;color-scheme:light dark;
   --bg:light-dark(#e9e6db,#151811);--band:light-dark(#3d4a2f,#232a1b);--bandink:#f1eee4;
   --card:light-dark(#faf8f2,#1f241a);--ink:light-dark(#1c2016,#e7e4d8);--muted:light-dark(#5d6152,#a3a593);
   --line:light-dark(#d3cfc0,#343b2b);--accent:#b3261e;--accent-ink:#fff;--thumb:light-dark(#e3e0d4,#2a3022);
@@ -124,7 +124,7 @@ main{padding:20px max(5vw,16px) 48px}
 .sheet{position:fixed;inset:0;display:none;z-index:10}
 .sheet.open{display:block}
 .shade{position:absolute;inset:0;background:rgba(10,12,8,.55)}
-.panel{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);overflow-y:auto;padding:20px;display:grid;gap:14px;align-content:start;box-shadow:-10px 0 40px rgba(0,0,0,.3)}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);overflow-y:auto;overscroll-behavior-y:contain;padding:20px;display:grid;gap:14px;align-content:start;box-shadow:-10px 0 40px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:no-preference){.sheet.open .panel{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(30px);opacity:.4}}}
 .panel img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--thumb);border-radius:8px}
 .panel h2{font-size:30px;overflow-wrap:anywhere}
@@ -140,7 +140,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .foot p{margin:0 auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
-@media(max-width:600px){.band{padding:16px max(4vw,14px) 14px}.top{gap:6px 16px}h1{font-size:28px}.facets{grid-template-columns:1fr 1fr;width:100%;gap:8px}.facets label{display:grid;gap:2px;font-size:13px}.facets select,.reset{width:100%}.cats{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.cat{flex:none}.examples{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.chip{flex:none}.filters{padding:10px max(4vw,14px);gap:8px}.searchrow{flex-basis:100%;order:-1}.searchrow button{padding:0 14px}.facetsbtn{display:block;min-height:36px;font-size:14px;width:auto!important;padding:0 14px;order:1}.resbar{order:1;flex:1}.count{flex:1}.facets{order:2}.facets{display:none!important}.filters.open .facets{display:grid!important}.facetsbtn[data-n]:not([data-n="0"])::after{content:" (" attr(data-n) ")"}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.count{flex:1;margin:0}dl{grid-template-columns:6em 1fr}}
+@media(max-width:600px){.band{padding:16px max(4vw,14px) 14px}.top{gap:6px 16px}h1{font-size:28px}.facets{grid-template-columns:1fr 1fr;width:100%;gap:8px}.facets label{display:grid;gap:2px;font-size:13px}.facets select,.reset{width:100%}.cats{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;width:100%;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.cat{flex:none}.examples{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.chip{flex:none}.filters{padding:10px max(4vw,14px);gap:8px}.searchrow{flex-basis:100%;order:-1}.searchrow button{padding:0 14px}.facetsbtn{display:block;min-height:36px;font-size:14px;width:auto!important;padding:0 14px;order:1}.resbar{order:1;flex:1}.count{flex:1}.facets{order:2}.facets{display:none!important}.filters.open .facets{display:grid!important}.facetsbtn[data-n]:not([data-n="0"])::after{content:" (" attr(data-n) ")"}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.count{flex:1;margin:0}dl{grid-template-columns:6em 1fr}}
 @media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr))}.cat{font-size:14px;padding:0 10px}}
 </style>
 </head>
@@ -265,6 +265,20 @@ const ANY_MAP = ['Weapons','Gear','Characters','Animals','Effects & data','Vehic
 const MATERIAL_WORDS = ['metal','corrugated metal','wood','concrete','brick','mud brick','stone','plaster','glass','plastic','rubber','fabric','leather','asphalt','earth','foliage','roof tiles','sand','ceramic','hay','ice'];
 
 const $ = id => document.getElementById(id);
+
+function scrollFilterStrip(event){
+  const strip = event.currentTarget;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.deltaX || !event.deltaY ||
+      strip.scrollWidth <= strip.clientWidth || getComputedStyle(strip).overflowX !== 'auto') return;
+  if (!event.cancelable) return;
+  event.preventDefault();
+  const unit = event.deltaMode === 1 ? parseFloat(getComputedStyle(strip).lineHeight) || 16
+             : event.deltaMode === 2 ? strip.clientWidth : 1;
+  strip.scrollLeft += event.deltaY * unit;
+}
+for (const strip of document.querySelectorAll('.cats, .examples')){
+  strip.addEventListener('wheel', scrollFilterStrip, {passive:false});
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Catalogue entries with a repeated folder verified by the game-file index.
 const nestedModels = new Set([
