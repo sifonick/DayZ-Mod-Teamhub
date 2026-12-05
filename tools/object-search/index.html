@@ -187,23 +187,40 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
  #dList dd,#dExtra dd{margin-bottom:5px}
  #sheet h2{font-size:19px}
 }
+
+.finder-toolbar{display:flex;align-items:center;gap:8px 12px}
+.finder-title{margin:0;font-size:clamp(19px,2vw,28px);line-height:1.15}
+.embedded-finder .finder-title{display:none}
+.finder-toolbar .searchrow{order:0;display:flex;align-items:center;gap:0;overflow:hidden;flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.finder-toolbar .searchrow:focus-within{outline:2px solid var(--accent)}
+.finder-toolbar .searchrow input{background:transparent;color:inherit;padding:0 6px;border:0;outline:0;height:42px}
+.searchrow input::-webkit-search-cancel-button{display:none}
+.finder-toolbar .searchrow button{display:grid;place-items:center;min-width:42px;padding:0 10px;color:inherit;background:transparent;height:42px}
+.finder-toolbar #clearQuery[hidden]{display:none}
+.finder-toolbar .facetsbtn{display:block;width:auto!important;order:0}
+.list-help{position:relative}
+.list-help summary{display:grid;place-items:center;width:32px;height:40px;cursor:pointer;font-weight:700}
+.list-help summary::-webkit-details-marker{display:none}
+.list-help p{position:absolute;right:0;top:100%;width:min(280px,72vw);padding:12px;margin:4px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;z-index:2}
+#filterOptions{display:none;flex:1 0 100%;min-width:0}
+.finder-toolbar.open #filterOptions{display:grid;gap:8px}
+.finder-toolbar + .resbar{margin:0;padding:6px max(5vw,16px);justify-content:flex-end}
+@media(max-width:600px){.finder-toolbar .searchrow{order:1;flex-basis:100%}.finder-toolbar #filterOptions{order:2}.finder-toolbar .facetsbtn{margin-inline-start:auto}}
 </style>
 </head>
 <body>
-<header class="band">
-  <div class="wrap">
-    <div class="top">
-      <h1>Object Finder</h1>
-      <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Loading the object list.</span></div>
-    </div>
-    <div class="examples" id="examples"><span>Try:</span></div>
-  </div>
-</header>
-<p class="list-guide">Select <strong>+</strong> on an object to save it to <strong>My List</strong>. Open your list at the top to set quantities, arrange objects on the map, or export them for DayZ Editor or Object Spawner.</p>
-<div class="filters">
-  <div class="categoryrow">
+<header class="filters finder-toolbar">
+  <h1 class="finder-title">Object Finder</h1>
+  <form class="searchrow" id="form" role="search">
+    <button type="submit" class="search-icon" aria-label="Search objects"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button>
+    <input id="q" type="search" placeholder="Describe a DayZ object…" aria-label="Search objects" autocomplete="off">
+    <button id="clearQuery" type="button" aria-label="Clear search" hidden>Clear</button>
+  </form>
+  <button class="reset facetsbtn" id="facetsBtn" type="button" aria-expanded="false" aria-controls="filterOptions">Filters</button>
+  <button class="listbtn" id="listbtn" type="button">My List (0)</button>
+  <details class="list-help"><summary aria-label="How My List works" title="How My List works">?</summary><p>Select <strong>+</strong> on an object to save it to <strong>My List</strong>. Open your list to set quantities, arrange objects on the map, or export them for DayZ Editor or Object Spawner.</p></details>
+  <div id="filterOptions">  <div class="categoryrow">
     <div class="cats" id="cats" aria-label="Category"></div>
-    <button class="listbtn" id="listbtn" type="button" hidden>My list (0)</button>
   </div>
   <div class="cats subcats" id="subcats" aria-label="Sub-category" hidden></div>
   <div class="facets" id="facets">
@@ -219,17 +236,14 @@ body.inspecting{--inspector-width:min(43vw,600px);padding-inline-end:var(--inspe
     <button class="reset" id="reset" type="button">Clear filters</button>
     <button class="reset" id="manage" type="button" hidden title="Owner only">What's shown.</button>
   </div>
-  <form class="searchrow" id="form" role="search">
-    <input id="q" type="search" placeholder="Describe it: metal object, wooden shed, snowy pine." aria-label="Search objects" autocomplete="off">
-    <button type="submit">Search</button>
-  </form>
-  <button class="reset facetsbtn" id="facetsBtn" type="button" aria-expanded="false" aria-controls="facets">Filters</button>
+</div>
+</header>
   <div class="resbar"><span class="count" id="count"></span>
   <div class="density" role="group" aria-label="Picture size">
     <button type="button" data-dense="0" aria-pressed="true" title="Big pictures" aria-label="Big pictures"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button>
     <button type="button" data-dense="1" aria-pressed="false" title="Small pictures: more on screen" aria-label="Small pictures"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="4.5" height="4.5" rx="1"/><rect x="7.75" y="1.5" width="4.5" height="4.5" rx="1"/><rect x="14" y="1.5" width="4.5" height="4.5" rx="1"/><rect x="1.5" y="7.75" width="4.5" height="4.5" rx="1"/><rect x="7.75" y="7.75" width="4.5" height="4.5" rx="1"/><rect x="14" y="7.75" width="4.5" height="4.5" rx="1"/><rect x="1.5" y="14" width="4.5" height="4.5" rx="1"/><rect x="7.75" y="14" width="4.5" height="4.5" rx="1"/><rect x="14" y="14" width="4.5" height="4.5" rx="1"/></svg></button>
   </div></div>
-</div>
+
 <main>
   <div class="notice" id="notice"></div>
   <div class="grid" id="grid"></div>
@@ -306,7 +320,7 @@ const TRANSFORMERS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8
 const PAGE = 120;
 const DEV = inRepo || /[?&]debug\b/.test(location.search);  // setup notes only for you, not visitors
 const CATS = ['All','Structures','Decals','Plants','Rocks','Water','Vehicles','Weapons','Gear','Characters','Animals','Compositions','Effects & data'];
-const EXAMPLES = ['metal object','wooden shed','snowy pine tree','rusty car wreck','desert ruin','military tent','red brick house','fuel tank'];
+
 const ANY_MAP = ['Weapons','Gear','Characters','Animals','Effects & data','Vehicles'];
 const MATERIAL_WORDS = ['metal','corrugated metal','wood','concrete','brick','mud brick','stone','plaster','glass','plastic','rubber','fabric','leather','asphalt','earth','foliage','roof tiles','sand','ceramic','hay','ice'];
 
@@ -425,10 +439,7 @@ const ai = {
 let T = null;
 let results = [], shown = 0, cat = 'All', sub = '', SUBCATS = {}, lastQuery = '', similarTo = null, runId = 0;
 
-function setStatus(state, text){
-  $('dot').className = 'dot' + (state === 'ok' ? ' ok' : state === 'off' ? ' off' : '');
-  $('statusText').textContent = text;
-}
+
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1600); }
 function note(t){ if (DEV) $('notice').textContent += ($('notice').textContent ? ' ' : '') + t; }
 
@@ -487,37 +498,29 @@ async function loadData(){
 async function loadModels(){
   if (!ai.image.vecs && !ai.text.vecs) return;
   if (ai.text.state !== 'off' || ai.image.state !== 'off') return;
-  setStatus('wait', 'Loading the AI search models (first visit only).');
+  
   try {
     T = await import(TRANSFORMERS);
     T.env.allowLocalModels = false;
-  } catch (e) { console.error(e); ai.text.state = ai.image.state = 'failed'; return status(); }
+  } catch (e) { console.error(e); ai.text.state = ai.image.state = 'failed'; return; }
   const jobs = [];
   if (ai.text.vecs){
     ai.text.state = 'loading';
     jobs.push(T.pipeline('feature-extraction', ai.text.meta.browserModel, { dtype: 'q8' })
-      .then(p => { ai.text.pipe = p; ai.text.state = 'ready'; status(); if (lastQuery) run(); })
-      .catch(e => { console.error(e); ai.text.state = 'failed'; status(); }));
+      .then(p => { ai.text.pipe = p; ai.text.state = 'ready';  if (lastQuery) run(); })
+      .catch(e => { console.error(e); ai.text.state = 'failed';  }));
   }
   if (ai.image.vecs){
     ai.image.state = 'loading';
     jobs.push(Promise.all([
       T.AutoTokenizer.from_pretrained(ai.image.meta.browserModel),
       T.CLIPTextModelWithProjection.from_pretrained(ai.image.meta.browserModel, { dtype: 'q8' }),
-    ]).then(([tok, model]) => { ai.image.tok = tok; ai.image.model = model; ai.image.state = 'ready'; status(); if (lastQuery) run(); })
-      .catch(e => { console.error(e); ai.image.state = 'failed'; status(); }));
+    ]).then(([tok, model]) => { ai.image.tok = tok; ai.image.model = model; ai.image.state = 'ready';  if (lastQuery) run(); })
+      .catch(e => { console.error(e); ai.image.state = 'failed';  }));
   }
   await Promise.all(jobs);
 }
-function status(){
-  const n = items.length.toLocaleString();
-  const ready = [ai.text.state === 'ready' && 'descriptions', ai.image.state === 'ready' && 'pictures'].filter(Boolean);
-  const loading = ai.text.state === 'loading' || ai.image.state === 'loading';
-  if (ready.length) setStatus(loading ? 'wait' : 'ok', `AI search ready (${ready.join(' + ')}) � ${n} objects${loading ? ' � still loading.' : ''}`);
-  else if (loading) setStatus('wait', 'Loading the AI search models (first visit only).');
-  else if (ai.text.vecs || ai.image.vecs) setStatus(ai.text.state === 'failed' ? 'off' : 'wait', ai.text.state === 'failed' ? `Word search only � ${n} objects (AI models failed to load)` : `${n} objects � AI models load on first search`);
-  else setStatus('off', `Word search only � ${n} objects`);
-}
+
 function norm(v){ let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return v.map(x => x / n); }
 async function embedImageQuery(q){
   const inputs = ai.image.tok(['a 3d render of ' + q], { padding: true, truncation: true });
@@ -578,7 +581,9 @@ function rankBy(pool, fn, limit = 800){
   return pool.map(it => [it, fn(it)]).sort((a, b) => b[1] - a[1]).slice(0, limit).map(r => r[0]);
 }
 
+function syncClear(){ $('clearQuery').hidden = !$('q').value && similarTo === null; }
 async function run(){
+  syncClear();
   const id = ++runId;
   const q = $('q').value.trim();
   lastQuery = q;
@@ -896,8 +901,8 @@ function listChanged(){
   if (!listReady) return;
   saveList();
   const n = listed().reduce((a, x) => a + x.r.n, 0);
-  $('listbtn').textContent = `My list (${n})`;
-  $('listbtn').hidden = !LIST.length;
+  $('listbtn').textContent = `My List (${n})`;
+
   for (const b of $('grid').querySelectorAll('[data-add]')){
     const it = items[+b.dataset.add], on = inList(it);
     b.setAttribute('aria-pressed', on); b.textContent = on ? '�' : '+';
@@ -1077,7 +1082,6 @@ window.__paList = {writeDze, writeSpawner, layout, terrain};
 
 // ---------- wiring ----------
 $('cats').innerHTML = CATS.map(c => `<button class="cat" aria-pressed="${c === 'All'}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-$('examples').insertAdjacentHTML('beforeend', EXAMPLES.map(e => `<button class="chip" data-ex="${esc(e)}">${esc(e)}</button>`).join(''));
 $('cats').addEventListener('click', e => {
   const b = e.target.closest('[data-cat]'); if (!b) return;
   cat = b.dataset.cat; sub = '';
@@ -1101,9 +1105,16 @@ $('subcats').addEventListener('click', e => {
   for (const x of $('subcats').children) x.setAttribute('aria-pressed', x === b);
   run();
 });
-$('examples').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (b){ $('q').value = b.dataset.ex; similarTo = null; loadModels(); run(); } });
+if (window.self !== window.top) document.documentElement.classList.add('embedded-finder');
+$('clearQuery').addEventListener('click', () => {
+  clearTimeout(run.t);
+  $('q').value = '';
+  similarTo = null;
+  run();
+  $('q').focus();
+});
 $('form').addEventListener('submit', e => { e.preventDefault(); similarTo = null; run(); });
-$('q').addEventListener('input', () => { clearTimeout(run.t); run.t = setTimeout(() => { similarTo = null; run(); }, ai.text.state === 'ready' || ai.image.state === 'ready' ? 350 : 200); });
+$('q').addEventListener('input', () => { syncClear(); clearTimeout(run.t); run.t = setTimeout(() => { similarTo = null; run(); }, ai.text.state === 'ready' || ai.image.state === 'ready' ? 350 : 200); });
 for (const id of ['map', 'material', 'size', 'condition']) $(id).addEventListener('change', () => { countFacets(); run(); });
 $('reset').addEventListener('click', () => {
   for (const id of ['map', 'material', 'size', 'condition']) $(id).value = '';
@@ -1167,14 +1178,14 @@ $('dActions').addEventListener('click', e => {
 
 loadData().then(() => {
   loadList();
-  status();
+  
   run();
   if (ai.text.vecs || ai.image.vecs){
     // Load the models when the visitor starts typing, or after a short idle.
     $('q').addEventListener('focus', loadModels, { once: true });
     setTimeout(loadModels, 2500);
   }
-}).catch(e => { console.error(e); setStatus('off', 'Could not load the object list'); $('notice').textContent = 'The object list (catalogue.json) could not be loaded from ' + DATA_BASE; });
+}).catch(e => { console.error(e); $('notice').textContent = 'The object list (catalogue.json) could not be loaded from ' + DATA_BASE; });
 }
 </script>
 </body>
